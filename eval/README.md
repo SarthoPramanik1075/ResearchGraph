@@ -45,6 +45,19 @@ chest-xray 2612.22637v1
 EOF
 ```
 
+## Run the extraction
+
+Sign in first with `ant auth login`, or set `ANTHROPIC_API_KEY`.
+
+```bash
+uv run python -m eval.run                 # estimate only, free
+uv run python -m eval.run resnet --run    # extract one paper, costs money
+uv run python -m eval.run resnet --show   # print the saved result
+```
+
+Results are saved in `eval/cache/`, which Git ignores. Running the same request again is free.
+The test papers need `--split test`, so they can't be run by accident while tuning.
+
 ## Fill in an answer key
 
 ```bash

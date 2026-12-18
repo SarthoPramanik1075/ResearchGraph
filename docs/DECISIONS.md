@@ -96,6 +96,14 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Still independent:** the quote check, because our code searches the PDF itself.
 - **Revisit if:** we publish an accuracy figure or rely on it for a product decision. A person should check or rewrite the test keys first.
 
+## 2026-12-18: How the extraction test calls Claude
+
+- **Setup:** `claude-opus-5-5`, effort `medium`, and at most 32,000 output tokens per paper, with answers constrained to our JSON schema. Only `apps/worker/.../llm/` imports the Anthropic SDK.
+- **One request per paper, with the full text:** this is the simplest option and shows the model every page. Splitting papers into parts is only worth trying if results are weak.
+- **No fallback model:** Anthropic can pass a refused request to another model. We leave this off, so the scores describe one model and refusals are visible. Reconsider it for real users in Phase 3.
+- **Spending is opt-in:** `eval.run` only estimates the cost unless `--run` is given, and test papers also need `--split test`.
+- **Results are saved by file, settings, prompt and schema.** Failed answers are saved too, because they also cost money.
+
 ## Open questions
 
 - **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.
