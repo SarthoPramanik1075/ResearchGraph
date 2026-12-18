@@ -1,0 +1,299 @@
+{
+  "created": "2026-12-18T20:55:08+00:00",
+  "prompt_version": "3",
+  "schema_version": "1",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
+  "max_tokens": 32000,
+  "error": null,
+  "extraction": {
+    "research_problem": [
+      {
+        "value": "Investigating the reproducibility and true progress of recent deep learning algorithms proposed for top-n recommendation tasks.",
+        "quote": "Specifically, we address two main research questions: (1) Reproducibility: To what extent is recent research in the area reproducible (with reasonable effort)? (2) Progress: To what extent are recent algorithms actually leading to better performance results when compared to relatively simple, but well-tuned, baseline methods?",
+        "page": 2,
+        "section": "1 INTRODUCTION"
+      }
+    ],
+    "method": [
+      {
+        "value": "Systematic analysis of recent top-n neural recommendation papers by obtaining their artifacts, reproducing results via refactoring their original implementations, and benchmarking against well-tuned simple heuristic baselines.",
+        "quote": "In this work, we therefore reproduce the work by refactoring the original implementations in a way that allows us to apply the same evaluation procedure that was used in the original papers.",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "Using Bayesian search with Scikit-Optimize to optimize the hyperparameters of the baseline algorithms.",
+        "quote": "For all baseline algorithms and datasets, we determined the optimal parameters via Bayesian search [1] using the implementation of Scikit-Optimize.",
+        "page": 4,
+        "section": "2.2 Evaluation Methodology"
+      }
+    ],
+    "models": [
+      {
+        "value": "TopPopular",
+        "quote": "TopPopular: A non-personalized method that recommends the most popular items to everyone.",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "ItemKNN",
+        "quote": "ItemKNN: A traditional Collaborative-Filtering (CF) approach based on k-nearest-neighborhood (KNN) and item-item similarities [49].",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "UserKNN",
+        "quote": "UserKNN: A neighborhood-based method using collaborative user-user similarities.",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "ItemKNN-CBF",
+        "quote": "ItemKNN-CBF: A neighborhood content-based-filtering (CBF) approach with item similarities computed by using item content features (attributes)",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "ItemKNN-CFCBF",
+        "quote": "ItemKNN-CFCBF: A hybrid CF+CFB algorithm based on item-item similarities.",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "P3α",
+        "quote": "P3α: A simple graph-based algorithm which implements a random walk between users and items [8].",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "RP3β",
+        "quote": "RP3β: A version of P3α proposed in [34].",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "CMN",
+        "quote": "The CMN method was presented at SIGIR '18 and combines memory networks and neural attention mechanisms with latent factor and neighborhood models [10].",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "MCRec",
+        "quote": "MCRec [17], presented at KDD '18, is a meta-path based model that leverages auxiliary information like movie genres for top-n recommendation.",
+        "page": 4,
+        "section": "3.2 Metapath based Context for RECommendation (MCRec)"
+      },
+      {
+        "value": "CVAE",
+        "quote": "The CVAE method [23], presented at KDD '18, is a hybrid technique that considers both content as well as rating information.",
+        "page": 5,
+        "section": "3.3 Collaborative Variational Autoencoder (CVAE)"
+      },
+      {
+        "value": "CDL",
+        "quote": "The discussed CVAE method considers the earlier and often-cited CDL method [48] from KDD '15 as one of their baselines, and the authors also use the same evaluation procedure and CiteULike datasets.",
+        "page": 5,
+        "section": "3.4 Collaborative Deep Learning (CDL)"
+      },
+      {
+        "value": "NeuMF",
+        "quote": "The proposed hybrid method (NeuMF) was evaluated on two datasets (MovieLens1M and Pinterest), containing 1 million and 1.5 million interactions, respectively.",
+        "page": 6,
+        "section": "3.5 Neural Collaborative Filtering (NCF)"
+      },
+      {
+        "value": "SLIM",
+        "quote": "Since the MovieLens dataset has been extensively used over the last decades for evaluating new models, we made additional experiments with SLIM, a simple linear method described in [33].",
+        "page": 6,
+        "section": "3.5 Neural Collaborative Filtering (NCF)"
+      },
+      {
+        "value": "SpectralCF",
+        "quote": "SpectralCF [53], presented at RecSys '18, was designed to specifically address the cold-start problem and is based on concepts of Spectral Graph Theory.",
+        "page": 6,
+        "section": "3.6 Spectral Collaborative Filtering (SpectralCF)"
+      },
+      {
+        "value": "Mult-VAE",
+        "quote": "Mult-VAE [24] is a collaborative filtering method for implicit feedback based on variational autoencoders.",
+        "page": 7,
+        "section": "3.7 Variational Autoencoders for Collaborative Filtering (Mult-VAE)"
+      }
+    ],
+    "datasets": [
+      {
+        "value": "Epinions",
+        "quote": "Three datasets are used for evaluation: Epinions, CiteULike-a, and Pinterest.",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "CiteULike-a",
+        "quote": "Three datasets are used for evaluation: Epinions, CiteULike-a, and Pinterest.",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "Pinterest",
+        "quote": "Three datasets are used for evaluation: Epinions, CiteULike-a, and Pinterest.",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "MovieLens100k",
+        "quote": "The authors benchmark four variants of their method against a variety of models of different complexity on three small datasets (MovieLens100k, LastFm, and Yelp).",
+        "page": 4,
+        "section": "3.2 Metapath based Context for RECommendation (MCRec)"
+      },
+      {
+        "value": "CiteULike-t",
+        "quote": "Similar results were obtained for the sparse CiteULike-t dataset.",
+        "page": 5,
+        "section": "3.3 Collaborative Variational Autoencoder (CVAE)"
+      },
+      {
+        "value": "MovieLens1M",
+        "quote": "The proposed hybrid method (NeuMF) was evaluated on two datasets (MovieLens1M and Pinterest), containing 1 million and 1.5 million interactions, respectively.",
+        "page": 6,
+        "section": "3.5 Neural Collaborative Filtering (NCF)"
+      },
+      {
+        "value": "HetRec",
+        "quote": "The method was evaluated on three public datasets (MovieLens1M, HetRec, and Amazon Instant Video) and benchmarked against a variety of methods, including recent neural approaches and established factorization and ranking techniques.",
+        "page": 6,
+        "section": "3.6 Spectral Collaborative Filtering (SpectralCF)"
+      },
+      {
+        "value": "Amazon Instant Video",
+        "quote": "The method was evaluated on three public datasets (MovieLens1M, HetRec, and Amazon Instant Video) and benchmarked against a variety of methods, including recent neural approaches and established factorization and ranking techniques.",
+        "page": 6,
+        "section": "3.6 Spectral Collaborative Filtering (SpectralCF)"
+      },
+      {
+        "value": "Netflix",
+        "quote": "To validate that Mult-VAE is advantageous over the complex non-neural models, as reported in [24], we optimized the parameters for the weighted matrix factorization technique [18] and the linear model [33] (SLIM using Elastic Net) for the MovieLens and Netflix datasets by ourselves.",
+        "page": 7,
+        "section": "3.7 Variational Autoencoders for Collaborative Filtering (Mult-VAE)"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "Hit rate",
+        "quote": "Hit rate and NDCG are the performance measures used in a leave-one-out procedure.",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "NDCG",
+        "quote": "Hit rate and NDCG are the performance measures used in a leave-one-out procedure.",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "Precision",
+        "quote": "Precision, Recall, and the NDCG are used as performance measures, with a recommendation list of length 10.",
+        "page": 4,
+        "section": "3.2 Metapath based Context for RECommendation (MCRec)"
+      },
+      {
+        "value": "Recall",
+        "quote": "Precision, Recall, and the NDCG are used as performance measures, with a recommendation list of length 10.",
+        "page": 4,
+        "section": "3.2 Metapath based Context for RECommendation (MCRec)"
+      },
+      {
+        "value": "MAP",
+        "quote": "The evaluation was based on randomly created 80/20 training-test splits and using Recall and the Mean Average Precision (MAP) at different cutoffs.",
+        "page": 6,
+        "section": "3.6 Spectral Collaborative Filtering (SpectralCF)"
+      }
+    ],
+    "findings": [
+      {
+        "value": "Only 7 out of 18 evaluated papers on neural recommendation could be reproduced with reasonable effort.",
+        "quote": "In the end, we could reproduce the published results with an acceptable degree of certainty for only 7 papers.",
+        "page": 2,
+        "section": "1 INTRODUCTION"
+      },
+      {
+        "value": "Six out of seven reproduced deep learning methods did not consistently outperform simple, well-tuned baselines.",
+        "quote": "Our study, to some surprise, revealed that in the large majority of the investigated cases (6 out of 7) the proposed deep learning techniques did not consistently outperform the simple, but fine-tuned, baseline methods.",
+        "page": 2,
+        "section": "1 INTRODUCTION"
+      },
+      {
+        "value": "On the Epinions dataset, the unpersonalized TopPopular baseline outperformed CMN and all other algorithms by a large margin.",
+        "quote": "For the Epinions dataset, to some surprise, the unpersonalized TopPopular method, which was not included in the original paper, was better than all other algorithms by a large margin.",
+        "page": 4,
+        "section": "3.1 Collaborative Memory Networks (CMN)"
+      },
+      {
+        "value": "A well-tuned ItemKNN method outperformed MCRec across all evaluated performance measures on MovieLens100k.",
+        "quote": "Table 3 shows that the traditional ItemKNN method, when configured correctly, outperforms MCRec on all performance measures.",
+        "page": 5,
+        "section": "3.2 Metapath based Context for RECommendation (MCRec)"
+      },
+      {
+        "value": "SLIM outperformed NeuMF on the MovieLens1M dataset, and two simple baselines outperformed NeuMF on Pinterest.",
+        "quote": "On the Pinterest dataset, two of the personalized baselines were better than NeuMF on all metrics.",
+        "page": 6,
+        "section": "3.5 Neural Collaborative Filtering (NCF)"
+      },
+      {
+        "value": "The apparent high performance of SpectralCF on MovieLens1M was caused by a published test set with an unnatural popularity distribution, and the method performed worse than simple baselines on true random splits.",
+        "quote": "When using data splits that were created as described in the original paper, the results for the MovieLens dataset are in line with our own experiments for the other two datasets, i.e., SpectralCF in all configurations performed worse than our baseline methods and was outperformed even by the TopPopular method.",
+        "page": 6,
+        "section": "3.6 Spectral Collaborative Filtering (SpectralCF)"
+      },
+      {
+        "value": "Mult-VAE outperformed simple baselines, but its advantage over the non-neural linear model SLIM depended on the evaluation metric and disappeared on NDCG.",
+        "quote": "They show that when using the NDCG as an optimization goal and as a performance measure, the differences between SLIM and Mult-VAE disappear on this dataset, and SLIM is actually sometimes slightly better.",
+        "page": 7,
+        "section": "3.7 Variational Autoencoders for Collaborative Filtering (Mult-VAE)"
+      }
+    ],
+    "limitations": [
+      {
+        "value": "The paper sample size is too small to draw reliable conclusions about differences in reproducibility across conference series.",
+        "quote": "The sample size is too small to make reliable conclusions regarding the difference between conference series.",
+        "page": 3,
+        "section": "2.1 Collecting Reproducible Papers"
+      },
+      {
+        "value": "The authors did not re-run hyperparameter optimization for the reproduced algorithms themselves, instead relying on the parameters reported in the original papers.",
+        "quote": "We will re-run parameter optimization for the reproduced algorithms as part of our future work in order to validate the parameter optimization procedures used by the authors. This step was, however, outside the scope of our current work.",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "The analysis is restricted to papers published in specific top-level conferences.",
+        "quote": "Our analyses so far are limited to papers published in certain conference series.",
+        "page": 9,
+        "section": "5 SUMMARY"
+      }
+    ],
+    "future_work": [
+      {
+        "value": "Re-running hyperparameter optimization for the reproduced algorithms to evaluate the authors' original optimization procedures.",
+        "quote": "We will re-run parameter optimization for the reproduced algorithms as part of our future work in order to validate the parameter optimization procedures used by the authors.",
+        "page": 3,
+        "section": "2.2 Evaluation Methodology"
+      },
+      {
+        "value": "Extending the analysis to other publication venues and other recommendation problems.",
+        "quote": "In our ongoing and future work, we plan to extend our analysis to other publication outlets and other types of recommendation problems.",
+        "page": 9,
+        "section": "5 SUMMARY"
+      },
+      {
+        "value": "Evaluating additional traditional baselines such as matrix factorization algorithms.",
+        "quote": "Furthermore, we plan to consider more traditional algorithms as baselines, e.g., based on matrix factorization.",
+        "page": 9,
+        "section": "5 SUMMARY"
+      }
+    ]
+  },
+  "input_tokens": 17103,
+  "output_tokens": 4871
+}

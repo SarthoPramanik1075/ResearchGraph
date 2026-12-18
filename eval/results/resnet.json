@@ -1,0 +1,311 @@
+{
+  "created": "2026-12-18T20:50:35+00:00",
+  "prompt_version": "3",
+  "schema_version": "1",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
+  "max_tokens": 32000,
+  "error": null,
+  "extraction": {
+    "research_problem": [
+      {
+        "value": "Deeper neural networks suffer from an optimization degradation problem where accuracy saturates and then degrades rapidly as depth increases.",
+        "quote": "When deeper networks are able to start converging, a degradation problem has been exposed: with the network depth increasing, accuracy gets saturated (which might be unsurprising) and then degrades rapidly.",
+        "page": 1,
+        "section": "1. Introduction"
+      }
+    ],
+    "method": [
+      {
+        "value": "A deep residual learning framework where stacked layers are explicitly reformulated to fit residual mappings with identity shortcut connections.",
+        "quote": "Instead of hoping each few stacked layers directly ﬁt a desired underlying mapping, we explicitly let these layers ﬁt a residual mapping.",
+        "page": 2,
+        "section": "1. Introduction"
+      }
+    ],
+    "models": [
+      {
+        "value": "plain-18",
+        "quote": "We ﬁrst evaluate 18-layer and 34-layer plain nets.",
+        "page": 4,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "plain-34",
+        "quote": "The 34-layer plain net is in Fig. 3 (middle).",
+        "page": 4,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "plain-20",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks. Fig. 6 (left) shows the behaviors of the plain nets.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "plain-32",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks. Fig. 6 (left) shows the behaviors of the plain nets.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "plain-44",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks. Fig. 6 (left) shows the behaviors of the plain nets.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "plain-56",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks. Fig. 6 (left) shows the behaviors of the plain nets.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "plain-110",
+        "quote": "The error of plain-110 is higher than 60% and not displayed.",
+        "page": 8,
+        "section": null
+      },
+      {
+        "value": "ResNet-18",
+        "quote": "Next we evaluate 18-layer and 34-layer residual nets (ResNets).",
+        "page": 5,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "ResNet-34",
+        "quote": "Next we evaluate 18-layer and 34-layer residual nets (ResNets).",
+        "page": 5,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "ResNet-50",
+        "quote": "We replace each 2-layer block in the 34-layer net with this 3-layer bottleneck block, resulting in a 50-layer ResNet (Table 1).",
+        "page": 6,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "ResNet-101",
+        "quote": "We construct 101-layer and 152-layer ResNets by using more 3-layer blocks (Table 1).",
+        "page": 7,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "ResNet-152",
+        "quote": "We construct 101-layer and 152-layer ResNets by using more 3-layer blocks (Table 1).",
+        "page": 7,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "ResNet-20",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "ResNet-32",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "ResNet-44",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "ResNet-56",
+        "quote": "We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "ResNet-110",
+        "quote": "We further explore n = 18 that leads to a 110-layer ResNet.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "ResNet-1202",
+        "quote": "We set n = 200 that leads to a 1202-layer network, which is trained as described above.",
+        "page": 8,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "VGG-16",
+        "quote": "VGG-16 is based on our test.",
+        "page": 6,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "Faster R-CNN",
+        "quote": "We adopt Faster R-CNN [32] as the detection method.",
+        "page": 8,
+        "section": "4.3. Object Detection on PASCAL and MS COCO"
+      },
+      {
+        "value": "RPN",
+        "quote": "These layers are shared by a region proposal network (RPN, generating 300 proposals) [32] and a Fast R-CNN detection network [7].",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "R-CNN",
+        "quote": "Motivated by this, in our current experiment we use the original R-CNN [8] that is RoI-centric, in place of Fast R-CNN.",
+        "page": 12,
+        "section": "C. ImageNet Localization"
+      }
+    ],
+    "datasets": [
+      {
+        "value": "ImageNet 2012 classification dataset",
+        "quote": "We evaluate our method on the ImageNet 2012 classiﬁcation dataset [36] that consists of 1000 classes.",
+        "page": 4,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "CIFAR-10",
+        "quote": "We conducted more studies on the CIFAR-10 dataset [20], which consists of 50k training images and 10k testing images in 10 classes.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "PASCAL VOC 2007",
+        "quote": "Following [7, 32], for the PASCAL VOC 2007 test set, we use the 5k trainval images in VOC 2007 and 16k trainval images in VOC 2012 for training (“07+12”).",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "PASCAL VOC 2012",
+        "quote": "For the PASCAL VOC 2012 test set, we use the 10k trainval+test images in VOC 2007 and 16k trainval images in VOC 2012 for training (“07++12”).",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "MS COCO",
+        "quote": "The MS COCO dataset [26] involves 80 object categories.",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "ImageNet Detection",
+        "quote": "The ImageNet Detection (DET) task involves 200 object categories.",
+        "page": 11,
+        "section": "B. Object Detection Improvements"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "top-1 error rate",
+        "quote": "We evaluate both top-1 and top-5 error rates.",
+        "page": 4,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "top-5 error rate",
+        "quote": "We evaluate both top-1 and top-5 error rates.",
+        "page": 4,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "mAP",
+        "quote": "ResNet-101 improves the mAP by >3% over VGG-16.",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "mAP @ IoU = 0.5",
+        "quote": "We evaluate the PASCAL VOC metric (mAP @ IoU = 0.5) and the standard COCO metric (mAP @ IoU = .5:.05:.95).",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "mAP @ IoU = .5:.05:.95",
+        "quote": "We evaluate the PASCAL VOC metric (mAP @ IoU = 0.5) and the standard COCO metric (mAP @ IoU = .5:.05:.95).",
+        "page": 10,
+        "section": "A. Object Detection Baselines"
+      },
+      {
+        "value": "top-5 localization error",
+        "quote": "Using ResNet-101 for predicting classes (4.6% top-5 classiﬁcation error, Table 4), the top-5 localization error is 14.4%.",
+        "page": 12,
+        "section": "C. ImageNet Localization"
+      }
+    ],
+    "findings": [
+      {
+        "value": "Extremely deep residual networks are easy to optimize, whereas plain deep networks show higher training error as depth increases.",
+        "quote": "Our extremely deep residual nets are easy to optimize, but the counterpart “plain” nets (that simply stack layers) exhibit higher training error when the depth increases",
+        "page": 2,
+        "section": "1. Introduction"
+      },
+      {
+        "value": "Residual networks obtain accuracy gains from considerably increased depth.",
+        "quote": "Our deep residual nets can easily enjoy accuracy gains from greatly increased depth, producing results substantially better than previous networks.",
+        "page": 2,
+        "section": "1. Introduction"
+      },
+      {
+        "value": "Residual functions generate smaller layer responses than non-residual functions.",
+        "quote": "Fig. 7 shows that ResNets have generally smaller responses than their plain counterparts.",
+        "page": 8,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "In deeper ResNets, individual layers modify signals less.",
+        "quote": "When there are more layers, an individual layer of ResNets tends to modify the signal less.",
+        "page": 8,
+        "section": "4.2. CIFAR-10 and Analysis"
+      }
+    ],
+    "limitations": [
+      {
+        "value": "Single-layer residual functions show no observable advantages.",
+        "quote": "But if F has only a single layer, Eqn.(1) is similar to a linear layer: y = W1x + x, for which we have not observed advantages.",
+        "page": 3,
+        "section": "3.2. Identity Mapping by Shortcuts"
+      },
+      {
+        "value": "The 110-layer ResNet requires a learning rate warm-up to converge initially.",
+        "quote": "In this case, we ﬁnd that the initial learning rate of 0.1 is slightly too large to start converging5.",
+        "page": 7,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "The 1202-layer model experiences overfitting on CIFAR-10 due to being unnecessarily large.",
+        "quote": "The testing result of this 1202-layer network is worse than that of our 110-layer network, although both have similar training error. We argue that this is because of overﬁtting.",
+        "page": 8,
+        "section": "4.2. CIFAR-10 and Analysis"
+      },
+      {
+        "value": "Multi-scale training was not evaluated for object detection due to limited time.",
+        "quote": "In our current implementation, we have performed multi-scale testing following [33]; we have not performed multi-scale training because of limited time.",
+        "page": 10,
+        "section": "B. Object Detection Improvements"
+      },
+      {
+        "value": "Multi-scale testing was only performed for Fast R-CNN and not for the RPN step.",
+        "quote": "In addition, we have performed multi-scale testing only for the Fast R-CNN step (but not yet for the RPN step).",
+        "page": 10,
+        "section": "B. Object Detection Improvements"
+      }
+    ],
+    "future_work": [
+      {
+        "value": "The authors plan to investigate the underlying cause of optimization difficulties in deep plain networks.",
+        "quote": "The reason for such optimization difﬁculties will be studied in the future.",
+        "page": 5,
+        "section": "4.1. ImageNet Classiﬁcation"
+      },
+      {
+        "value": "The authors plan to study combining aggressively deep networks with stronger regularization techniques.",
+        "quote": "But combining with stronger regularization may improve results, which we will study in the future.",
+        "page": 8,
+        "section": "4.2. CIFAR-10 and Analysis"
+      }
+    ]
+  },
+  "input_tokens": 20438,
+  "output_tokens": 5019
+}

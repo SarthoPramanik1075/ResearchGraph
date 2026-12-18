@@ -53,7 +53,7 @@ class GoldPaper(BaseModel):
     title: FilledText
     source: FilledText
     split: Literal["tune", "test"]
-    # Claude is also the model being tested, so the report must show who wrote the key.
+    # A key written by an AI does not show accuracy, so the report must say who wrote it.
     labelled_by: Literal["person", "claude"]
     # Listing a field here shows that it was left empty on purpose.
     not_stated: list[str] = []

@@ -1,0 +1,203 @@
+{
+  "created": "2026-12-18T20:50:35+00:00",
+  "prompt_version": "3",
+  "schema_version": "1",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
+  "max_tokens": 32000,
+  "error": null,
+  "extraction": {
+    "research_problem": [
+      {
+        "value": "Whether a multilingual encoder is sufficient for different-language renderings of the same product to receive language-consistent semantic IDs.",
+        "quote": "We ask whether a multilingual encoder is sufficient for different-language renderings of the same product to receive language-consistent SIDs.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "Whether translations remain close to the source embedding, whether residual quantization is uniquely sensitive to translation-induced movement, and whether balanced quantizer fitting improves cross-lingual agreement.",
+        "quote": "We test three questions: whether translations remain close to the English source relative to same-language rewordings, whether the quantizer is unusually sensitive to translation-induced movement, and whether multilingual or balanced quantizer fitting improves cross-lingual SID agreement.",
+        "page": 1,
+        "section": "1 Introduction"
+      }
+    ],
+    "method": [
+      {
+        "value": "Generating parallel Spanish and Japanese product listing texts from sampled English catalog items using machine translation models.",
+        "quote": "We therefore sample English listings and generate parallel Spanish and Japanese versions of the same product text.",
+        "page": 2,
+        "section": "3.1 Dataset"
+      },
+      {
+        "value": "Using distance-matched isotropic and product-directed controls to evaluate whether translation-induced movement is unusually disruptive to semantic ID assignment.",
+        "quote": "We compare translation-induced displacement with distance-matched isotropic and product-directed controls, and repeat the English–Spanish analysis with Qwen2.5-3B-Instruct to reduce dependence on a single translation model.",
+        "page": 1,
+        "section": "1 Introduction"
+      },
+      {
+        "value": "Evaluating three fitting mixtures for residual quantization: English-only, English-heavy multilingual, and equal-proportions multilingual.",
+        "quote": "Condition A is an English-only baseline. Condition B uses 80% English, 10% Spanish, and 10% Japanese, representing an English-heavy multilingual fit. Condition C uses equal proportions of all three languages to test whether balancing the fitting data improves cross-lingual agreement.",
+        "page": 3,
+        "section": "3.5 Fitting mixtures"
+      }
+    ],
+    "models": [
+      {
+        "value": "multilingual-E5-large",
+        "quote": "The main encoder is multilingual-E5-large (Wang et al., 2024), a multilingual retrieval encoder, run in fp16 with 1024-dimensional outputs and the required passage: prefix.",
+        "page": 3,
+        "section": "3.4 Encoders and quantizer"
+      },
+      {
+        "value": "LaBSE",
+        "quote": "We use LaBSE (Feng et al., 2022), which is explicitly trained for cross-lingual alignment, as an independent encoder check.",
+        "page": 3,
+        "section": "3.4 Encoders and quantizer"
+      },
+      {
+        "value": "RQ-VAE",
+        "quote": "The RQ-VAE uses three levels with 256 codes per level and a 256-dimensional latent space, Euclidean codebook assignment, and a cosine reconstruction loss.",
+        "page": 3,
+        "section": "3.4 Encoders and quantizer"
+      },
+      {
+        "value": "NLLB-200-distilled-1.3B",
+        "quote": "The main multilingual dataset uses NLLB-200-distilled-1.3B with greedy decoding for EN→ES and EN→JA.",
+        "page": 2,
+        "section": "3.2 Translations and paraphrases"
+      },
+      {
+        "value": "Qwen2.5-3B-Instruct",
+        "quote": "To reduce dependence on a single translation model, we also translate the full 20K corpus with Qwen2.5-3B-Instruct; this replication focuses on English–Spanish.",
+        "page": 2,
+        "section": "3.2 Translations and paraphrases"
+      }
+    ],
+    "datasets": [
+      {
+        "value": "ESCI",
+        "quote": "We use ESCI because it provides a large real-world product-search catalog and includes US, Spanish, and Japanese locales, which motivate our three-language setting.",
+        "page": 2,
+        "section": "3.1 Dataset"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "paired cosine distance",
+        "quote": "We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity:",
+        "page": 3,
+        "section": "3.6 Evaluation Metrics"
+      },
+      {
+        "value": "five-fold cross-validated language-probe accuracy",
+        "quote": "We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity:",
+        "page": 3,
+        "section": "3.6 Evaluation Metrics"
+      },
+      {
+        "value": "Jaccard@10",
+        "quote": "We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity:",
+        "page": 3,
+        "section": "3.6 Evaluation Metrics"
+      },
+      {
+        "value": "full SID mismatch",
+        "quote": "We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity:",
+        "page": 3,
+        "section": "3.6 Evaluation Metrics"
+      },
+      {
+        "value": "effective capacity",
+        "quote": "We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity:",
+        "page": 3,
+        "section": "3.6 Evaluation Metrics"
+      },
+      {
+        "value": "Prefix consistency at depth d",
+        "quote": "Prefix consistency at depth d is the fraction of alternate renderings whose first d codes match those assigned to the corresponding English listing.",
+        "page": 3,
+        "section": "3.6 Evaluation Metrics"
+      }
+    ],
+    "findings": [
+      {
+        "value": "Multilingual E5 separates translations significantly farther from the English source than same-language paraphrases, shifting nearest-neighbor sets.",
+        "quote": "For E5, the Spanish and Japanese translations are 0.081 and 0.113 cosine distance from the English source, compared with 0.011 for the light English paraphrase.",
+        "page": 3,
+        "section": "4.1 Encoder separation by language"
+      },
+      {
+        "value": "Distance-matched product-directed controls produce nearly identical full SID mismatch rates as translations, showing no evidence that the quantizer selectively amplifies language directions.",
+        "quote": "The product-directed control removes this gap, with 0.981 versus 0.976 for Spanish and 0.995 versus 0.998 for Japanese. We therefore find no evidence that the quantizer selectively amplifies language directions.",
+        "page": 4,
+        "section": "4.3 Product-directed control"
+      },
+      {
+        "value": "Balancing the language mixture during quantizer fitting narrows effective codebook capacity differences across languages but degrades prefix agreement.",
+        "quote": "Balancing the fitting mixture makes codebook use more uniform but further reduces cross-lingual prefix agreement: Spanish first-code consistency falls from 28.3% to 6.6%, while an English-only fit preserves it for 67.6% of Spanish translations.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "An English-only quantizer fit preserves first-code consistency across languages better than multilingual or language-balanced fits.",
+        "quote": "The English-only quantizer preserves the first code for 67.6% of Spanish and 64.3% of Japanese translations.",
+        "page": 4,
+        "section": "4.4 Balanced fitting hurts prefix agreement"
+      }
+    ],
+    "limitations": [
+      {
+        "value": "Using machine-translated product text introduces possible MT artifacts in addition to language differences.",
+        "quote": "The Spanish and Japanese texts are machine translations rather than naturally written listings because ESCI does not provide reliable cross-locale matches for the same products. Consequently, the measured displacement may reflect both language differences and artifacts introduced by machine translation.",
+        "page": 5,
+        "section": "Limitations"
+      },
+      {
+        "value": "The study evaluates only Spanish and Japanese as non-English languages.",
+        "quote": "The study also covers only Spanish and Japanese as non-English languages, limiting broader generalization.",
+        "page": 5,
+        "section": "Limitations"
+      },
+      {
+        "value": "Prefix consistency reflects exact SID reachability rather than end-to-end generative retrieval performance.",
+        "quote": "Finally, prefix consistency measures exact SID reachability, not end-to-end retrieval quality; the detailed Qwen analysis is limited to English–Spanish.",
+        "page": 5,
+        "section": "Limitations"
+      },
+      {
+        "value": "The detailed Qwen translation replication is confined to English-Spanish.",
+        "quote": "Finally, prefix consistency measures exact SID reachability, not end-to-end retrieval quality; the detailed Qwen analysis is limited to English–Spanish.",
+        "page": 5,
+        "section": "Limitations"
+      },
+      {
+        "value": "The product-directed control does not guarantee that intermediate perturbed vectors lie on the actual data manifold.",
+        "quote": "This construction does not guarantee that every intermediate point lies on the true data manifold, but its direction is defined by an observed product embedding and is therefore more realistic than an arbitrary isotropic direction.",
+        "page": 3,
+        "section": "3.3 Distance-matched controls"
+      },
+      {
+        "value": "Rule-based paraphrases serve only as controls rather than natural paraphrases.",
+        "quote": "These rule-based paraphrases are controls, not substitutes for naturally written paraphrases.",
+        "page": 2,
+        "section": "3.2 Translations and paraphrases"
+      },
+      {
+        "value": "Architectural and anti-collapse choices may not generalize to larger catalogs.",
+        "quote": "These choices address collapse in the present setting; they are not intended as evidence that the same configuration is optimal for larger catalogs.",
+        "page": 6,
+        "section": "A Level-1 Collapse and Mitigation"
+      }
+    ],
+    "future_work": [
+      {
+        "value": "Designing training objectives that directly encourage parallel renderings across languages to receive identical semantic ID assignments.",
+        "quote": "Multilingual SID systems will likely need an objective that directly encourages parallel renderings to share assignments, rather than relying on a multilingual encoder or a balanced fitting corpus to produce that agreement indirectly.",
+        "page": 5,
+        "section": "5 Conclusion"
+      }
+    ]
+  },
+  "input_tokens": 7972,
+  "output_tokens": 3349
+}

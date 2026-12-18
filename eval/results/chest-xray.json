@@ -1,0 +1,227 @@
+{
+  "created": "2026-12-18T20:55:08+00:00",
+  "prompt_version": "3",
+  "schema_version": "1",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
+  "max_tokens": 32000,
+  "error": null,
+  "extraction": {
+    "research_problem": [
+      {
+        "value": "Multimodal representation learning from chest radiographs is fundamentally limited by the 2D projection nature of radiographs, which obscures subtle findings that are clearly resolved in 3D computed tomography.",
+        "quote": "Chest radiography is one of the most widely used diagnostic imaging modalities in clinical practice, yet multimodal representation learning from chest X-ray (CXR) images and radiology reports remains fundamentally limited by the projection nature of radiographs.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "Existing cross-modal CT and radiograph approaches either require both modalities at inference or do not treat CT as privileged training supervision for radiograph-only deployment.",
+        "quote": "However, these works either require all modalities at inference or do not explicitly formalize the role of one modality as privileged supervision for another, a distinction that is critical for practical deployment in settings where only radiographs are available.",
+        "page": 1,
+        "section": "I. INTRODUCTION"
+      }
+    ],
+    "method": [
+      {
+        "value": "A tri-modal contrastive pretraining framework using CT volumes as privileged supervision to enrich radiograph representations while only requiring chest X-rays at inference.",
+        "quote": "In this work, we propose a tri-modal contrastive pretraining framework that uses CT as privileged supervision to enrich CXR representations, while requiring only CXR at inference time.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "Using a shared radiology report as a semantic bridge to propagate volumetric semantics into the radiograph encoder without direct cross-modal image alignment.",
+        "quote": "Our main idea is to use the radiology report as a semantic bridge between CT and CXR-specific representation spaces, where, by aligning the text embeddings each encoder derives from the same report, volumetric semantics can propagate into the radiograph encoder without requiring direct CT-to-CXR image alignment.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "A gradient reversal layer domain adversarial module to reduce the distribution gap between synthetic digitally reconstructed radiographs and real clinical radiographs.",
+        "quote": "To address this, we incorporate a gradient reversal layer (GRL) following the DANN framework [17].",
+        "page": 3,
+        "section": "A. Distribution Alignment via Gradient Reversal"
+      }
+    ],
+    "models": [
+      {
+        "value": "CXR-CLIP",
+        "quote": "For the radiograph encoder, we adopt CXR-CLIP [13], a ResNet-50 pretrained on large-scale radiograph-report pairs, producing a normalized embedding zx ∈Rd.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "ResNet-50",
+        "quote": "For the radiograph encoder, we adopt CXR-CLIP [13], a ResNet-50 pretrained on large-scale radiograph-report pairs, producing a normalized embedding zx ∈Rd.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "CT-CLIP",
+        "quote": "The CT encoder follows CT-CLIP [14], whose visual backbone (CTViT) is a hierarchical vision transformer trained on CT volumes that produces zv ∈Rd.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "CTViT",
+        "quote": "The CT encoder follows CT-CLIP [14], whose visual backbone (CTViT) is a hierarchical vision transformer trained on CT volumes that produces zv ∈Rd.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "BiomedVLP-CXR-BERT",
+        "quote": "The shared report r is encoded twice, once by BiomedVLP-CXR-BERT [19], used by CT-CLIP, producing zrv, and once by Bio-ClinicalBERT [24], used by CXR-CLIP, producing zrx.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "Bio-ClinicalBERT",
+        "quote": "The shared report r is encoded twice, once by BiomedVLP-CXR-BERT [19], used by CT-CLIP, producing zrv, and once by Bio-ClinicalBERT [24], used by CXR-CLIP, producing zrx.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "MedGemma",
+        "quote": "MedGemma [30]",
+        "page": 5,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "MedCLIP",
+        "quote": "MedCLIP [20]",
+        "page": 5,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "BiomedVLP-CXR",
+        "quote": "BiomedVLP-CXR [19]",
+        "page": 5,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "BioViL-T",
+        "quote": "BioViL-T [21]",
+        "page": 5,
+        "section": "V. RESULTS"
+      }
+    ],
+    "datasets": [
+      {
+        "value": "CT-RATE",
+        "quote": "The pretraining data is CT-RATE [14], a large-scale dataset in which each CT volume v is paired with a digitally reconstructed radiograph (DRR) x, a synthetic projection generated by ray-casting the CT volume, and a single shared radiology report r describing the findings of both.",
+        "page": 2,
+        "section": "III. PROPOSED METHOD"
+      },
+      {
+        "value": "BRAX",
+        "quote": "Downstream evaluation is conducted on BRAX [18], a Brazilian chest radiograph dataset of 40,967 images labeled for 14 pathological findings, as shown in Figure 2.",
+        "page": 4,
+        "section": "IV. METHODOLOGY"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "mAP",
+        "quote": "On the BRAX benchmark, the proposed full model achieves the best zero-shot performance among all evaluated methods, improving mAP from 0.6649 to 0.6744 and AUC from 0.6118 to 0.6416 over BioViL-T, while the bridge-only variant achieves the strongest fine-tuned AUC of 0.7511.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "AUC",
+        "quote": "On the BRAX benchmark, the proposed full model achieves the best zero-shot performance among all evaluated methods, improving mAP from 0.6649 to 0.6744 and AUC from 0.6118 to 0.6416 over BioViL-T, while the bridge-only variant achieves the strongest fine-tuned AUC of 0.7511.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "Average Precision",
+        "quote": "Zero-shot classification is performed by computing cosine similarities between each test image embedding and text prompt embeddings for each of the eleven pathology classes, with AUC-ROC and Average Precision reported directly without any learned head.",
+        "page": 4,
+        "section": "IV. METHODOLOGY"
+      }
+    ],
+    "findings": [
+      {
+        "value": "A shared radiology report successfully propagates CT volumetric semantics into the radiograph encoder without requiring direct image-to-image alignment.",
+        "quote": "The central finding is that a shared radiology report provides a sufficient semantic bridge to propagate volumetric CT semantics into a radiograph encoder without requiring direct image-to-image alignment across modalities, a comparison that is fundamentally ill-posed given the dimensional and contrast differences between CT volumes and chest radiographs.",
+        "page": 5,
+        "section": "VI. CONCLUSION"
+      },
+      {
+        "value": "Direct CT prior alignment alone hurts zero-shot performance.",
+        "quote": "The first observation is that CT Prior alone is detrimental in the zero-shot setting, with AUC dropping from 0.6026 to 0.5451 relative to CXR-CLIP.",
+        "page": 4,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "Gradient reversal effectively aligns synthetic DRR features to real radiographs, improving zero-shot transfer.",
+        "quote": "This confirms that the synthetic-to-real domain gap is a source of zero-shot degradation, and that gradient reversal effectively produces domain-invariant features that transfer to real CXR benchmarks.",
+        "page": 5,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "The proposed full model achieves state-of-the-art zero-shot performance on the BRAX benchmark, while the bridge-only variant achieves the highest fine-tuned AUC.",
+        "quote": "The proposed model establishes a new zero-shot state-of-the-art result on BRAX, surpassing BioViL-T and all other published baselines under both mAP and AUC, while the bridge-only variant achieves the strongest fine-tuned AUC, revealing the known tension between domain invariance and discriminative specificity in adversarial training.",
+        "page": 6,
+        "section": "VI. CONCLUSION"
+      }
+    ],
+    "limitations": [
+      {
+        "value": "Direct image-level alignment across CT volumes and synthetic DRRs is an unreliable training signal due to large physical and appearance differences.",
+        "quote": "This confirms that direct image-level alignment between CT volumes and synthetic DRRs is ill-posed, since the two modalities differ fundamentally in dimensionality, contrast formation, and noise characteristics, making direct embedding correspondence an unreliable training signal.",
+        "page": 4,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "Pretraining on synthetic DRRs introduces a domain gap that degrades evaluation on real clinical radiographs.",
+        "quote": "Since the radiographs in CT-RATE are DRRs synthesized from CT volumes, they differ from real clinical radiographs in contrast, texture, and noise characteristics.",
+        "page": 3,
+        "section": "A. Distribution Alignment via Gradient Reversal"
+      },
+      {
+        "value": "Three pathology classes in the evaluation dataset had zero positive cases across all splits and had to be discarded.",
+        "quote": "Three classes are excluded from all experiments: Edema, Pleural Other, and Support Devices, which have zero positives across all splits.",
+        "page": 4,
+        "section": "IV. METHODOLOGY"
+      },
+      {
+        "value": "Lung Lesion and Consolidation remain difficult to classify across all configurations due to intra-class variability and acquisition differences.",
+        "quote": "Lung Lesion and Consolidation remain the most challenging across all configurations, which we attribute to their high intra-class variability and sensitivity to differences in acquisition protocols between CT-RATE and BRAX.",
+        "page": 5,
+        "section": "V. RESULTS"
+      },
+      {
+        "value": "Adversarial domain adaptation discards domain-specific cues that can provide useful discriminative signals for fine-tuning on real radiographs.",
+        "quote": "Under fine-tuning, CXR-CLIP + Bridge without adaptation remains the strongest in terms of AUC, a trade-off consistent with gradient reversal, discarding domain-specific cues that, while introduced by synthetic DRRs, carry a discriminative signal useful after fine-tuning on real radiographs.",
+        "page": 5,
+        "section": "V. RESULTS"
+      }
+    ],
+    "future_work": [
+      {
+        "value": "Scaling the pretraining dataset beyond the 10,000-patient subsample.",
+        "quote": "Future work will explore scaling the pretraining corpus beyond the 10,000-patient CT-RATE subsample used here, a sensitivity analysis of λ and µ, extending the framework to non-DRR synthetic radiograph generation strategies, and investigating whether augmentation-based DRR rendering, in which it is possible to vary projection angles, noise profiles, and contrast parameters to produce multiple synthetic CXR views per CT volume, can enrich the contrastive pretraining signal and improve generalization to real radiograph acquisition protocols.",
+        "page": 6,
+        "section": "VI. CONCLUSION"
+      },
+      {
+        "value": "Conducting a sensitivity analysis on weighting hyper-parameters lambda and mu.",
+        "quote": "Future work will explore scaling the pretraining corpus beyond the 10,000-patient CT-RATE subsample used here, a sensitivity analysis of λ and µ, extending the framework to non-DRR synthetic radiograph generation strategies, and investigating whether augmentation-based DRR rendering, in which it is possible to vary projection angles, noise profiles, and contrast parameters to produce multiple synthetic CXR views per CT volume, can enrich the contrastive pretraining signal and improve generalization to real radiograph acquisition protocols.",
+        "page": 6,
+        "section": "VI. CONCLUSION"
+      },
+      {
+        "value": "Extending the pretraining framework to non-DRR synthetic radiograph generation strategies.",
+        "quote": "Future work will explore scaling the pretraining corpus beyond the 10,000-patient CT-RATE subsample used here, a sensitivity analysis of λ and µ, extending the framework to non-DRR synthetic radiograph generation strategies, and investigating whether augmentation-based DRR rendering, in which it is possible to vary projection angles, noise profiles, and contrast parameters to produce multiple synthetic CXR views per CT volume, can enrich the contrastive pretraining signal and improve generalization to real radiograph acquisition protocols.",
+        "page": 6,
+        "section": "VI. CONCLUSION"
+      },
+      {
+        "value": "Investigating augmentation-based DRR rendering to generate multiple synthetic CXR views per CT volume.",
+        "quote": "Future work will explore scaling the pretraining corpus beyond the 10,000-patient CT-RATE subsample used here, a sensitivity analysis of λ and µ, extending the framework to non-DRR synthetic radiograph generation strategies, and investigating whether augmentation-based DRR rendering, in which it is possible to vary projection angles, noise profiles, and contrast parameters to produce multiple synthetic CXR views per CT volume, can enrich the contrastive pretraining signal and improve generalization to real radiograph acquisition protocols.",
+        "page": 6,
+        "section": "VI. CONCLUSION"
+      }
+    ]
+  },
+  "input_tokens": 10870,
+  "output_tokens": 5109
+}
