@@ -14,23 +14,29 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
-from researchgraph_schema import FIELD_NAMES, QuoteProblem
+from researchgraph_schema import QuoteProblem
 from researchgraph_worker.pdf_text import PdfError, read_pdf
 from researchgraph_worker.quotes import MIN_QUOTE_WORDS, check_quote
 
 EVAL_DIR = Path(__file__).parent
 
+# The other three fields (problem, method, findings) have no answer key. A person
+# marks the LLM's answers for them afterwards.
+GOLD_FIELDS = ("models", "datasets", "metrics", "limitations", "future_work")
+
 FilledText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class GoldItem(BaseModel):
-    """One correct answer, written by a person."""
+    """One correct answer."""
 
     model_config = ConfigDict(extra="forbid")
 
     value: FilledText
     quote: FilledText
     page: int = Field(ge=1)
+    # Accepted if the LLM gives it, but not counted as missed if it does not.
+    optional: bool = False
 
 
 class GoldName(GoldItem):
@@ -40,22 +46,21 @@ class GoldName(GoldItem):
 
 
 class GoldPaper(BaseModel):
-    """The answer key for one paper. Fields match PaperExtraction."""
+    """The answer key for one paper."""
 
     model_config = ConfigDict(extra="forbid")
 
     title: FilledText
     source: FilledText
     split: Literal["tune", "test"]
+    # Claude is also the model being tested, so the report must show who wrote the key.
+    labelled_by: Literal["person", "claude"]
     # Listing a field here shows that it was left empty on purpose.
     not_stated: list[str] = []
 
-    research_problem: list[GoldItem] = []
-    method: list[GoldItem] = []
     models: list[GoldName] = []
     datasets: list[GoldName] = []
     metrics: list[GoldName] = []
-    findings: list[GoldItem] = []
     limitations: list[GoldItem] = []
     future_work: list[GoldItem] = []
 
@@ -73,9 +78,9 @@ def find_problems(gold: GoldPaper, pages: Sequence[str]) -> list[str]:
     problems = [
         f'not_stated: "{name}" is not a field name.'
         for name in gold.not_stated
-        if name not in FIELD_NAMES
+        if name not in GOLD_FIELDS
     ]
-    for field in FIELD_NAMES:
+    for field in GOLD_FIELDS:
         items = getattr(gold, field)
         if not items and field not in gold.not_stated:
             problems.append(f"{field}: add an entry, or list it in not_stated.")

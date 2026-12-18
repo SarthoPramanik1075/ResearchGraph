@@ -1,0 +1,364 @@
+# Written by Claude, the model being tested, not by a person. See eval/README.md.
+title = "Deep Residual Learning for Image Recognition"
+source = "arXiv:1512.03385v1"
+split = "tune"
+labelled_by = "claude"
+not_stated = []
+
+[[models]]
+value = "ResNet"
+aliases = ["ResNets", "residual network", "residual net", "deep residual network"]
+optional = true
+page = 5
+quote = '''
+Next we evaluate 18-layer and 34-layer residual nets (ResNets).
+'''
+
+[[models]]
+value = "ResNet-18"
+aliases = ["18-layer ResNet", "18-layer residual net"]
+page = 5
+quote = '''
+First, the situation is reversed with residual learning – the 34-layer ResNet is better than the 18-layer ResNet (by 2.8%).
+'''
+
+[[models]]
+value = "ResNet-34"
+aliases = ["34-layer ResNet", "34-layer residual net"]
+page = 5
+quote = '''
+First, the situation is reversed with residual learning – the 34-layer ResNet is better than the 18-layer ResNet (by 2.8%).
+'''
+
+[[models]]
+value = "ResNet-50"
+aliases = ["50-layer ResNet", "50-layer residual net"]
+page = 7
+quote = '''
+The 50/101/152-layer ResNets are more accurate than the 34-layer ones by considerable margins (Table 3 and 4).
+'''
+
+[[models]]
+value = "ResNet-101"
+aliases = ["101-layer ResNet", "101-layer residual net"]
+page = 7
+quote = '''
+The 50/101/152-layer ResNets are more accurate than the 34-layer ones by considerable margins (Table 3 and 4).
+'''
+
+[[models]]
+value = "ResNet-152"
+aliases = ["152-layer ResNet", "152-layer residual net"]
+page = 7
+quote = '''
+The 50/101/152-layer ResNets are more accurate than the 34-layer ones by considerable margins (Table 3 and 4).
+'''
+
+[[models]]
+value = "ResNet-20"
+aliases = ["20-layer ResNet", "20-layer residual net"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "ResNet-32"
+aliases = ["32-layer ResNet", "32-layer residual net"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "ResNet-44"
+aliases = ["44-layer ResNet", "44-layer residual net"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "ResNet-56"
+aliases = ["56-layer ResNet", "56-layer residual net"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "ResNet-110"
+aliases = ["110-layer ResNet", "110-layer residual net"]
+page = 7
+quote = '''
+We further explore n = 18 that leads to a 110-layer ResNet.
+'''
+
+[[models]]
+value = "ResNet-1202"
+aliases = ["1202-layer ResNet", "1202-layer residual net"]
+page = 8
+quote = '''
+We set n = 200 that leads to a 1202-layer network, which is trained as described above.
+'''
+
+[[models]]
+value = "plain network"
+aliases = ["plain net", "plain nets", "plain networks"]
+optional = true
+page = 3
+quote = '''
+Our plain baselines (Fig. 3, middle) are mainly inspired by the philosophy of VGG nets [41] (Fig. 3, left).
+'''
+
+[[models]]
+value = "plain-18"
+aliases = ["18-layer plain net", "18-layer plain network"]
+page = 4
+quote = '''
+We first evaluate 18-layer and 34-layer plain nets.
+'''
+
+[[models]]
+value = "plain-34"
+aliases = ["34-layer plain net", "34-layer plain network"]
+page = 4
+quote = '''
+We first evaluate 18-layer and 34-layer plain nets.
+'''
+
+[[models]]
+value = "plain-20"
+aliases = ["20-layer plain net", "20-layer plain network"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "plain-32"
+aliases = ["32-layer plain net", "32-layer plain network"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "plain-44"
+aliases = ["44-layer plain net", "44-layer plain network"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "plain-56"
+aliases = ["56-layer plain net", "56-layer plain network"]
+page = 7
+quote = '''
+We compare n = {3, 5, 7, 9}, leading to 20, 32, 44, and 56-layer networks.
+'''
+
+[[models]]
+value = "plain-110"
+aliases = ["110-layer plain net", "110-layer plain network"]
+optional = true
+page = 8
+quote = '''
+The error of plain-110 is higher than 60% and not displayed.
+'''
+
+[[models]]
+value = "VGG-16"
+aliases = ["VGG"]
+page = 6
+quote = '''
+VGG-16 is based on our test.
+'''
+
+[[models]]
+value = "Faster R-CNN"
+page = 8
+quote = '''
+We adopt Faster R-CNN [32] as the detection method.
+'''
+
+[[models]]
+value = "R-CNN"
+optional = true
+page = 12
+quote = '''
+This R-CNN network is fine-tuned on the training set using a mini-batch size of 256 in the RoI-centric fashion.
+'''
+
+[[datasets]]
+value = "ImageNet"
+aliases = ["ImageNet 2012", "ImageNet classification", "ImageNet 2012 classification dataset", "ILSVRC 2012", "ILSVRC 2015 classification"]
+page = 4
+quote = '''
+We evaluate our method on the ImageNet 2012 classification dataset [36] that consists of 1000 classes.
+'''
+
+[[datasets]]
+value = "CIFAR-10"
+page = 7
+quote = '''
+We conducted more studies on the CIFAR-10 dataset [20], which consists of 50k training images and 10k testing images in 10 classes.
+'''
+
+[[datasets]]
+value = "PASCAL VOC"
+aliases = ["VOC"]
+optional = true
+page = 11
+quote = '''
+We revisit the PASCAL VOC dataset based on the above model.
+'''
+
+[[datasets]]
+value = "PASCAL VOC 2007"
+aliases = ["VOC 2007", "VOC 07"]
+page = 8
+quote = '''
+Table 7 and 8 show the object detection baseline results on PASCAL VOC 2007 and 2012 [5] and COCO [26].
+'''
+
+[[datasets]]
+value = "PASCAL VOC 2012"
+aliases = ["VOC 2012", "VOC 12"]
+page = 8
+quote = '''
+Table 7 and 8 show the object detection baseline results on PASCAL VOC 2007 and 2012 [5] and COCO [26].
+'''
+
+[[datasets]]
+value = "MS COCO"
+aliases = ["COCO", "Microsoft COCO", "COCO 2015"]
+page = 10
+quote = '''
+The MS COCO dataset [26] involves 80 object categories.
+'''
+
+[[datasets]]
+value = "ImageNet Detection"
+aliases = ["ImageNet DET", "DET", "ILSVRC 2015 detection"]
+page = 11
+quote = '''
+The ImageNet Detection (DET) task involves 200 object categories.
+'''
+
+[[datasets]]
+value = "ImageNet Localization"
+aliases = ["ImageNet LOC", "LOC", "ILSVRC 2015 localization"]
+page = 12
+quote = '''
+The ImageNet Localization (LOC) task [36] requires to classify and localize the objects.
+'''
+
+[[metrics]]
+value = "top-1 error"
+aliases = ["top-1 error rate", "top-1 err."]
+page = 4
+quote = '''
+We evaluate both top-1 and top-5 error rates.
+'''
+
+[[metrics]]
+value = "top-5 error"
+aliases = ["top-5 error rate", "top-5 err."]
+page = 4
+quote = '''
+We evaluate both top-1 and top-5 error rates.
+'''
+
+[[metrics]]
+value = "classification error"
+aliases = ["test error", "error rate", "error", "testing error"]
+page = 7
+quote = '''
+Classification error on the CIFAR-10 test set.
+'''
+
+[[metrics]]
+value = "mAP"
+aliases = ["mean average precision"]
+optional = true
+page = 8
+quote = '''
+Object detection mAP (%) on the PASCAL VOC 2007/2012 test sets using baseline Faster R-CNN.
+'''
+
+[[metrics]]
+value = "mAP@.5"
+aliases = ["mAP@0.5", "mAP @ IoU = 0.5"]
+page = 10
+quote = '''
+We evaluate the PASCAL VOC metric (mAP @ IoU = 0.5) and the standard COCO metric (mAP @ IoU = .5:.05:.95).
+'''
+
+[[metrics]]
+value = "mAP@[.5, .95]"
+aliases = ["mAP@[.5:.95]", "mAP@[0.5:0.95]", "mAP @ IoU = .5:.05:.95"]
+page = 10
+quote = '''
+We evaluate the PASCAL VOC metric (mAP @ IoU = 0.5) and the standard COCO metric (mAP @ IoU = .5:.05:.95).
+'''
+
+[[metrics]]
+value = "localization error"
+aliases = ["top-5 localization error", "LOC error"]
+page = 12
+quote = '''
+Localization error (%) on the ImageNet validation.
+'''
+
+[[metrics]]
+value = "FLOPs"
+optional = true
+page = 3
+quote = '''
+Our 34-layer baseline has 3.6 billion FLOPs (multiply-adds), which is only 18% of VGG-19 (19.6 billion FLOPs).
+'''
+
+[[metrics]]
+value = "training error"
+optional = true
+page = 5
+quote = '''
+More importantly, the 34-layer ResNet exhibits considerably lower training error and is generalizable to the validation data.
+'''
+
+[[limitations]]
+value = "Networks with over 1000 layers still have unsolved problems."
+page = 8
+quote = '''
+But there are still open problems on such aggressively deep models.
+'''
+
+[[limitations]]
+value = "The 1202-layer network probably overfits because it is too large for CIFAR-10."
+page = 8
+quote = '''
+The 1202-layer network may be unnecessarily large (19.4M) for this small dataset.
+'''
+
+[[limitations]]
+value = "Multi-scale training was not tried for object detection because of limited time."
+page = 10
+quote = '''
+we have not performed multi-scale training because of limited time.
+'''
+
+[[future_work]]
+value = "Study why deep plain networks are hard to optimize."
+page = 5
+quote = '''
+The reason for such optimization difficulties will be studied in the future.
+'''
+
+[[future_work]]
+value = "Combine very deep networks with stronger regularization."
+page = 8
+quote = '''
+But combining with stronger regularization may improve results, which we will study in the future.
+'''

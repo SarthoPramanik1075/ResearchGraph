@@ -87,6 +87,15 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Empty fields must be listed in `not_stated`**, so a forgotten field can't pass as "the paper doesn't say".
 - **Answer keys are public, the PDFs are not.** The keys contain only short quotes.
 
+## 2026-12-18: Smaller extraction test, with answer keys written by Claude
+
+- **Decision:** the project owner chose a smaller test and asked Claude to write the answer keys. This replaces "Human-made answer key" and the ten-paper list above.
+- **Scope:** five papers (two for tuning, three for the final test) and five fields: models, datasets, metrics, limitations and future work. The owner marks research problem, method and findings after the run, so we can't measure what the LLM misses there.
+- **Main weakness:** Claude is also the model being tested. Scores against these keys show agreement, not accuracy, and shared mistakes are invisible. The report must say so next to every precision and recall figure.
+- **What we did about it:** the keys were written from the full papers before any extraction was run, every quote was checked by code, and each file has `labelled_by = "claude"`.
+- **Still independent:** the quote check, because our code searches the PDF itself.
+- **Revisit if:** we publish an accuracy figure or rely on it for a product decision. A person should check or rewrite the test keys first.
+
 ## Open questions
 
 - **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.

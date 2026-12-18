@@ -1,0 +1,211 @@
+# Written by Claude, the model being tested, not by a person. See eval/README.md.
+title = "Text-Bridged Contrastive Pretraining with Privileged CT Information for Chest Radiographs"
+source = "arXiv:2612.22637v1"
+split = "test"
+labelled_by = "claude"
+not_stated = []
+
+[[models]]
+value = "Full Model"
+aliases = ["Full Model (Ours)", "TextBridge-CT2CXR", "TextBridge", "tri-modal contrastive pretraining framework"]
+page = 5
+quote = '''
+Overall, the Full Model achieves the best zero-shot
+'''
+
+[[models]]
+value = "CXR-CLIP + Bridge"
+aliases = ["bridge-only variant", "bridge-only"]
+page = 4
+quote = '''
+The CXR-CLIP + Bridge variant achieves the best fine-tuned AUC of 0.7511 and mAP of 0.7752 among all variants
+'''
+
+[[models]]
+value = "CXR-CLIP"
+page = 2
+quote = '''
+For the radiograph encoder, we adopt CXR-CLIP [13], a ResNet-50 pretrained on large-scale radiograph-report pairs
+'''
+
+[[models]]
+value = "MedGemma"
+page = 5
+quote = '''
+MedGemma [30] 0.1060 0.5155
+'''
+
+[[models]]
+value = "MedCLIP"
+page = 5
+quote = '''
+MedCLIP [20] 0.5950 0.4206
+'''
+
+[[models]]
+value = "BiomedVLP-CXR"
+aliases = ["BiomedVLP", "BiomedVLP-CXR-BERT"]
+page = 5
+quote = '''
+BiomedVLP-CXR [19] 0.6441 0.5798
+'''
+
+[[models]]
+value = "BioViL-T"
+page = 5
+quote = '''
+BioViL-T [21] 0.6649 0.6118
+'''
+
+[[models]]
+value = "CXR-CLIP + Text Anchor"
+optional = true
+page = 5
+quote = '''
+CXR-CLIP + Text Anchor 0.6585 0.5841
+'''
+
+[[models]]
+value = "CXR-CLIP + CT Prior"
+optional = true
+page = 5
+quote = '''
+CXR-CLIP + CT Prior 0.6209 0.5451
+'''
+
+[[models]]
+value = "CXR-CLIP + CT Prior & Text Anchor"
+optional = true
+page = 5
+quote = '''
+CXR-CLIP + CT Prior & Text Anchor 0.6230 0.5582
+'''
+
+[[models]]
+value = "CXR-CLIP + Text Anchor + Synth. Adapt."
+optional = true
+page = 5
+quote = '''
+CXR-CLIP + Text Anchor + Synth. Adapt. 0.6315 0.5211
+'''
+
+[[models]]
+value = "CXR-CLIP + CT Prior + Synth. Adapt."
+optional = true
+page = 5
+quote = '''
+CXR-CLIP + CT Prior + Synth. Adapt. 0.6329 0.5833
+'''
+
+[[models]]
+value = "CXR-CLIP + CT Prior & Text Anchor + Synth. Adapt."
+optional = true
+page = 5
+quote = '''
+CXR-CLIP + CT Prior & Text Anchor + Synth. Adapt. 0.6694 0.6385
+'''
+
+[[models]]
+value = "CT-CLIP"
+optional = true
+page = 2
+quote = '''
+the CT-CLIP components(CTViT and BiomedVLP-CXR-BERT) remain mostly frozen, with only their last transformer layers unfrozen
+'''
+
+[[models]]
+value = "CTViT"
+aliases = ["CT-ViT"]
+optional = true
+page = 2
+quote = '''
+the CT-CLIP components(CTViT and BiomedVLP-CXR-BERT) remain mostly frozen, with only their last transformer layers unfrozen
+'''
+
+[[models]]
+value = "ResNet-50"
+optional = true
+page = 2
+quote = '''
+the CXR-CLIP components(the ResNet-50 encoder and Bio-ClinicalBERT) are fully optimized in every pretraining variant.
+'''
+
+[[models]]
+value = "Bio-ClinicalBERT"
+optional = true
+page = 2
+quote = '''
+the CXR-CLIP components(the ResNet-50 encoder and Bio-ClinicalBERT) are fully optimized in every pretraining variant.
+'''
+
+[[datasets]]
+value = "CT-RATE"
+page = 4
+quote = '''
+Pretraining is performed on a subsample of CT-RATE [14] comprising 10,000 patients with paired CT volumes
+'''
+
+[[datasets]]
+value = "BRAX"
+page = 4
+quote = '''
+Downstream evaluation is conducted on BRAX [18], a Brazilian chest radiograph dataset of 40,967 images labeled for 14 pathological findings
+'''
+
+[[metrics]]
+value = "AUC"
+aliases = ["AUC-ROC", "AUROC", "area under the ROC curve"]
+page = 4
+quote = '''
+with AUC-ROC and Average Precision reported directly without any learned head.
+'''
+
+[[metrics]]
+value = "mAP"
+aliases = ["Average Precision", "mean Average Precision"]
+page = 4
+quote = '''
+with AUC-ROC and Average Precision reported directly without any learned head.
+'''
+
+[[limitations]]
+value = "Lung lesion and consolidation stay hard to detect in every configuration."
+page = 5
+quote = '''
+Lung Lesion and Consolidation remain the most challenging across all configurations
+'''
+
+[[limitations]]
+value = "Gradient reversal removes cues that would help after fine-tuning."
+page = 5
+quote = '''
+a trade-off consistent with gradient reversal, discarding domain-specific cues that, while introduced by synthetic DRRs, carry a discriminative signal useful after fine-tuning on real radiographs.
+'''
+
+[[future_work]]
+value = "Pretrain on more than the 10,000-patient subsample."
+page = 6
+quote = '''
+Future work will explore scaling the pretraining corpus beyond the 10,000-patient CT-RATE subsample used here
+'''
+
+[[future_work]]
+value = "Analyse how sensitive the results are to the two loss weights."
+page = 6
+quote = '''
+a sensitivity analysis of λ and µ, extending the framework to non-DRR synthetic radiograph generation strategies
+'''
+
+[[future_work]]
+value = "Try ways of generating synthetic radiographs other than DRRs."
+page = 6
+quote = '''
+extending the framework to non-DRR synthetic radiograph generation strategies
+'''
+
+[[future_work]]
+value = "Test DRR rendering with varied angles, noise and contrast."
+page = 6
+quote = '''
+investigating whether augmentation-based DRR rendering, in which it is possible to vary projection angles, noise profiles, and contrast parameters to produce multiple synthetic CXR views per CT volume
+'''
