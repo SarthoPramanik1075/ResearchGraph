@@ -7,7 +7,7 @@ from researchgraph_schema import PaperExtraction
 from researchgraph_worker.llm import LLMClient, LLMResult
 
 # Increase this when the prompt changes, so results can be compared by version.
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "3"
 
 # What each field means is described in the schema, which is sent with the prompt.
 SYSTEM_PROMPT = """\
@@ -24,6 +24,8 @@ and rejects the item if a word was added, removed or changed.
 if the information appears nowhere else.
 - If a formula, footnote, page header or table interrupts a sentence, quote only the part before \
 or after it.
+- For a model, dataset or metric, the quote should name it or clearly describe it. A table or \
+figure title that does not mention it is not evidence.
 - A quote needs at least four words.
 
 Values:
@@ -31,7 +33,14 @@ Values:
 - For models, datasets and metrics, give one name per item, as the paper writes it, and list each \
 one once. Include those that appear only in tables or appendices. List versions that have their \
 own results, such as different sizes of a model, as separate items.
+- Leave out models and datasets that the authors did not use themselves, for example when a table \
+only repeats scores published in other papers.
 - For the other fields, write one plain sentence per item, and one idea per sentence.
+- Authors often state limitations outside a limitations section. Read the whole paper for them, \
+including experiments, discussion, conclusion, footnotes and appendices. Look for what the authors \
+say they did not test or cover, problems that remain unsolved, results that may have another \
+explanation, and what their measurements do not show. List each one as a separate item, even if \
+one sentence states several. Do not add limitations that you noticed yourself.
 - Return an empty list when the paper does not state something. An empty list is better than a \
 guess.
 
