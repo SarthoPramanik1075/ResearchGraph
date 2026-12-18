@@ -44,6 +44,12 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **`/projects/preview` exists only in development.** Every project URL returns 404 in production until Phase 1 adds real projects.
 - **shadcn files we edited:** `button.tsx`, `badge.tsx`, `sheet.tsx`, `sidebar.tsx` and `hooks/use-mobile.ts`. Adding components with `--overwrite` can undo these edits, so check `git diff` afterwards.
 
+## 2026-12-18: Loading, empty and error states
+
+- **Shared components:** every screen uses the ones in `apps/web/components/states/`. `/dev/states` shows them all during development.
+- **Two error pages:** `app/(app)/error.tsx` keeps the sidebar when one page fails. `app/error.tsx` covers everything outside the app shell. "Not found" works the same way.
+- **Known issue, fix in Phase 1:** the page for a project that doesn't exist is drawn in the browser, so dark-mode users may see a brief light flash. Recheck it when `projects/[projectId]/layout.tsx` loads real projects.
+
 ## 2026-12-18: The repository stays public
 
 - **Decision:** the code stays in a public GitHub repository.
