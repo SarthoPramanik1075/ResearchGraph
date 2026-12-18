@@ -27,6 +27,19 @@ Then open http://localhost:3000. These pages exist only while developing:
 - [docs/PLAN.md](docs/PLAN.md): plan for the current phase
 - [docs/DECISIONS.md](docs/DECISIONS.md): important decisions and the reasons for them
 
+## Run the local services
+
+You need Docker Desktop with about 4 GB of memory (Settings > Resources).
+
+```bash
+docker compose up -d redis                  # job queue
+docker compose --profile grobid up -d       # job queue and GROBID
+docker compose --profile grobid stop        # stop both
+```
+
+GROBID finds the sections of a paper. It can use up to 3 GB of memory, so stop it when you don't need it.
+It is ready when http://localhost:8070/api/isalive shows `true`.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
