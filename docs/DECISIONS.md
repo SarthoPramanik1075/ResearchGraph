@@ -65,6 +65,20 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Figure positions aren't reliable:** after a restart, GROBID swapped the image positions of two figures in the same paper. The text and section names were identical. Use GROBID for sections only.
 - **For hosting:** plan for a server with at least 4 GB of memory.
 
+## 2026-12-18: How quotes are checked
+
+- **Rule:** a quote is verified only if the same words appear in the PDF in the same order. Differences in spacing, hyphens inside words, ligatures and curly quotes are ignored, because they come from page layout. Spaces between digits still count, because "1 2" is not "12".
+- **Quotes under 4 words are rejected**, because text such as "the model" is in every paper and proves nothing.
+- **A wrong page is corrected** when the quote is found elsewhere in the PDF, and the item is marked `page_corrected`.
+- **Unverified items are kept and marked**, never hidden.
+- **Trial on two real papers:** using sentences that GROBID read from the same PDFs, 171 of 186 and 190 of 200 were verified. None of 722 altered sentences were accepted. Most misses were formulas, tables and sentences interrupted by a page number or table.
+- **Limits:** "verified" doesn't prove that the value is right, and the section name given by the LLM isn't checked.
+
+## 2026-12-18: PyMuPDF is pinned to 1.28.2
+
+- **Why:** version 2 installs an AI layout package that doesn't declare its licence, plus large libraries we don't use. This matters more on a small server.
+- **Revisit if:** 1.28.2 gets a security problem, or version 2 makes those packages optional.
+
 ## Open questions
 
 - **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.

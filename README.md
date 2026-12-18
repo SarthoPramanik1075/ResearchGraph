@@ -40,6 +40,20 @@ docker compose --profile grobid stop        # stop both
 GROBID finds the sections of a paper. It can use up to 3 GB of memory, so stop it when you don't need it.
 It is ready when http://localhost:8070/api/isalive shows `true`.
 
+## Run the Python tests
+
+You need [uv](https://docs.astral.sh/uv/), which manages Python packages.
+
+```bash
+uv sync              # install everything
+uv run pytest        # run the tests
+uv run ruff check .  # check code style
+```
+
+- `packages/schema`: the shape of the data extracted from a paper. After changing it, run
+  `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
+- `apps/worker`: reads PDFs and checks that every quote is really in the paper.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.

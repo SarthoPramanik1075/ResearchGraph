@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "ExtractedItem": {
+      "additionalProperties": false,
+      "description": "One claim about the paper, with the text that supports it.",
+      "properties": {
+        "value": {
+          "description": "The extracted information: a short name, or one plain sentence.",
+          "title": "Value",
+          "type": "string"
+        },
+        "quote": {
+          "description": "The text in the paper that supports the value, copied exactly. Use one continuous passage, usually a full sentence. Do not shorten it, fix it or join separate passages.",
+          "title": "Quote",
+          "type": "string"
+        },
+        "page": {
+          "description": "The page the quote starts on, counting the first page of the PDF as 1. Ignore page numbers printed on the paper.",
+          "title": "Page",
+          "type": "integer"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The heading of the section containing the quote, or null if unclear.",
+          "title": "Section"
+        }
+      },
+      "required": [
+        "value",
+        "quote",
+        "page",
+        "section"
+      ],
+      "title": "ExtractedItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Everything the LLM extracted from one paper.",
+  "properties": {
+    "research_problem": {
+      "description": "The problem or question the paper addresses.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Research Problem",
+      "type": "array"
+    },
+    "method": {
+      "description": "The main approach the authors propose or use to address the problem.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Method",
+      "type": "array"
+    },
+    "models": {
+      "description": "Names of models or architectures that the authors propose, train or evaluate. Leave out models that are only mentioned as related work.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Models",
+      "type": "array"
+    },
+    "datasets": {
+      "description": "Names of datasets or benchmarks used for training or evaluation.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Datasets",
+      "type": "array"
+    },
+    "metrics": {
+      "description": "Names of the evaluation metrics used, without the scores.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Metrics",
+      "type": "array"
+    },
+    "findings": {
+      "description": "The main results or conclusions reported by the authors.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "limitations": {
+      "description": "Limitations that the authors state about their own work.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "future_work": {
+      "description": "Future work that the authors say they plan or suggest.",
+      "items": {
+        "$ref": "#/$defs/ExtractedItem"
+      },
+      "title": "Future Work",
+      "type": "array"
+    }
+  },
+  "required": [
+    "research_problem",
+    "method",
+    "models",
+    "datasets",
+    "metrics",
+    "findings",
+    "limitations",
+    "future_work"
+  ],
+  "title": "PaperExtraction",
+  "type": "object"
+}
