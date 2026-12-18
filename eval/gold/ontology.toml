@@ -1,0 +1,415 @@
+# Written by Claude, the model being tested, not by a person. See eval/README.md.
+title = "Do General NLP Embeddings Capture Ontological Reasoning?"
+source = "arXiv:2609.00177v1"
+split = "test"
+labelled_by = "claude"
+not_stated = []
+
+[[models]]
+value = "MiniLM-L6"
+aliases = ["all-MiniLM-L6-v2", "MiniLM"]
+page = 4
+quote = '''
+MiniLM-L6 0.657 0.657 0.467
+'''
+
+[[models]]
+value = "MPNET-base"
+aliases = ["MPNet", "all-mpnet-base-v2"]
+page = 4
+quote = '''
+MPNET-base 0.636 0.636 0.427
+'''
+
+[[models]]
+value = "RoBERTa-large"
+aliases = ["RoBERTa"]
+page = 4
+quote = '''
+RoBERTa-large 0.621 0.621 0.412
+'''
+
+[[models]]
+value = "Nomic-embed"
+page = 4
+quote = '''
+Nomic-embed 0.602 0.602 0.363
+'''
+
+[[models]]
+value = "Nomic-embed-MoE"
+page = 4
+quote = '''
+Nomic-embed-MoE 0.584 0.584 0.333
+'''
+
+[[models]]
+value = "E5-small"
+page = 4
+quote = '''
+E5-small 0.553 0.553 0.354
+'''
+
+[[models]]
+value = "E5-base"
+page = 4
+quote = '''
+E5-base 0.506 0.506 0.305
+'''
+
+[[models]]
+value = "E5-large"
+page = 4
+quote = '''
+E5-large 0.542 0.542 0.338
+'''
+
+[[models]]
+value = "Multilingual-E5-large"
+aliases = ["multilingual-E5"]
+page = 4
+quote = '''
+Multilingual-E5-large 0.633 0.633 0.394
+'''
+
+[[models]]
+value = "GTE-small"
+page = 4
+quote = '''
+GTE-small 0.650 0.650 0.433
+'''
+
+[[models]]
+value = "GTE-base"
+page = 4
+quote = '''
+GTE-base 0.632 0.632 0.402
+'''
+
+[[models]]
+value = "GTE-large"
+page = 4
+quote = '''
+GTE-large 0.647 0.647 0.417
+'''
+
+[[models]]
+value = "BGE-small"
+page = 4
+quote = '''
+BGE-small 0.609 0.609 0.370
+'''
+
+[[models]]
+value = "BGE-base"
+page = 4
+quote = '''
+BGE-base 0.604 0.604 0.356
+'''
+
+[[models]]
+value = "BGE-large"
+page = 4
+quote = '''
+BGE-large 0.558 0.558 0.302
+'''
+
+[[models]]
+value = "Qwen3-Embedding-0.6B"
+page = 4
+quote = '''
+Qwen3-Embedding-0.6B 0.739 0.739 0.572
+'''
+
+[[models]]
+value = "Qwen3-Embedding-4B"
+page = 4
+quote = '''
+Qwen3-Embedding-4B 0.709 0.709 0.523
+'''
+
+[[models]]
+value = "Qwen3-Embedding-8B"
+page = 4
+quote = '''
+Qwen3-Embedding-8B 0.736 0.736 0.564
+'''
+
+[[models]]
+value = "Text-Embedding-3-small"
+aliases = ["OpenAI Text-Embedding-3-small"]
+page = 4
+quote = '''
+Text-Embedding-3-small 0.442 0.442 0.201
+'''
+
+[[models]]
+value = "Text-Embedding-3-large"
+aliases = ["OpenAI Text-Embedding-3-large"]
+page = 4
+quote = '''
+Text-Embedding-3-large 0.388 0.388 0.155
+'''
+
+[[models]]
+value = "Text-Embedding-ADA-002"
+aliases = ["OpenAI Text-Embedding-ADA-002"]
+page = 4
+quote = '''
+Text-Embedding-ADA-002 0.499 0.499 0.238
+'''
+
+[[models]]
+value = "EmbeddingGemma-300m"
+aliases = ["EmbeddingGemma"]
+page = 4
+quote = '''
+EmbeddingGemma-300m 0.455 0.455 0.203
+'''
+
+[[models]]
+value = "Llama-Embed-Nemotron-8B"
+page = 4
+quote = '''
+Llama-Embed-Nemotron-8B 0.217 0.217 0.135
+'''
+
+[[models]]
+value = "Linq-Embed-Mistral"
+page = 4
+quote = '''
+Linq-Embed-Mistral 0.634 0.634 0.411
+'''
+
+[[models]]
+value = "E5"
+optional = true
+page = 1
+quote = '''
+General-purpose embedding models, ranging from Word2Vec [24] and GloVe [27] to transformer-based architectures such as BERT [11], MPNet [32], E5 [36], GTE [22, 40], and BGE [38]
+'''
+
+[[models]]
+value = "GTE"
+optional = true
+page = 1
+quote = '''
+General-purpose embedding models, ranging from Word2Vec [24] and GloVe [27] to transformer-based architectures such as BERT [11], MPNet [32], E5 [36], GTE [22, 40], and BGE [38]
+'''
+
+[[models]]
+value = "BGE"
+optional = true
+page = 1
+quote = '''
+General-purpose embedding models, ranging from Word2Vec [24] and GloVe [27] to transformer-based architectures such as BERT [11], MPNet [32], E5 [36], GTE [22, 40], and BGE [38]
+'''
+
+[[models]]
+value = "Qwen3-Embedding"
+optional = true
+page = 5
+quote = '''
+the strongest pretrained encoder in our evaluation belongs to the same model family (Qwen3-Embedding)
+'''
+
+[[models]]
+value = "MiniLM-L6 + Triplet Loss"
+optional = true
+page = 4
+quote = '''
+MiniLM-L6 + Triplet Loss 0.975 0.975 0.955
+'''
+
+[[models]]
+value = "MiniLM-L6 + Hyperbolic Loss"
+optional = true
+page = 4
+quote = '''
+MiniLM-L6 + Hyperbolic Loss 0.981 0.981 0.966
+'''
+
+[[models]]
+value = "MiniLM-L6 + DPO Loss"
+optional = true
+page = 4
+quote = '''
+MiniLM-L6 + DPO Loss 0.913 0.913 0.885
+'''
+
+[[models]]
+value = "MPNET-base + Triplet Loss"
+optional = true
+page = 4
+quote = '''
+MPNET-base + Triplet Loss 0.985 0.985 0.972
+'''
+
+[[models]]
+value = "MPNET-base + Hyperbolic Loss"
+optional = true
+page = 4
+quote = '''
+MPNET-base + Hyperbolic Loss 0.989 0.989 0.980
+'''
+
+[[models]]
+value = "MPNET-base + DPO Loss"
+optional = true
+page = 4
+quote = '''
+MPNET-base + DPO Loss 0.876 0.876 0.874
+'''
+
+[[models]]
+value = "Qwen3.5-35B-A3B"
+aliases = ["Qwen3.5"]
+optional = true
+page = 3
+quote = '''
+We instruct a Qwen3.5-35B-A3B LLM [29] to generate five contrastive triplets per subgraph under the following constraints
+'''
+
+[[datasets]]
+value = "AVA"
+aliases = ["AVA benchmark"]
+page = 2
+quote = '''
+AVA is an evaluation framework for assessing whether embedding models capture ontology-level relational semantics beyond surface lexical similarity.
+'''
+
+[[datasets]]
+value = "Gene Ontology (GO)"
+aliases = ["GO", "Gene Ontology"]
+page = 5
+quote = '''
+Model GO SchemaOrg SWEET OBI PO
+'''
+
+[[datasets]]
+value = "SchemaOrg"
+aliases = ["Schema.org"]
+page = 5
+quote = '''
+Model GO SchemaOrg SWEET OBI PO
+'''
+
+[[datasets]]
+value = "SWEET"
+page = 5
+quote = '''
+Model GO SchemaOrg SWEET OBI PO
+'''
+
+[[datasets]]
+value = "OBI"
+aliases = ["Ontology for Biomedical Investigations"]
+page = 5
+quote = '''
+Model GO SchemaOrg SWEET OBI PO
+'''
+
+[[datasets]]
+value = "Plant Ontology (PO)"
+aliases = ["PO", "Plant Ontology"]
+page = 4
+quote = '''
+particularly on SchemaOrg, OBI, SWEET, and Plant Ontology (PO)
+'''
+
+[[datasets]]
+value = "ENVO-SWEET"
+page = 5
+quote = '''
+Model ENVO-SWEET [18] Mouse-Human [13] MaterialInformation-MatOnto [25] Yago-Wikidata [14]
+'''
+
+[[datasets]]
+value = "Mouse-Human"
+page = 5
+quote = '''
+Model ENVO-SWEET [18] Mouse-Human [13] MaterialInformation-MatOnto [25] Yago-Wikidata [14]
+'''
+
+[[datasets]]
+value = "MaterialInformation-MatOnto"
+page = 5
+quote = '''
+Model ENVO-SWEET [18] Mouse-Human [13] MaterialInformation-MatOnto [25] Yago-Wikidata [14]
+'''
+
+[[datasets]]
+value = "Yago-Wikidata"
+page = 5
+quote = '''
+Model ENVO-SWEET [18] Mouse-Human [13] MaterialInformation-MatOnto [25] Yago-Wikidata [14]
+'''
+
+[[metrics]]
+value = "triplet accuracy"
+aliases = ["Triplet", "cross-ontology triplet accuracy"]
+page = 3
+quote = '''
+Performance is measured via triplet accuracy, defined as the proportion of cases where
+'''
+
+[[metrics]]
+value = "hard negative accuracy"
+aliases = ["Hard Neg"]
+page = 3
+quote = '''
+We also report Hard Negative Accuracy on samples where anchor–negative lexical similarity exceeds 90 (token-set similarity)
+'''
+
+[[metrics]]
+value = "Recall@k"
+aliases = ["recall", "R@1", "Rec@1", "Rec@5", "Rec@10", "Recall@1", "Recall@5", "Recall@10"]
+page = 4
+quote = '''
+Standard triplet loss consistently reduces recall across most ontology benchmarks.
+'''
+
+[[metrics]]
+value = "cosine similarity"
+optional = true
+page = 3
+quote = '''
+We use L2-normalized embeddings and cosine similarity
+'''
+
+[[metrics]]
+value = "token-set ratio"
+aliases = ["token set ratio", "lexical similarity"]
+optional = true
+page = 3
+quote = '''
+We apply two filtering passes using token-set ratio similarity scores computed with RapidFuzz.
+'''
+
+[[limitations]]
+value = "All triplets were generated by one LLM, which belongs to the same family as the best encoder."
+page = 5
+quote = '''
+we cannot rule out that part of its advantage reflects shared stylistic or distributional artifacts between generator and encoder rather than genuinely superior ontological sensitivity.
+'''
+
+[[limitations]]
+value = "AVA measures discrimination between statements, not logical reasoning."
+page = 5
+quote = '''
+It measures whether a model can distinguish between two lexically similar statements according to their ontological consistency, but it does not assess inference or entailment.
+'''
+
+[[future_work]]
+value = "Generate triplets with several LLMs and validate across generators."
+page = 5
+quote = '''
+and we leave this, together with broader cross-generator validation, to future work.
+'''
+
+[[future_work]]
+value = "Build a separate evaluation that tests logical reasoning."
+page = 5
+quote = '''
+A separate evaluation would be required to test reasoning, for example, by assessing whether a model can infer
+'''

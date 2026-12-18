@@ -1,0 +1,315 @@
+# Written by Claude, the model being tested, not by a person. See eval/README.md.
+title = "Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches"
+source = "arXiv:1907.06902v3"
+split = "test"
+labelled_by = "claude"
+not_stated = []
+
+[[models]]
+value = "CMN"
+aliases = ["Collaborative Memory Networks", "Collaborative Memory Network", "CMN-3"]
+page = 4
+quote = '''
+The CMN method was presented at SIGIR ’18 and combines memory networks and neural attention mechanisms with latent factor and neighborhood models [10].
+'''
+
+[[models]]
+value = "MCRec"
+aliases = ["Metapath based Context for RECommendation"]
+page = 4
+quote = '''
+MCRec [17], presented at KDD ’18, is a meta-path based model that leverages auxiliary information like movie genres for top-n recommendation.
+'''
+
+[[models]]
+value = "CVAE"
+aliases = ["Collaborative Variational Autoencoder"]
+page = 5
+quote = '''
+The CVAE method [23], presented at KDD ’18, is a hybrid technique that considers both content as well as rating information.
+'''
+
+[[models]]
+value = "CDL"
+aliases = ["Collaborative Deep Learning"]
+page = 5
+quote = '''
+CDL is a probabilistic feed-forward model for joint learning of stacked denoising autoencoders (SDAE) and collaborative filtering.
+'''
+
+[[models]]
+value = "NeuMF"
+aliases = ["NCF", "Neural Collaborative Filtering"]
+page = 6
+quote = '''
+The proposed hybrid method (NeuMF) was evaluated on two datasets (MovieLens1M and Pinterest)
+'''
+
+[[models]]
+value = "SpectralCF"
+aliases = ["Spectral Collaborative Filtering"]
+page = 6
+quote = '''
+SpectralCF [53], presented at RecSys ’18, was designed to specifically address the cold-start problem and is based on concepts of Spectral Graph Theory.
+'''
+
+[[models]]
+value = "Mult-VAE"
+aliases = ["Variational Autoencoders for Collaborative Filtering"]
+page = 7
+quote = '''
+Mult-VAE [24] is a collaborative filtering method for implicit feedback based on variational autoencoders.
+'''
+
+[[models]]
+value = "TopPopular"
+aliases = ["TopPop"]
+page = 3
+quote = '''
+TopPopular: A non-personalized method that recommends the most popular items to everyone.
+'''
+
+[[models]]
+value = "UserKNN"
+aliases = ["UserKNN CF"]
+page = 3
+quote = '''
+UserKNN: A neighborhood-based method using collaborative user-user similarities.
+'''
+
+[[models]]
+value = "ItemKNN"
+aliases = ["ItemKNN CF"]
+page = 5
+quote = '''
+Table 3 shows that the traditional ItemKNN method, when configured correctly, outperforms MCRec on all performance measures.
+'''
+
+[[models]]
+value = "ItemKNN-CBF"
+page = 3
+quote = '''
+ItemKNN-CBF: A neighborhood content-based-filtering (CBF) approach with item similarities computed by using item content features (attributes)
+'''
+
+[[models]]
+value = "ItemKNN-CFCBF"
+page = 5
+quote = '''
+At longer list lengths, the hybrid ItemKNN-CFCBF method led to the best results.
+'''
+
+[[models]]
+value = "P3α"
+aliases = ["P3alpha", "P3a"]
+page = 3
+quote = '''
+P3α: A simple graph-based algorithm which implements a random walk between users and items [8].
+'''
+
+[[models]]
+value = "RP3β"
+aliases = ["RP3beta", "RP3b"]
+page = 3
+quote = '''
+RP3β: A version of P3α proposed in [34].
+'''
+
+[[models]]
+value = "SLIM"
+aliases = ["SLIM Elastic Net", "SLIM ElasticNet"]
+page = 6
+quote = '''
+we made additional experiments with SLIM, a simple linear method described in [33].
+'''
+
+[[models]]
+value = "weighted matrix factorization"
+aliases = ["WMF", "weighted matrix factorization technique"]
+optional = true
+page = 7
+quote = '''
+we optimized the parameters for the weighted matrix factorization technique [18] and the linear model [33]
+'''
+
+[[datasets]]
+value = "Epinions"
+page = 4
+quote = '''
+Three datasets are used for evaluation: Epinions, CiteULike-a, and Pinterest.
+'''
+
+[[datasets]]
+value = "CiteULike-a"
+aliases = ["CiteULike"]
+page = 4
+quote = '''
+Three datasets are used for evaluation: Epinions, CiteULike-a, and Pinterest.
+'''
+
+[[datasets]]
+value = "CiteULike-t"
+page = 5
+quote = '''
+Similar results were obtained for the sparse CiteULike-t dataset.
+'''
+
+[[datasets]]
+value = "Pinterest"
+page = 4
+quote = '''
+Three datasets are used for evaluation: Epinions, CiteULike-a, and Pinterest.
+'''
+
+[[datasets]]
+value = "MovieLens"
+optional = true
+page = 7
+quote = '''
+A similar phenomenon can be observed for the MovieLens dataset.
+'''
+
+[[datasets]]
+value = "MovieLens100k"
+aliases = ["MovieLens 100k", "MovieLens-100K", "ML-100k"]
+page = 4
+quote = '''
+The authors benchmark four variants of their method against a variety of models of different complexity on three small datasets (MovieLens100k, LastFm, and Yelp).
+'''
+
+[[datasets]]
+value = "MovieLens1M"
+aliases = ["MovieLens 1M", "MovieLens-1M", "ML-1M"]
+page = 6
+quote = '''
+The method was evaluated on three public datasets (MovieLens1M, HetRec, and Amazon Instant Video)
+'''
+
+[[datasets]]
+value = "HetRec"
+page = 6
+quote = '''
+For the HetRec and Amazon Instant Video datasets, all our baselines, to our surprise also including the TopPoular method, outperformed SpectralCF on all measures.
+'''
+
+[[datasets]]
+value = "Amazon Instant Video"
+page = 6
+quote = '''
+For the HetRec and Amazon Instant Video datasets, all our baselines, to our surprise also including the TopPoular method, outperformed SpectralCF on all measures.
+'''
+
+[[datasets]]
+value = "Netflix"
+aliases = ["Netflix Prize"]
+page = 7
+quote = '''
+Table 8 shows the outcomes for the Netflix datasets using the measurements and cutoffs from the original experiments
+'''
+
+[[metrics]]
+value = "Hit Rate"
+aliases = ["HR", "HR@5", "HR@10"]
+page = 4
+quote = '''
+Hit rate and NDCG are the performance measures used in a leave-one-out procedure.
+'''
+
+[[metrics]]
+value = "NDCG"
+aliases = ["NDCG@5", "NDCG@10", "NDCG@20", "NDCG@50", "NDCG@100", "normalized discounted cumulative gain"]
+page = 4
+quote = '''
+Hit rate and NDCG are the performance measures used in a leave-one-out procedure.
+'''
+
+[[metrics]]
+value = "Precision"
+aliases = ["PREC", "PREC@10", "Precision@10"]
+page = 4
+quote = '''
+Precision, Recall, and the NDCG are used as performance measures, with a recommendation list of length 10.
+'''
+
+[[metrics]]
+value = "Recall"
+aliases = ["REC", "Recall@20", "Recall@50", "Recall@100", "Recall@300", "REC@10", "REC@20", "REC@50", "REC@100", "REC@300"]
+page = 5
+quote = '''
+Recall at different list lengths (50 to 300) is used as an evaluation measure.
+'''
+
+[[metrics]]
+value = "MAP"
+aliases = ["Mean Average Precision"]
+page = 6
+quote = '''
+using Recall and the Mean Average Precision (MAP) at different cutoffs.
+'''
+
+[[metrics]]
+value = "Gini index"
+optional = true
+page = 7
+quote = '''
+An analysis of the distributions with measures like the Gini index or Shannon entropy confirms that the dataset characteristics of the shared test set diverge largely from a random split.
+'''
+
+[[metrics]]
+value = "Shannon entropy"
+optional = true
+page = 7
+quote = '''
+An analysis of the distributions with measures like the Gini index or Shannon entropy confirms that the dataset characteristics of the shared test set diverge largely from a random split.
+'''
+
+[[metrics]]
+value = "reproducibility ratio"
+aliases = ["Rep. ratio", "reproducibility rate"]
+optional = true
+page = 2
+quote = '''
+The fraction of papers that were reproducible according to our relatively strict criteria per conference series are shown in Table 1.
+'''
+
+[[limitations]]
+value = "Only papers from certain conference series were analysed."
+page = 9
+quote = '''
+Our analyses so far are limited to papers published in certain conference series.
+'''
+
+[[limitations]]
+value = "The sample is too small to compare the conference series reliably."
+page = 3
+quote = '''
+The sample size is too small to make reliable conclusions regarding the difference between conference series.
+'''
+
+[[limitations]]
+value = "The hyper-parameters of the reproduced algorithms were not tuned again."
+page = 3
+quote = '''
+This step was, however, outside the scope of our current work.
+'''
+
+[[future_work]]
+value = "Extend the analysis to other publication outlets and recommendation problems."
+page = 9
+quote = '''
+In our ongoing and future work, we plan to extend our analysis to other publication outlets and other types of recommendation problems.
+'''
+
+[[future_work]]
+value = "Add more traditional baselines, such as matrix factorization."
+page = 9
+quote = '''
+Furthermore, we plan to consider more traditional algorithms as baselines, e.g., based on matrix factorization.
+'''
+
+[[future_work]]
+value = "Tune the hyper-parameters of the reproduced algorithms again."
+page = 3
+quote = '''
+will re-run parameter optimization for the reproduced algorithms as part of our future work
+'''

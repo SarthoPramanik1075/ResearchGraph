@@ -1,0 +1,171 @@
+# Written by Claude, the model being tested, not by a person. See eval/README.md.
+title = "Do Multilingual Encoders Produce Language-Consistent Semantic IDs?"
+source = "arXiv:2610.01139v1"
+split = "tune"
+labelled_by = "claude"
+not_stated = []
+
+[[models]]
+value = "multilingual-E5-large"
+aliases = ["E5", "E5-large", "multilingual E5", "mE5-large"]
+page = 3
+quote = '''
+The main encoder is multilingual-E5-large (Wang et al., 2024), a multilingual retrieval encoder
+'''
+
+[[models]]
+value = "LaBSE"
+page = 3
+quote = '''
+We use LaBSE (Feng et al., 2022), which is explicitly trained for cross-lingual alignment, as an independent encoder check.
+'''
+
+[[models]]
+value = "RQ-VAE"
+aliases = ["residual quantizer", "residual quantization"]
+page = 3
+quote = '''
+The RQ-VAE uses three levels with 256 codes per level and a 256-dimensional latent space
+'''
+
+[[models]]
+value = "NLLB-200-distilled-1.3B"
+aliases = ["NLLB", "NLLB-200"]
+optional = true
+page = 2
+quote = '''
+The main multilingual dataset uses NLLB-200-distilled-1.3B with greedy decoding
+'''
+
+[[models]]
+value = "Qwen2.5-3B-Instruct"
+aliases = ["Qwen", "Qwen2.5"]
+optional = true
+page = 2
+quote = '''
+we also translate the full 20K corpus with Qwen2.5-3B-Instruct
+'''
+
+[[datasets]]
+value = "Amazon Shopping Queries Dataset (ESCI)"
+aliases = ["ESCI", "Amazon ESCI", "Shopping Queries Dataset", "Amazon Shopping Queries Dataset"]
+page = 1
+quote = '''
+We use product listings from the Amazon Shopping Queries Dataset (ESCI) (Reddy et al., 2022).
+'''
+
+[[metrics]]
+value = "paired cosine distance"
+aliases = ["cosine distance"]
+page = 3
+quote = '''
+We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity
+'''
+
+[[metrics]]
+value = "language-probe accuracy"
+aliases = ["language probe", "language classification accuracy", "five-fold cross-validated language-probe accuracy"]
+page = 3
+quote = '''
+We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity
+'''
+
+[[metrics]]
+value = "Jaccard@10"
+aliases = ["Jaccard"]
+page = 3
+quote = '''
+We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity
+'''
+
+[[metrics]]
+value = "full SID mismatch"
+aliases = ["SID mismatch", "full-SID mismatch"]
+page = 3
+quote = '''
+We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity
+'''
+
+[[metrics]]
+value = "effective capacity"
+aliases = ["Keff", "effective first-level capacity"]
+page = 3
+quote = '''
+We report paired cosine distance, five-fold cross-validated language-probe accuracy, Jaccard@10, full SID mismatch, and effective capacity
+'''
+
+[[metrics]]
+value = "prefix consistency"
+aliases = ["SID-prefix consistency", "Prefix@1", "first-code consistency", "prefix agreement"]
+page = 3
+quote = '''
+Prefix consistency at depth d is the fraction of alternate renderings whose first d codes match those assigned to the corresponding English listing.
+'''
+
+[[metrics]]
+value = "shared-offset proxy"
+optional = true
+page = 3
+quote = '''
+E5 has a shared-offset proxy
+'''
+
+[[metrics]]
+value = "random-pair cosine similarity"
+aliases = ["random-pair cosine"]
+optional = true
+page = 3
+quote = '''
+an average random-pair cosine similarity of 0.754
+'''
+
+[[metrics]]
+value = "collision rate"
+aliases = ["collision", "full SID collision rate"]
+optional = true
+page = 6
+quote = '''
+it also produced highly correlated levels and a large full SID collision rate at this scale.
+'''
+
+[[limitations]]
+value = "The Spanish and Japanese texts are machine translations, not natural listings."
+page = 5
+quote = '''
+The Spanish and Japanese texts are machine translations rather than naturally written listings because ESCI does not provide reliable cross-locale matches for the same products.
+'''
+
+[[limitations]]
+value = "The measured differences may partly come from machine translation errors."
+page = 5
+quote = '''
+Consequently, the measured displacement may reflect both language differences and artifacts introduced by machine translation.
+'''
+
+[[limitations]]
+value = "Only two non-English languages are covered."
+page = 5
+quote = '''
+The study also covers only Spanish and Japanese as non-English languages, limiting broader generalization.
+'''
+
+[[limitations]]
+value = "Prefix consistency does not measure end-to-end retrieval quality."
+page = 5
+quote = '''
+Finally, prefix consistency measures exact SID reachability, not end-to-end retrieval quality
+'''
+
+[[limitations]]
+value = "The detailed Qwen analysis covers only English and Spanish."
+page = 5
+quote = '''
+the detailed Qwen analysis is limited to English–Spanish.
+'''
+
+[[future_work]]
+value = "Train with an objective that directly makes translations of a product share the same IDs."
+page = 5
+quote = '''
+Multilingual SID systems will likely need an objective that directly encourages parallel renderings to share assignments
+'''

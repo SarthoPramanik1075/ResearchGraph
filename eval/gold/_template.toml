@@ -6,32 +6,18 @@
 # 3. Check it: uv run python -m eval.check_gold resnet
 #
 # To add another entry, copy a whole block, including its [[name]] line.
-# Delete the blocks you don't need.
+# Delete the blocks you don't need. Add "optional = true" to a borderline entry.
 
 title = ""
 # Where the PDF came from, with the version, e.g. "arXiv:1512.03385v1"
 source = ""
 # "tune" or "test". The list is in eval/README.md.
 split = ""
+# "person" or "claude": who wrote these answers
+labelled_by = ""
 # Fields the paper says nothing about, e.g. ["limitations", "future_work"]
 not_stated = []
 
-
-# The problem or question the paper addresses. One sentence, your own words.
-[[research_problem]]
-value = ""
-page = 0
-quote = '''
-
-'''
-
-# The main approach the authors propose or use. One or a few entries.
-[[method]]
-value = ""
-page = 0
-quote = '''
-
-'''
 
 # Every model the authors propose, train or evaluate themselves.
 # aliases: other names for the same thing, e.g. ["residual network"]
@@ -56,14 +42,6 @@ quote = '''
 [[metrics]]
 value = ""
 aliases = []
-page = 0
-quote = '''
-
-'''
-
-# The main results or conclusions. Usually 2 to 5.
-[[findings]]
-value = ""
 page = 0
 quote = '''
 

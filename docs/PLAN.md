@@ -113,6 +113,8 @@ Never paste keys into this chat.
 - **Understand first:** what a schema is, and why we check quotes ourselves.
 
 ### 8. Papers and answer key (You; start any time after Task 7)
+> **Changed on 2026-12-18:** five papers and five fields, with the keys written by Claude. Tasks 9 and 10 use two papers for tuning and three for the test. See `docs/DECISIONS.md`.
+
 - Pick 10 CS/ML papers you know, with varied layouts. Put the PDFs in `eval/papers/`, which Git ignores for copyright reasons.
 - Fill in one file per paper in `eval/gold/`, from a template I provide, **before** seeing any LLM output. Include common aliases for names.
 - Expect several hours of reading. Label 2 papers first, so we can fix an unclear template early.

@@ -4,7 +4,7 @@ import pymupdf
 import pytest
 from researchgraph_schema import FIELD_NAMES
 
-from eval.check_gold import EVAL_DIR, GoldPaper, check_file, main
+from eval.check_gold import EVAL_DIR, GOLD_FIELDS, GoldPaper, check_file, main
 
 PAGE_1 = "We train a small network on the Example dataset."
 PAGE_2 = "Our network reaches the best accuracy so far."
@@ -13,10 +13,9 @@ HEADER = """
 title = "An invented paper"
 source = "made up for this test"
 split = "test"
+labelled_by = "person"
 """
-NOT_STATED = (
-    'not_stated = ["research_problem", "method", "models", "metrics", "limitations", "future_work"]'
-)
+NOT_STATED = 'not_stated = ["models", "metrics", "future_work"]'
 DATASET = f"""
 [[datasets]]
 value = "Example"
@@ -26,13 +25,13 @@ quote = '''
 {PAGE_1}
 '''
 """
-FINDING = f"""
-[[findings]]
-value = "It has the best accuracy."
+LIMITATION = f"""
+[[limitations]]
+value = "It was only tested once."
 page = 2
 quote = '''{PAGE_2}'''
 """
-COMPLETE = HEADER + NOT_STATED + DATASET + FINDING
+COMPLETE = HEADER + NOT_STATED + DATASET + LIMITATION
 
 
 @pytest.fixture
@@ -61,15 +60,15 @@ def test_complete_file_has_no_problems(check):
         ("small network", "huge network", "datasets #1 (Example): quote not found"),
         (PAGE_2, "best accuracy", "needs at least 4 words"),
         ("page = 2", "page = 1", "the quote is on page 2, not 1"),
-        ("page = 2", "page = 0", "findings #1, page: must be 1 or more"),
+        ("page = 2", "page = 0", "limitations #1, page: must be 1 or more"),
         ('value = "Example"', 'value = " "', "datasets #1, value: is empty"),
         ('"models", ', "", "models: add an entry, or list it in not_stated"),
-        ('"models"', '"models", "findings"', "findings: has entries but is also listed"),
+        ('"models"', '"models", "limitations"', "limitations: has entries but is also listed"),
         ('"models"', '"models", "modles"', '"modles" is not a field name'),
         ('split = "test"', 'split = ""', "split: "),
         ("aliases", "alias", "datasets #1, alias: is not expected here"),
         ('value = "Example"', 'value = "Example', "the file cannot be read"),
-        (FINDING, FINDING + DATASET, "'example' is already used in datasets"),
+        (LIMITATION, LIMITATION + DATASET, "'example' is already used in datasets"),
     ],
 )
 def test_explains_each_mistake(check, old, new, expected):
@@ -85,8 +84,13 @@ def test_reports_a_missing_pdf(tmp_path):
     assert "no PDF called other.pdf" in check_file(path, tmp_path)[0]
 
 
-def test_answer_key_has_the_same_fields_as_the_extraction():
-    assert set(FIELD_NAMES) < set(GoldPaper.model_fields)
+def test_must_say_who_wrote_it(check):
+    assert check(COMPLETE.replace('labelled_by = "person"', "")) == ["labelled_by: is missing."]
+
+
+def test_gold_fields_exist_in_both_models():
+    assert set(GOLD_FIELDS) <= set(FIELD_NAMES)
+    assert set(GOLD_FIELDS) <= set(GoldPaper.model_fields)
 
 
 def test_blank_template_is_valid_toml_but_not_ready(tmp_path):
@@ -94,8 +98,8 @@ def test_blank_template_is_valid_toml_but_not_ready(tmp_path):
     copy = tmp_path / "gold" / "paper.toml"
     shutil.copy(EVAL_DIR / "gold" / "_template.toml", copy)
     problems = check_file(copy, tmp_path)
-    # Header: title, source, split. Each of the eight blocks: value, quote, page.
-    assert len(problems) == 3 + 3 * len(FIELD_NAMES)
+    # Header: title, source, split, labelled_by. Each block: value, quote, page.
+    assert len(problems) == 4 + 3 * len(GOLD_FIELDS)
 
 
 def test_command_skips_the_template_and_reports_failure(tmp_path, capsys):
