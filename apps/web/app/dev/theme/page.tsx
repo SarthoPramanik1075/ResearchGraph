@@ -45,7 +45,7 @@ export default function ThemeCheckPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Text and buttons</h2>
-        <p>Body text uses Inter at 16px. Headings use Space Grotesk.</p>
+        <p>Body text uses IBM Plex Sans at 16px. Headings use Space Grotesk.</p>
         <p className="text-muted-foreground">
           Muted text is for less important details.
         </p>
@@ -56,6 +56,7 @@ export default function ThemeCheckPage() {
           <Button variant="secondary">Secondary</Button>
           <Button variant="destructive">Delete</Button>
           <Button disabled>Disabled</Button>
+          <Button variant="link">Link</Button>
         </div>
       </section>
 

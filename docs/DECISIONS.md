@@ -26,10 +26,15 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 
 ## 2026-12-18: UI theme
 
-- **Decision:** use shadcn/ui preset `b27GcrRo` (neutral colours, Inter, Lucide icons), with Space Grotesk for headings only.
+- **Decision:** use shadcn/ui preset `b3ub6UfsP2` (indigo accent, zinc greys, IBM Plex Sans, Lucide icons), with Space Grotesk for headings only. It replaced preset `b27GcrRo` on the same day.
 - **Colours:** components use theme tokens only; the values live in `apps/web/app/globals.css`. Amber is reserved for warning and unverified states.
 - **Graph colours:** paper `#0072B2`, method `#E69F00`, model `#CC79A7`, dataset `#009E73`, metric `#F0E442`. Method is close to amber, so these colours are only for the graph and its legend, never for badges.
-- **Changes to the preset:** a darker red in light mode, because the original was too faint on its pale background (contrast 3.97; the accessibility minimum is 4.5). The one blue sidebar colour in dark mode became neutral. The single-key "d" theme shortcut was removed because it is easy to press by accident.
+- **Changes to the preset:**
+  - Headings stay in Space Grotesk. The preset uses Geist Mono, but CLAUDE.md keeps monospace for IDs and DOIs.
+  - Darker red in light mode, because the original was too faint on its pale background (contrast 3.97; the accessibility minimum is 4.5).
+  - A separate `--link` colour, because the dark-mode button indigo is too dark for text on a near-black page.
+  - No single-key "d" theme shortcut, because it is easy to press by accident.
+- **If another preset is applied:** it overwrites the first three changes, so check them again at `/dev/theme`.
 
 ## Open questions
 
