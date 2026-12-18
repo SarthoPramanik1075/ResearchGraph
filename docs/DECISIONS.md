@@ -36,6 +36,20 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
   - No single-key "d" theme shortcut, because it is easy to press by accident.
 - **If another preset is applied:** it overwrites the first three changes, so check them again at `/dev/theme`.
 
+## 2026-12-18: App shell
+
+- **Project tabs are links, not shadcn Tabs.** Each tab has its own URL, so refresh, the back button and shared links keep the right tab open.
+- **The project list lives at `/projects`.** `/` redirects there for now, which keeps it free for the landing page in Phase 6.
+- **The sidebar hides below 1024px.** shadcn's default is 768px, which leaves too little room on tablets.
+- **`/projects/preview` exists only in development.** Every project URL returns 404 in production until Phase 1 adds real projects.
+- **shadcn files we edited:** `button.tsx`, `badge.tsx`, `sheet.tsx`, `sidebar.tsx` and `hooks/use-mobile.ts`. Adding components with `--overwrite` can undo these edits, so check `git diff` afterwards.
+
+## 2026-12-18: The repository stays public
+
+- **Decision:** the code stays in a public GitHub repository.
+- **Why:** it is a portfolio project, and public source code fits PyMuPDF's AGPL licence.
+- **What this means:** never commit keys, `.env` files or paper PDFs, because anyone can read the full history.
+
 ## Open questions
 
-- **PyMuPDF licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Hosting an app that uses it generally means publishing the app's source code. A public repository would fit; a closed one would need a commercial licence or another library.
+- **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.
