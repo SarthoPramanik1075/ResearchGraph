@@ -1,9 +1,11 @@
 [project]
 name = "researchgraph-worker"
 version = "0.0.1"
-description = "Reads PDFs and checks extracted quotes"
+description = "Reads PDFs, extracts information with an LLM and checks the quotes"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.22,<3",
+    "pydantic",
     # Newer versions force in an AI layout package with an unclear licence.
     "pymupdf==1.28.2",
     "researchgraph-schema",
