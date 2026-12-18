@@ -113,6 +113,21 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Code:** the runner only knows `LLMClient` and its errors. The Claude client stays, so switching back means changing one line in `eval/run.py`.
 - **Private import:** the Google SDK keeps the errors of its newer API in a private module. Check it when updating `google-genai`.
 
+## 2026-12-19: Extraction prompt version 3
+
+Three versions were tried on the two tuning papers only. Each ran once per paper, so small differences may be chance.
+
+| Prompt | Quotes verified | Limitations found (of 8 in the keys) | Problem |
+|---|---|---|---|
+| 1 | 61 of 64 | 4 | Missed half of the limitations |
+| 2 | 87 of 90 | 7 | Listed about 10 models and datasets the authors only cite, with table titles as evidence |
+| 3 | 74 of 76 | 7 | Kept |
+
+- **Version 3 adds:** look for limitations in the whole paper, leave out models and datasets the authors didn't use, and choose quotes that name the item.
+- **Limits of this comparison:** limitations were matched by Claude by reading, against keys that Claude also wrote. It is not an accuracy score.
+- **Verified quotes are not enough:** version 2 had almost the same share of verified quotes but more wrong items. Precision must be measured too.
+- **Still failing:** real sentences that are interrupted by a footnote or table in the PDF text. They stay unverified.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
