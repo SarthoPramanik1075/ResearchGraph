@@ -53,6 +53,7 @@ uv run ruff check .  # check code style
 - `packages/schema`: the shape of the data extracted from a paper. After changing it, run
   `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
 - `apps/worker`: reads PDFs and checks that every quote is really in the paper.
+- `eval`: measures extraction accuracy against answers written by a person. See [eval/README.md](eval/README.md).
 
 ## Configuration
 
