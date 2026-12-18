@@ -15,7 +15,11 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. While developing, http://localhost:3000/dev/theme shows the theme colours and fonts.
+Then open http://localhost:3000. These pages exist only while developing:
+
+- http://localhost:3000/dev/theme: theme colours and fonts
+- http://localhost:3000/dev/shell: the project page layout
+- http://localhost:3000/dev/states: loading, empty and error states
 
 ## Documents
 
