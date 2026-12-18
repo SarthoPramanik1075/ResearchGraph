@@ -104,6 +104,17 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Spending is opt-in:** `eval.run` only estimates the cost unless `--run` is given, and test papers also need `--split test`.
 - **Results are saved by file, settings, prompt and schema.** Failed answers are saved too, because they also cost money.
 
+## 2026-12-19: The extraction test runs on Gemini's free tier
+
+- **Decision:** the project owner has no budget for API credit and approved Google Gemini instead of Claude. This replaces "Claude is the first LLM provider" and the setup in "How the extraction test calls Claude".
+- **Setup:** `gemini-3.8-flash` (a stable model, free of charge on the free tier), thinking `medium`, at most 32,000 output tokens. The model is provisional until we see the account's rate limits, which Google doesn't publish.
+- **Privacy:** Google uses free-tier data to improve its products. Only the five public papers may be sent. **PDFs from real users must not go through the free tier**, so Phase 3 needs a paid tier or another solution.
+- **Effect on the scores:** Claude wrote the answer keys, so the tested model no longer grades itself. No person has checked the keys, so the scores show agreement between two models, not accuracy.
+- **Code:** the runner only knows `LLMClient` and its errors. The Claude client stays, so switching back means changing one line in `eval/run.py`.
+- **Private import:** the Google SDK keeps the errors of its newer API in a private module. Check it when updating `google-genai`.
+
 ## Open questions
+
+- **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
 
 - **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.

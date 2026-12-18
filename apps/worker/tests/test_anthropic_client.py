@@ -4,7 +4,7 @@ import anthropic
 import httpx2
 import pytest
 from pydantic import BaseModel
-from researchgraph_worker.llm import LLMError, Usage
+from researchgraph_worker.llm import LLMError, LLMUnavailableError, Usage
 from researchgraph_worker.llm.anthropic_client import MAX_TOKENS, MODEL, AnthropicClient
 
 
@@ -84,3 +84,14 @@ def test_counting_tokens_does_not_run_the_model():
     client, requests = make_client("")
     assert client.count_tokens("system", "paper", Answer) == 123
     assert [path for path, _ in requests] == ["/v1/messages/count_tokens"]
+
+
+def test_api_problems_are_reported_as_unavailable():
+    def refuse(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(400, json={"error": {"message": "credit balance is too low"}})
+
+    http_client = anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(refuse))
+    client = AnthropicClient(anthropic.Anthropic(api_key="not-a-real-key", http_client=http_client))
+    for call in (client.ask, client.count_tokens):
+        with pytest.raises(LLMUnavailableError, match="credit balance"):
+            call("system", "paper", Answer)

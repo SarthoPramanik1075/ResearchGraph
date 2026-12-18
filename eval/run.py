@@ -1,13 +1,13 @@
-"""Runs the extraction on the test papers. Costs money only with --run.
+"""Runs the extraction on the test papers. Sends a paper to the LLM only with --run.
 
 Run from the repository root:
 
-    uv run python -m eval.run                   # estimate the cost of the tuning papers
-    uv run python -m eval.run resnet --run      # extract one paper
-    uv run python -m eval.run resnet --show     # print the saved result
-    uv run python -m eval.run --split test      # the final test papers
+    uv run --env-file .env python -m eval.run                 # count the tokens
+    uv run --env-file .env python -m eval.run resnet --run    # extract one paper
+    uv run --env-file .env python -m eval.run resnet --show   # print the saved result
+    uv run --env-file .env python -m eval.run --split test    # the final test papers
 
-Results are saved in eval/cache, so the same request is never paid for twice.
+Results are saved in eval/cache, so the same request is never sent twice.
 """
 
 import argparse
@@ -19,18 +19,21 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import anthropic
 from researchgraph_schema import FIELD_NAMES, SCHEMA_VERSION, CheckedExtraction, PaperExtraction
 from researchgraph_worker.extraction import PROMPT_VERSION, SYSTEM_PROMPT, count_tokens, extract
-from researchgraph_worker.llm import LLMClient, LLMError
-from researchgraph_worker.llm.anthropic_client import AnthropicClient
+from researchgraph_worker.llm import LLMClient, LLMError, LLMUnavailableError
+from researchgraph_worker.llm.gemini_client import GeminiClient
 from researchgraph_worker.pdf_text import PaperText, read_pdf
 from researchgraph_worker.quotes import check_extraction
 
 from eval.check_gold import EVAL_DIR, gold_files, load_gold
 
-# US dollars per million tokens (input, output), checked on 2026-12-18.
-PRICES = {"claude-opus-5-5": (4.00, 20.00)}
+# US dollars per million tokens (input, output), checked on 2026-12-19.
+PRICES = {
+    "claude-opus-5-5": (4.00, 20.00),
+    # Free tier only. These are wrong if billing is ever turned on for the key.
+    "gemini-3.8-flash": (0.00, 0.00),
+}
 
 
 def cost(model: str, input_tokens: int, output_tokens: int) -> float:
@@ -97,9 +100,9 @@ def main(
     parser = argparse.ArgumentParser(description="Extract information from the test papers.")
     parser.add_argument("names", nargs="*", help="paper names (default: all in the split)")
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
-    parser.add_argument("--run", action="store_true", help="call the LLM, which costs money")
+    parser.add_argument("--run", action="store_true", help="send the papers to the LLM")
     parser.add_argument("--show", action="store_true", help="print every extracted item")
-    parser.add_argument("--retry-failed", action="store_true", help="pay again for failed papers")
+    parser.add_argument("--retry-failed", action="store_true", help="send failed papers again")
     args = parser.parse_args(argv)
 
     split = {p.stem for p in gold_files(eval_dir / "gold") if load_gold(p).split == args.split}
@@ -107,7 +110,11 @@ def main(
         # Stops a test paper from being run by accident while tuning.
         parser.error(f"not in the {args.split} split: {', '.join(sorted(unknown))}")
 
-    client = client or AnthropicClient()
+    try:
+        client = client or GeminiClient()
+    except LLMUnavailableError as error:
+        print(error)
+        return 1
     model, max_tokens = client.settings["model"], client.settings["max_tokens"]
     cache_dir = eval_dir / "cache"
     cache_dir.mkdir(exist_ok=True)
@@ -127,7 +134,7 @@ def main(
             print(f"{name}: extracting...", flush=True)
             try:
                 record = run_paper(client, paper)
-            except anthropic.APIError as error:
+            except LLMUnavailableError as error:
                 # A connection or account problem says nothing about the paper, so
                 # it is not saved and the next run tries again.
                 print(f"  API ERROR, nothing saved: {error}")
@@ -137,7 +144,7 @@ def main(
         else:
             try:
                 tokens = count_tokens(client, paper.pages)
-            except anthropic.APIError as error:
+            except LLMUnavailableError as error:
                 print(f"{name}: API ERROR, no estimate: {error}")
                 failed = True
                 continue
