@@ -56,6 +56,15 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Why:** it is a portfolio project, and public source code fits PyMuPDF's AGPL licence.
 - **What this means:** never commit keys, `.env` files or paper PDFs, because anyone can read the full history.
 
+## 2026-12-18: GROBID runs locally, one paper at a time
+
+- **Decision:** use the light `grobid/grobid:0.9.1-crf` image with a 3000 MB limit, started only when needed.
+- **Tested on the 8 GB development Mac:** a 15-page paper took about 18 seconds on the first run and 2 to 4 seconds after that. A 75-page paper took about 27 seconds on the first run and 7 to 13 seconds after that.
+- **Memory:** a 2560 MB limit crashed on the 15-page paper. At 3000 MB, the 75-page paper crashed on its second run until `MALLOC_ARENA_MAX=2` was set; then it ran five times in a row.
+- **For Phase 2:** memory use stays close to the limit, so the worker must send one paper at a time and retry if GROBID restarts. Parallel requests are untested.
+- **Figure positions aren't reliable:** after a restart, GROBID swapped the image positions of two figures in the same paper. The text and section names were identical. Use GROBID for sections only.
+- **For hosting:** plan for a server with at least 4 GB of memory.
+
 ## Open questions
 
 - **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.
