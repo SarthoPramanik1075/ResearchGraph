@@ -1,0 +1,31 @@
+[project]
+name = "researchgraph"
+version = "0.0.1"
+description = "Development workspace for the ResearchGraph Python code"
+requires-python = ">=3.12"
+dependencies = ["researchgraph-schema", "researchgraph-worker"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/schema", "apps/worker"]
+
+[tool.uv.sources]
+researchgraph-schema = { workspace = true }
+researchgraph-worker = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "apps/worker"]
+addopts = "--import-mode=importlib"
+# Harmless message from PyMuPDF's compiled code.
+filterwarnings = ["ignore:builtin type .* has no __module__:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
