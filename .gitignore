@@ -1,0 +1,33 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# JavaScript
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Eval: papers are copyrighted, so they stay on this machine
+eval/papers/
+eval/cache/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json
