@@ -3,7 +3,7 @@ name = "researchgraph"
 version = "0.0.1"
 description = "Development workspace for the ResearchGraph Python code"
 requires-python = ">=3.12"
-dependencies = ["researchgraph-schema", "researchgraph-worker"]
+dependencies = ["pydantic", "researchgraph-schema", "researchgraph-worker"]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
@@ -19,7 +19,9 @@ researchgraph-schema = { workspace = true }
 researchgraph-worker = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["packages", "apps/worker"]
+testpaths = ["packages", "apps/worker", "eval"]
+# Lets the tests import the eval folder.
+pythonpath = ["."]
 addopts = "--import-mode=importlib"
 # Harmless message from PyMuPDF's compiled code.
 filterwarnings = ["ignore:builtin type .* has no __module__:DeprecationWarning"]

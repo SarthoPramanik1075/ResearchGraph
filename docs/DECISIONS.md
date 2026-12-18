@@ -79,6 +79,14 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Why:** version 2 installs an AI layout package that doesn't declare its licence, plus large libraries we don't use. This matters more on a small server.
 - **Revisit if:** 1.28.2 gets a security problem, or version 2 makes those packages optional.
 
+## 2026-12-18: Test papers and answer key format
+
+- **Papers:** six well-known papers and four from late 2026, in six layouts. The LLM has probably seen the well-known ones in training, so the report will show the two groups separately. The list and the tune/test split are in `eval/README.md`.
+- **Split fixed in advance:** three papers are for tuning and seven for the final test, chosen before any LLM output exists.
+- **TOML files:** Python reads them without an extra package, and quotes can be pasted over several lines without escaping quotation marks or backslashes.
+- **Empty fields must be listed in `not_stated`**, so a forgotten field can't pass as "the paper doesn't say".
+- **Answer keys are public, the PDFs are not.** The keys contain only short quotes.
+
 ## Open questions
 
 - **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.

@@ -1,0 +1,86 @@
+# Answer key for one paper.
+#
+# 1. Copy this file. Use the same name as the PDF:
+#      eval/papers/resnet.pdf  ->  eval/gold/resnet.toml
+# 2. Fill it in. The rules and an example are in eval/README.md.
+# 3. Check it: uv run python -m eval.check_gold resnet
+#
+# To add another entry, copy a whole block, including its [[name]] line.
+# Delete the blocks you don't need.
+
+title = ""
+# Where the PDF came from, with the version, e.g. "arXiv:1512.03385v1"
+source = ""
+# "tune" or "test". The list is in eval/README.md.
+split = ""
+# Fields the paper says nothing about, e.g. ["limitations", "future_work"]
+not_stated = []
+
+
+# The problem or question the paper addresses. One sentence, your own words.
+[[research_problem]]
+value = ""
+page = 0
+quote = '''
+
+'''
+
+# The main approach the authors propose or use. One or a few entries.
+[[method]]
+value = ""
+page = 0
+quote = '''
+
+'''
+
+# Every model the authors propose, train or evaluate themselves.
+# aliases: other names for the same thing, e.g. ["residual network"]
+[[models]]
+value = ""
+aliases = []
+page = 0
+quote = '''
+
+'''
+
+# Every dataset or benchmark used for training or evaluation.
+[[datasets]]
+value = ""
+aliases = []
+page = 0
+quote = '''
+
+'''
+
+# Every evaluation metric, without the scores.
+[[metrics]]
+value = ""
+aliases = []
+page = 0
+quote = '''
+
+'''
+
+# The main results or conclusions. Usually 2 to 5.
+[[findings]]
+value = ""
+page = 0
+quote = '''
+
+'''
+
+# Limitations the authors state about their own work. Not your own criticism.
+[[limitations]]
+value = ""
+page = 0
+quote = '''
+
+'''
+
+# Work the authors say they plan or suggest.
+[[future_work]]
+value = ""
+page = 0
+quote = '''
+
+'''
