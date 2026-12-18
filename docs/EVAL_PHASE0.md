@@ -1,6 +1,6 @@
 # Phase 0 report: can an LLM extract evidence-linked fields?
 
-Date: 2026-12-19. **Status: waiting for a person to mark the statements in section 4.**
+Date: 2026-12-19. **Status: finished, except for the human check in section 4.**
 
 ## 1. Short answer
 
@@ -65,7 +65,11 @@ Nothing was paid. A paper needed 8,000 to 20,000 tokens in and 3,000 to 6,000 ou
 
 ## 4. Statements marked by a person
 
-Not done yet. Run `uv run python -m eval.mark`. It asks about the research problem, method and findings of the test papers, and the four limitations that are not in the keys.
+**Not finished: 3 of 33 statements were judged** (1 correct, 1 partial, 1 wrong), all from `chest-xray`. That is too few to say anything about quality.
+
+Claude disagrees with the "wrong" mark: the statement is almost the same as a sentence in the paper's abstract. The mark was left as the person gave it (`eval/marks.csv`).
+
+So **the quality of the research problem, method and findings is unknown.** The papers were too specialised for this check. Before Phase 3, someone should judge papers from a field they know. `uv run python -m eval.mark` continues where it stopped.
 
 ## 5. Worst failures
 
@@ -93,4 +97,4 @@ The fix must be tested on **new** papers. These three have now been seen, so the
 
 ## 8. Recommendation
 
-Start Phase 1 after section 4 is done: login, projects, search and upload don't depend on the LLM. Before Phase 3, fix table evidence, test on new papers and choose an LLM setup that keeps users' PDFs private.
+Start Phase 1: login, projects, search and upload don't depend on the LLM. Before Phase 3, fix table evidence, test on new papers, finish a human check and choose an LLM setup that keeps users' PDFs private.

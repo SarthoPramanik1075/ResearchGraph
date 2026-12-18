@@ -4,7 +4,7 @@ ResearchGraph turns a set of research papers into a comparison table and knowled
 in which every extracted claim links back to the page and sentence it came from.
 It is for students and researchers doing literature reviews, starting with computer science and ML.
 
-**Status:** early setup (Phase 0). Only the base of the web app exists so far.
+**Status:** Phase 0 (setup and extraction test) is done, and Phase 1 is being planned. Only the base of the web app exists so far.
 
 ## Run the web app
 
@@ -25,6 +25,7 @@ Then open http://localhost:3000. These pages exist only while developing:
 
 - [CLAUDE.md](CLAUDE.md): project brief, scope and tech stack
 - [docs/PLAN.md](docs/PLAN.md): plan for the current phase
+- [docs/EVAL_PHASE0.md](docs/EVAL_PHASE0.md): results of the extraction test
 - [docs/DECISIONS.md](docs/DECISIONS.md): important decisions and the reasons for them
 
 ## Run the local services
@@ -53,7 +54,7 @@ uv run ruff check .  # check code style
 - `packages/schema`: the shape of the data extracted from a paper. After changing it, run
   `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
 - `apps/worker`: reads PDFs and checks that every quote is really in the paper.
-- `eval`: measures extraction accuracy against answers written by a person. See [eval/README.md](eval/README.md).
+- `eval`: tests the extraction against answer keys, which were written by Claude and not checked by a person. See [eval/README.md](eval/README.md).
 
 ## Configuration
 
