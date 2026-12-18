@@ -1,170 +1,168 @@
-# ResearchGraph: Phase 0 plan (spike + setup)
+# Phase 1 plan: accounts, projects and papers
 
-## Context
+**Status: waiting for approval. No code is written yet.** The finished Phase 0 plan is in [PLAN_PHASE0.md](PLAN_PHASE0.md).
 
-The project folder is empty. Phase 0 must deliver two things before any product feature:
+## Goal
 
-1. **A UI foundation**, so every later screen looks and behaves the same.
-2. **An honest answer to the riskiest question:** can an LLM extract evidence-linked fields accurately enough, at an acceptable cost?
+At the end, someone can sign in, create a project, find papers, add them in four ways (search, DOI/arXiv ID, BibTeX, PDF), write notes, and export the project as BibTeX, on a public web address.
 
-Phase 0 ends with a report. Phase 1 does not start until you approve it.
+**Not in this phase:** reading PDFs, downloading open-access PDFs automatically (both Phase 2), the LLM, comparison, graph, settings and account deletion (Phase 7).
 
-**Your decisions:** Claude as LLM; hosted Supabase dev project (your Mac has 8 GB RAM); you choose and label the test papers; OpenAlex sign-up waits for Phase 1.
+## Decisions for you
 
-**Not in Phase 0:** login, database tables, FastAPI routes, background jobs, PDF viewer, OpenAlex.
+| # | Question | My recommendation | Why |
+|---|---|---|---|
+| 1 | How do people sign in? | **Google and GitHub buttons**, no passwords | Supabase's built-in email only sends to our own team (2 emails an hour), so sign-up and password reset by email would fail for real users. Email login can come later with a separate email service |
+| 2 | Where does the API run? | **Render's free plan**; the website on Vercel's free plan | Both are in the brief. Render sleeps after 15 minutes without use, and the next visit waits about a minute. We show a "waking up" message |
+| 3 | Which licence? | **AGPL-3.0** | PyMuPDF requires it unless we buy a licence. Others may use the code, but must also share their changes |
+| 4 | Who can use it before Phase 7? | **You and people you invite** | Account deletion, quotas and the privacy policy come in Phase 7. A list of allowed email addresses is enforced by the API |
 
-Approving this plan also approves the wireframe below. After approval, Task 1 saves this plan as `docs/PLAN.md`.
+## Free limits that matter
 
-## App shell wireframe
+Checked on 2026-12-19 in each provider's documentation. If any of them asks for a card, stop and we choose something else.
+
+| Service | Free limit | What we do |
+|---|---|---|
+| Supabase | 500 MB database, 1 GB files, 50 MB per file | At most 20 MB per PDF and 100 MB per user |
+| Supabase | Pauses after 1 week without use | Restart it in the dashboard |
+| OpenAlex | $1 of free use a day: about 1,000 searches. Single lookups are free | Save every answer, so the same search isn't paid for twice |
+| Render | 512 MB memory, sleeps when idle | Enough for this API |
+
+**Problem to solve before Phase 2:** Render has no free background workers, and GROBID needs about 3 GB of memory. We have no free hosting for PDF processing yet. The simplest option is to run it on your Mac at first.
+
+## How the parts work together
 
 ```
-+--------------------+--------------------------------------------------+
-| ResearchGraph      | [ Search papers... (off until Phase 1) ] [◐] [U] |
-|--------------------+--------------------------------------------------|
-| PROJECTS       [+] | Project title                                    |
-|  No projects yet   | [ Papers ] [ Compare ] [ Graph ] [ Notes ]       |
-|                    |--------------------------------------------------|
-|                    |                                                  |
-|                    |                  (icon)                          |
-|                    |              No papers yet                       |
-|--------------------|      One line: what to do next                   |
-| Tools Directory    |          [ Action button ]                       |
-| Settings           |                                                  |
-+--------------------+--------------------------------------------------+
-  Sidebar ~240px       Main area, readable maximum width
+Browser --- sign in ---------> Supabase Auth
+   |                              |
+   | request + login token        | public keys
+   v                              v
+Next.js (Vercel) ----------> FastAPI (Render) ---> Postgres + private files (Supabase)
+                                  |
+                                  +--------------> OpenAlex
 ```
 
-- **Parts (shadcn/ui):** Sidebar, Tabs, Button, Input, DropdownMenu, Skeleton, Card, Badge; lucide icons.
-- **`[◐]`** switches light / dark / system. **`[U]`** is an empty user menu until Phase 1.
-- **Tablet width:** the sidebar collapses behind a menu button.
-- **Look:** neutral greys, colours from shadcn preset `b3ub6UfsP2` (see `DECISIONS.md`), 16px body text, Space Grotesk headings.
-- Features that don't exist yet are disabled and labelled. No fake projects or papers.
+- **The API is the only way to the data.** It checks the login token and that the project belongs to this user. This keeps the rules in one place.
+- **Second lock:** row level security is on for every table without any policy, so the public Supabase key can't read anything.
+- **PDFs are private.** The API gives the owner a link that expires after a few minutes.
+
+## Database
+
+| Table | Columns |
+|---|---|
+| `projects` | id, owner_id, name, description, created_at, updated_at |
+| `papers` | id, project_id, openalex_id, doi, arxiv_id, title, authors, year, venue, type, abstract, tags, source, created_at |
+| `paper_files` | id, paper_id, storage_path, sha256, size_bytes, created_at |
+| `notes` | id, project_id, title, body, tags, created_at, updated_at |
+| `openalex_cache` | request, response, fetched_at |
+
+- The same paper can't be added twice to one project (by OpenAlex ID, DOI or arXiv ID).
+- Papers belong to one project instead of being shared. It repeats some data, but one user can never see or change another's.
+- `sha256` is the file's fingerprint. Phase 3 uses it to avoid processing the same PDF twice.
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Is the API awake? |
+| `GET, POST /projects` and `GET, PATCH, DELETE /projects/{id}` | Manage projects |
+| `GET /search` | OpenAlex search: words, years, type, page |
+| `GET, POST /projects/{id}/papers` | List papers; add one by OpenAlex ID, DOI or arXiv ID |
+| `PATCH, DELETE /papers/{id}` | Change tags, remove a paper |
+| `POST /projects/{id}/papers/bibtex` and `GET /projects/{id}/bibtex` | Import and export |
+| `POST /projects/{id}/papers/pdf` | Add a paper from a PDF |
+| `POST, GET /papers/{id}/file` | Attach a PDF; get a temporary link |
+| `GET, POST /projects/{id}/notes` and `PATCH, DELETE /notes/{id}` | Notes |
+
+## Wireframes
+
+Every screen also has loading, empty and error states, built from the Phase 0 components. Approving this plan approves these layouts.
+
+**Sign in** (`/login`)
+```
++------------------------------------------+
+|              ResearchGraph               |
+|   Compare papers with linked evidence    |
+|       [ Continue with Google ]           |
+|       [ Continue with GitHub ]           |
++------------------------------------------+
+```
+
+**Dashboard** (`/projects`)
+```
+| Projects                  [+ New project] |
+| +---------------+  +---------------+      |
+| | Name      [⋮] |  | Name      [⋮] |      |
+| | Description   |  | Description   |      |
+| | 12 papers     |  | 3 papers      |      |
+| +---------------+  +---------------+      |
+  [⋮] = rename, delete (asks to confirm)
+  New project: dialog with name and description
+```
+
+**Papers tab**
+```
+| Project name                                          |
+| [ Papers ] [ Compare ] [ Graph ] [ Notes ]            |
+| [Filter by title or tag]  [Export BibTeX] [+ Add papers] |
+| Title             | Authors     | Year | Tags | PDF   |
+| Paper title  [⋮]  | A. Name +3  | 2024 | nlp  | Open  |
+| Paper title  [⋮]  | B. Name     | 2021 |      | Add   |
+  Add papers: dialog with tabs  Search | DOI / arXiv | BibTeX | PDF
+  After a BibTeX import: "18 added, 2 already here, 1 could not be read"
+```
+
+**Search** (`/search`, opened from the top bar)
+```
+| [ words ...................... ] [Search]        |
+| Years [from]-[to]   Type [any v]                 |
+| 1,240 results                                    |
+| Title                          [Add to project v]|
+| Authors · 2023 · venue · DOI                     |
+| First lines of the abstract...                   |
+| [Previous]  [Next]            Data from OpenAlex |
+```
+
+**Notes tab**
+```
+| [+ New note]      |  Title                       |
+| Note title        |  Tags                        |
+| Note title        |  Text area                   |
+| Filter by tag     |  [Save]  [Delete]            |
+```
 
 ## Tasks, in order
 
-Who: **You** = only you can do it. **Claude** = I build it, then you check it.
+I stop after each one so you can check it. **You** = only you can do it.
 
-### 1. Repository and docs (Claude)
-- **Why:** Git records every change, so mistakes can be undone.
-- **Files:** `CLAUDE.md` (copy of your upload), `docs/PLAN.md`, `docs/DECISIONS.md`, `README.md`, `.gitignore`, `.env.example`
-- This folder is the repo root. `DECISIONS.md` records your choices above and the PyMuPDF licence question.
-- **Check:** `git status` is clean, and `git check-ignore .env` prints `.env`.
-- **Understand first:** commit, branch, and why secrets never go into Git.
+1. **Accounts (You):** run `supabase login`, create the `researchgraph-dev` project if it doesn't exist, put its keys in `.env`, and get a free OpenAlex key. I give you the steps.
+2. **API and database:** `apps/api`, the tables, a test database in Docker, login token check, `GET /health`.
+   *Check:* tests pass, and a request without a token is refused.
+3. **Sign in:** login page, user menu with sign out, protected pages, fix for the dark-mode flash. **You** create the Google and GitHub login apps with my steps.
+   *Check:* sign in and out; `/projects` sends you to the login page when signed out.
+4. **Projects:** dashboard, sidebar list, create, rename, delete.
+   *Check:* a second account can't open your project, even with its address.
+5. **Search:** OpenAlex connection with saved answers, search page, add to project.
+   *Check:* search, add a paper, see it in the Papers tab; adding it again is refused politely.
+6. **Papers tab, DOI and arXiv:** table, tags, remove, add by ID.
+   *Check:* add `1512.03385` and see ResNet.
+7. **BibTeX:** import with a summary, export.
+   *Check:* export a project and import the file into an empty one; nothing is lost.
+8. **PDF upload:** private storage, size and type checks, open the file.
+   *Check:* a non-PDF and a file over 20 MB are refused with a clear message.
+9. **Notes and tags.**
+   *Check:* write, edit, filter and delete a note.
+10. **Put it online:** licence file, Vercel, Render, the invite list. **You** create both accounts with my steps.
+    *Check:* do everything above on the public address, with a second person.
 
-### 2. Tools and accounts (You)
+## Tests
 
-Install the missing tools:
-```bash
-brew install uv supabase/tap/supabase anthropics/tap/ant
-```
-`uv` manages Python packages; `supabase` manages the database; `ant` is Anthropic's command-line tool.
+- Every endpoint is tested for "not signed in" and "someone else's project".
+- OpenAlex is replaced by saved answers in tests, so tests are free and work offline.
+- Web: lint, type check and build after each task, plus the clicks listed above.
 
-**Supabase**
-1. Go to supabase.com, choose *Start your project*, and sign in with GitHub.
-2. Create an organisation on the Free plan.
-3. Create a project named `researchgraph-dev` in the region nearest you. Save the database password in a password manager.
-4. Open *Settings > API Keys*. Copy the project URL, **publishable** key and **secret** key into `.env`.
-   - Publishable: safe in a browser. Secret: server only, because it bypasses the access rules.
-   - Ignore the older `anon` and `service_role` keys; Supabase is retiring them.
-5. Run `supabase login`.
+## Risks
 
-**Claude API** (separate account and billing from a claude.ai chat plan)
-1. In your own terminal, run `ant auth login`. Create a Console account in the browser when asked. No key needs copying.
-2. In the Console's Billing page, add a small prepaid amount (about $10) and leave auto-reload off.
-3. Alternative: create a key at platform.claude.com/keys/api-keys and set `ANTHROPIC_API_KEY` in `.env`. The deployed app will need a key later.
-- If Claude Code ever warns that its own login is expiring, run `/login` first. Otherwise it may switch to this Console account and bill it.
-
-Never paste keys into this chat.
-- **Check:** `supabase projects list` shows your project; `ant models list` shows models (free).
-- **Understand first:** an API key works like a password that can spend money.
-
-### 3. Frontend base and theme (Claude)
-- **Why:** shadcn/ui copies component code into your repo, so you own it and can read it.
-- **Files:** `apps/web/` (Next.js, TypeScript, Tailwind, shadcn/ui), `app/globals.css` (colour variables), `components/theme-provider.tsx`, `components/theme-toggle.tsx`, root `pnpm-workspace.yaml`
-- **Run:** `pnpm install`, then `pnpm --filter web dev`
-- **Check:** open http://localhost:3000, switch themes, refresh. The choice is kept with no flash of the wrong colours.
-- **Understand first:** React component, props, and how CSS variables make dark mode work.
-
-### 4. App shell (Claude)
-- **Files:** `components/layout/{app-sidebar,top-bar,project-tabs}.tsx`; pages for dashboard, tools and settings; `app/projects/[projectId]/{layout,papers,compare,graph,notes}`
-- A development-only page, `/dev/shell`, shows the project tabs, since no real project exists yet. It returns 404 in production.
-- **Check:** click every sidebar item and tab, use the Tab key to move around, and narrow the window to tablet width.
-- **Understand first:** App Router: folders become URLs, and a `layout` wraps the pages inside it.
-
-### 5. Empty, loading and error states (Claude)
-- **Why:** every later screen needs these, so we build them once.
-- **Files:** `components/states/{empty-state,loading-state,error-state}.tsx`, `app/error.tsx`, `app/not-found.tsx`, `/dev/states`
-- **Check:** `/dev/states` shows each one in both themes, and the retry button responds. `pnpm --filter web lint` and `build` pass.
-- **Understand first:** a screen is a function of its state: loading, empty, error or filled.
-
-### 6. Local services (Claude; you start Docker Desktop)
-- **Files:** `docker-compose.yml` with Redis and GROBID (`grobid/grobid:0.9.1-crf`, the light ~500 MB image)
-- **Memory:** GROBID's docs suggest about 4 GB for full papers, half your RAM. It gets its own compose profile, so it runs only when asked. Close heavy apps first.
-- **Run:** `docker compose up -d redis`, then `docker compose --profile grobid up -d`
-- **Check:** Redis answers `PONG`; http://localhost:8070/api/isalive returns `true`; one real PDF converts without a memory crash. Then stop GROBID.
-- If it can't run reliably, I report that and we choose an alternative before Phase 2. Nothing else in Phase 0 depends on it.
-- **Understand first:** image versus container, and ports.
-
-### 7. Extraction schema and quote checker (Claude)
-- **Files:** `packages/schema/` (Pydantic models + generated JSON Schema), `apps/worker/` (PDF text, `verify_quote`, tests), root `pyproject.toml` (uv workspace, Python 3.12)
-- **Fields:** research problem, method, models, datasets, metrics, findings, limitations, future work. Each is a list of `{value, quote, page, section}`. An empty list means "not found".
-- **Our code decides `verified`, never the LLM.** The checker normalises spaces, line-break hyphens and ligatures, then searches the page text. It does not accept loose paraphrases.
-- **Check:** `uv run pytest` passes, including tests for an invented quote, a wrong page and a word split across lines.
-- **Understand first:** what a schema is, and why we check quotes ourselves.
-
-### 8. Papers and answer key (You; start any time after Task 7)
-> **Changed on 2026-12-18:** five papers and five fields, with the keys written by Claude. Tasks 9 and 10 use two papers for tuning and three for the test. See `docs/DECISIONS.md`.
-
-- Pick 10 CS/ML papers you know, with varied layouts. Put the PDFs in `eval/papers/`, which Git ignores for copyright reasons.
-- Fill in one file per paper in `eval/gold/`, from a template I provide, **before** seeing any LLM output. Include common aliases for names.
-- Expect several hours of reading. Label 2 papers first, so we can fix an unclear template early.
-- **Check:** `uv run python -m eval.check_gold` confirms every file is complete and every quote is in its PDF.
-- **Understand first:** if you see the LLM's answers first, they bias yours.
-
-### 9. Extraction run (Claude; you approve the spending)
-
-> **Changed on 2026-12-19:** the test runs on Google Gemini's free tier instead of `claude-opus-5-5`, because there is no budget for API credit. See `docs/DECISIONS.md`.
-
-- **Files:** `apps/worker/.../llm/{base,anthropic_client}.py` (thin wrapper), a versioned prompt, `eval/run.py`
-- **Model:** `claude-opus-5-5` ($4 input / $20 output per million tokens), with schema-constrained output through the official SDK.
-- **Estimated cost:** roughly $0.20–0.30 per paper, so $2–3 for all ten. This is a guess from typical paper length. I'll count the real input tokens and show you an estimate before the first run.
-- Results are cached by file hash + model + prompt + schema version, so nothing is paid for twice.
-- Refusals, cut-off answers and errors are recorded as failures, never hidden.
-- Tune the prompt on 3 papers only. Run the other 7 once at the end, as the fair test.
-- **Check:** run one paper, then open its result and compare three quotes with the PDF.
-- **Understand first:** tokens, and why we test on papers we didn't tune on.
-
-### 10. Score and report, then STOP (both)
-- **Files:** `eval/score.py`, `docs/EVAL_PHASE0.md`
-- Names (models, datasets, metrics) are scored automatically against your key and aliases. For prose fields, you mark each value correct, partial or wrong in a generated CSV.
-
-| Measure | Question it answers | Proposed target |
-|---|---|---|
-| Quote verified | Is the quote really in the PDF? | 95% or more |
-| Precision | Of the values extracted, how many are right? | 85% or more |
-| Recall | Of the values in your key, how many were found? | 75% or more |
-| Tokens and cost per paper | Is this affordable? | Report only |
-
-- The report gives results per field, the tuning and test papers separately, and the worst failures. Seven test papers show a direction, not proof.
-- If results are weak, we discuss the prompt, a different model or fewer fields before Phase 1.
-
-## Order and timing
-
-Tasks 1–5 fill about week 1, and 6–10 about week 2, at 20 hours per week. Your labelling is the likeliest cause of delay, so start choosing papers now. I stop after each task so you can check it. Each task gets its own branch and small commits.
-
-## Final verification
-
-1. `pnpm --filter web lint` and `pnpm --filter web build` pass.
-2. `uv run pytest` passes.
-3. You click through the shell, `/dev/shell` and `/dev/states` in both themes.
-4. Redis and GROBID checks pass, or the GROBID problem is written down.
-5. Re-running the eval uses the cache and makes no new API calls.
-6. `git ls-files` shows no `.env` file and no PDFs.
-7. You have read `docs/EVAL_PHASE0.md` and decided whether Phase 1 starts.
-
-## Parked for later phases
-
-- Basic per-user limit when extraction goes live (Phase 3, not 7).
-- Cache extraction by file hash rather than DOI, because versions have different pages.
-- PyMuPDF's AGPL licence: decide on a public repo before the first deployment (Phase 1).
-- GROBID hosting cost (Phase 2); demo papers need licences that allow redistribution (Phase 6).
+- **Papers missing from OpenAlex:** the user can still add them by BibTeX or PDF.
+- **Files larger than the limits:** refused with an explanation. 1 GB is enough for only about 10 full accounts, so inviting many users needs another solution.
+- **Hidden costs:** no card is entered anywhere in this phase.
