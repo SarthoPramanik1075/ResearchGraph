@@ -60,6 +60,19 @@ uv run --env-file .env python -m eval.run resnet --show   # print the saved resu
 Results are saved in `eval/cache/`, which Git ignores. The same request is never sent twice.
 The test papers need `--split test`, so they can't be run by accident while tuning.
 
+## Score the results
+
+```bash
+uv run python -m eval.score    # compare the final results with the answer keys
+uv run python -m eval.mark     # a person judges what code can't score
+```
+
+- `results/`: the final result for each paper, extracted with prompt version 3.
+- `matches.csv`: which key entry each limitation and future work statement matches, and who decided.
+- `marks.csv`: a person's judgements, saved by `eval.mark`.
+
+The report is in [docs/EVAL_PHASE0.md](../docs/EVAL_PHASE0.md).
+
 ## Fill in an answer key
 
 ```bash

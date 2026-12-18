@@ -1,0 +1,401 @@
+{
+  "created": "2026-12-18T20:55:08+00:00",
+  "prompt_version": "3",
+  "schema_version": "1",
+  "model": "gemini-3.8-flash",
+  "thinking": "medium",
+  "max_tokens": 32000,
+  "error": null,
+  "extraction": {
+    "research_problem": [
+      {
+        "value": "Whether general-purpose NLP embeddings capture logic-sensitive relational semantics and symbolic structure in ontologies.",
+        "quote": "We introduce AVA, a systematic framework for evaluating whether embeddings distinguish logic-sensitive relational semantics in ontologies and knowledge graphs.",
+        "page": 1,
+        "section": "Abstract"
+      },
+      {
+        "value": "Whether strong performance on semantic textual similarity reflects genuine sensitivity to symbolic ontological constraints.",
+        "quote": "As a result, it remains unclear whether strong STS performance reflects genuine sensitivity to subclass relations, domain/range constraints, disjointness axioms, and other forms of symbolic knowledge.",
+        "page": 1,
+        "section": "1 Introduction"
+      }
+    ],
+    "method": [
+      {
+        "value": "AVA framework generates logic-sensitive contrastive triplets through structured ontology perturbations including hierarchy inversion, relation substitution, and disjointness injection.",
+        "quote": "AVA generates ontology-aware hard negatives through hierarchy inversion, relation substitution, and disjointness injection, producing sentence pairs that preserve substantial lexical overlap while expressing contradictory ontological meaning.",
+        "page": 1,
+        "section": "1 Introduction"
+      },
+      {
+        "value": "Standard cosine triplet loss optimizing the margin between anchor-positive and anchor-negative similarity.",
+        "quote": "We fine-tune using the standard cosine triplet loss, which optimizes the margin between anchor-positive and anchor-negative similarity scores.",
+        "page": 3,
+        "section": "2.2 Contrastive Learning"
+      },
+      {
+        "value": "Hyperbolic triplet loss employing Poincaré-ball distance to represent tree-structured hierarchies.",
+        "quote": "We replace the Euclidean margin with a Poincaré-ball distance [26], computing Lhyp = max(0, 𝑑𝑐(A, P) −𝑑𝑐(A, N) + 𝑚), where 𝑑𝑐is the hyperbolic distance at curvature 𝑐= 0.3.",
+        "page": 3,
+        "section": "2.2 Contrastive Learning"
+      },
+      {
+        "value": "Embedding-adapted Direct Preference Optimization treating cosine similarity as an implicit reward.",
+        "quote": "We adapt Direct Preference Optimization [30] to the embedding setting by treating cosine similarity as an implicit reward.",
+        "page": 3,
+        "section": "2.2 Contrastive Learning"
+      }
+    ],
+    "models": [
+      {
+        "value": "Qwen3.5-35B-A3B",
+        "quote": "We instruct a Qwen3.5-35B-A3B LLM [29] to generate five contrastive triplets per subgraph under the following constraints (see prompt at Figure 3): 1) Anchor, a declarative sentence expressing a fact directly asserted in the subgraph (hierarchy assertion, domain/range constraint, equivalence, or disjointness); 2) Positive, a semantically equivalent paraphrase using morphological variation, synonymy, or syntactic restructuring (e.g., active to passive voice).",
+        "page": 3,
+        "section": "2.1 Structured Ontology Perturbations"
+      },
+      {
+        "value": "MiniLM-L6",
+        "quote": "Sentence embedding models such as MiniLM-L6, MPNET-base, GTE, and multilingual-E5 achieve moderate performance, with triplet accuracies generally between 0.63 and 0.66.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MPNET-base",
+        "quote": "Sentence embedding models such as MiniLM-L6, MPNET-base, GTE, and multilingual-E5 achieve moderate performance, with triplet accuracies generally between 0.63 and 0.66.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "RoBERTa-large",
+        "quote": "RoBERTa-large",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Nomic-embed",
+        "quote": "Nomic-embed",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Nomic-embed-MoE",
+        "quote": "Nomic-embed-MoE",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "E5-small",
+        "quote": "E5-small",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "E5-base",
+        "quote": "E5-base",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "E5-large",
+        "quote": "E5-large",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Multilingual-E5-large",
+        "quote": "Multilingual-E5-large",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "GTE-small",
+        "quote": "GTE-small",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "GTE-base",
+        "quote": "GTE-base",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "GTE-large",
+        "quote": "GTE-large",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "BGE-small",
+        "quote": "BGE-small",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "BGE-base",
+        "quote": "BGE-base",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "BGE-large",
+        "quote": "BGE-large",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Qwen3-Embedding-0.6B",
+        "quote": "Among all evaluated models, Qwen3-Embedding-0.6B achieves the strongest performance, reaching a triplet accuracy of 0.739 and a hard negative accuracy of 0.572.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Qwen3-Embedding-4B",
+        "quote": "Qwen3-Embedding-4B",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Qwen3-Embedding-8B",
+        "quote": "Qwen3-Embedding-8B",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Text-Embedding-3-small",
+        "quote": "Text-Embedding-3-small",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Text-Embedding-3-large",
+        "quote": "In contrast, several embedding models perform substantially worse; specifically, the OpenAI Text-Embedding-3-large reaches only 0.388 triplet accuracy, while Llama-Embed-Nemotron-8B obtains 0.217 triplet accuracy and only 0.135 hard negative accuracy.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Text-Embedding-ADA-002",
+        "quote": "Text-Embedding-ADA-002",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "EmbeddingGemma-300m",
+        "quote": "EmbeddingGemma-300m",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Llama-Embed-Nemotron-8B",
+        "quote": "In contrast, several embedding models perform substantially worse; specifically, the OpenAI Text-Embedding-3-large reaches only 0.388 triplet accuracy, while Llama-Embed-Nemotron-8B obtains 0.217 triplet accuracy and only 0.135 hard negative accuracy.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Linq-Embed-Mistral",
+        "quote": "Linq-Embed-Mistral",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MiniLM-L6 + Triplet Loss",
+        "quote": "MiniLM-L6 + Triplet Loss",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MiniLM-L6 + Hyperbolic Loss",
+        "quote": "MiniLM-L6 + Hyperbolic Loss",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MiniLM-L6 + DPO Loss",
+        "quote": "MiniLM-L6 + DPO Loss",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MPNET-base + Triplet Loss",
+        "quote": "MPNET-base + Triplet Loss",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MPNET-base + Hyperbolic Loss",
+        "quote": "MPNET-base + Hyperbolic Loss",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "MPNET-base + DPO Loss",
+        "quote": "MPNET-base + DPO Loss",
+        "page": 4,
+        "section": "3 Results"
+      }
+    ],
+    "datasets": [
+      {
+        "value": "AVA",
+        "quote": "To investigate this question, we introduce AVA, a logic-sensitive ontology similarity benchmark based on structured ontology perturbations.",
+        "page": 1,
+        "section": "1 Introduction"
+      },
+      {
+        "value": "GO",
+        "quote": "Hyperbolic loss partially mit- igates this decline and occasionally yields modest improvements, particularly on SchemaOrg, OBI, SWEET, and Plant Ontology (PO), but gains remain relatively small compared to the near-perfect improvements on earlier stages.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "SchemaOrg",
+        "quote": "Hyperbolic loss partially mit- igates this decline and occasionally yields modest improvements, particularly on SchemaOrg, OBI, SWEET, and Plant Ontology (PO), but gains remain relatively small compared to the near-perfect improvements on earlier stages.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "SWEET",
+        "quote": "Hyperbolic loss partially mit- igates this decline and occasionally yields modest improvements, particularly on SchemaOrg, OBI, SWEET, and Plant Ontology (PO), but gains remain relatively small compared to the near-perfect improvements on earlier stages.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "OBI",
+        "quote": "Hyperbolic loss partially mit- igates this decline and occasionally yields modest improvements, particularly on SchemaOrg, OBI, SWEET, and Plant Ontology (PO), but gains remain relatively small compared to the near-perfect improvements on earlier stages.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Plant Ontology (PO)",
+        "quote": "Hyperbolic loss partially mit- igates this decline and occasionally yields modest improvements, particularly on SchemaOrg, OBI, SWEET, and Plant Ontology (PO), but gains remain relatively small compared to the near-perfect improvements on earlier stages.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "ENVO-SWEET",
+        "quote": "Triplet and hyperbolic losses provide only modest improvements on several benchmarks, in- cluding ENVO–SWEET and MaterialInformation–MatOnto, while performance on other datasets remains largely unchanged.",
+        "page": 5,
+        "section": "3 Results"
+      },
+      {
+        "value": "Mouse-Human",
+        "quote": "Mouse-Human [13]",
+        "page": 5,
+        "section": "3 Results"
+      },
+      {
+        "value": "MaterialInformation-MatOnto",
+        "quote": "Triplet and hyperbolic losses provide only modest improvements on several benchmarks, in- cluding ENVO–SWEET and MaterialInformation–MatOnto, while performance on other datasets remains largely unchanged.",
+        "page": 5,
+        "section": "3 Results"
+      },
+      {
+        "value": "Yago-Wikidata",
+        "quote": "Yago-Wikidata [14]",
+        "page": 5,
+        "section": "3 Results"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "triplet accuracy",
+        "quote": "Performance is measured via triplet accuracy, defined as the pro- portion of cases where sim(A, P) > sim(A, N) (ties counted as incorrect).",
+        "page": 3,
+        "section": "3 Results"
+      },
+      {
+        "value": "Hard Negative Accuracy",
+        "quote": "We also report Hard Negative Accuracy on samples where anchor–negative lexical similarity exceeds 90 (token-set similarity), measuring how often the model correctly ranks the positive above the hard negative (𝑠𝑖𝑚(A, P) > 𝑠𝑖𝑚(A, N)).",
+        "page": 3,
+        "section": "3 Results"
+      },
+      {
+        "value": "R@1",
+        "quote": "R@1",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Rec@1",
+        "quote": "Rec@1",
+        "page": 5,
+        "section": "3 Results"
+      },
+      {
+        "value": "Rec@5",
+        "quote": "Rec@5",
+        "page": 5,
+        "section": "3 Results"
+      },
+      {
+        "value": "Rec@10",
+        "quote": "Rec@10",
+        "page": 5,
+        "section": "3 Results"
+      }
+    ],
+    "findings": [
+      {
+        "value": "Current pre-trained general-purpose embedding models struggle with ontology-sensitive semantic distinctions and show large performance drops on hard negatives.",
+        "quote": "Overall, results reveal substantial limitations in current general- purpose embeddings when confronted with ontology-sensitive se- mantic distinctions.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Contrastive fine-tuning significantly boosts triplet discrimination accuracy, with hyperbolic loss reaching the highest performance.",
+        "quote": "For MPNET-base, standard triplet loss increases triplet accuracy from 0.636 to 0.985, while hyperbolic triplet loss further improves performance to 0.989.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "Fine-tuning improvements on triplet discrimination transfer poorly and often degrade performance on downstream taxonomy discovery and ontology alignment tasks.",
+        "quote": "Despite the dramatic gains, downstream evaluation reveals a substantial optimization–generalization gap.",
+        "page": 4,
+        "section": "3 Results"
+      },
+      {
+        "value": "DPO fine-tuning causes severe performance degradation on taxonomy discovery and ontology alignment.",
+        "quote": "DPO fine-tuning produces severe degradation across all datasets.",
+        "page": 4,
+        "section": "3 Results"
+      }
+    ],
+    "limitations": [
+      {
+        "value": "Triplet synthesis was conducted using only a single LLM, which may introduce generator-specific stylistic artifacts that benefit encoders from the same family.",
+        "quote": "Because AVA’s triplets are synthesized by a single LLM (Qwen3.5- 35B-A3B) and the strongest pretrained encoder in our evaluation belongs to the same model family (Qwen3-Embedding), we can- not rule out that part of its advantage reflects shared stylistic or distributional artifacts between generator and encoder rather than genuinely superior ontological sensitivity.",
+        "page": 5,
+        "section": "4 Discussion"
+      },
+      {
+        "value": "High semantic overlap among candidate classes across ontologies intrinsically degrades taxonomy discovery performance.",
+        "quote": "Analysis in [16] indicates substantial semantic overlap among candidate classes across the ontologies used here, suggesting that the persistently low absolute recall observed for all models partly reflects this intrinsic task diffi- culty, which ontology-aware fine-tuning only partially mitigates.",
+        "page": 5,
+        "section": "4 Discussion"
+      },
+      {
+        "value": "AVA measures ontological statement discrimination rather than logical inference or entailment reasoning.",
+        "quote": "Furthermore, the AVA specifically evaluates ontology discrimi- nation rather than logical reasoning.",
+        "page": 5,
+        "section": "4 Discussion"
+      }
+    ],
+    "future_work": [
+      {
+        "value": "Using multiple LLMs for triplet generation to improve stylistic and lexical diversity and perform broader cross-generator validation.",
+        "quote": "We treat this as a limi- tation of single-generator benchmark construction; incorporating multiple LLMs for triplet synthesis would increase lexical and stylis- tic diversity and further mitigate generator-specific artifacts, and we leave this, together with broader cross-generator validation, to future work.",
+        "page": 5,
+        "section": "4 Discussion"
+      },
+      {
+        "value": "Developing separate evaluations to assess logical reasoning and knowledge derivation from formal ontology axioms rather than statement discrimination.",
+        "quote": "A separate evaluation would be required to test reasoning, for example, by assessing whether a model can infer 𝐴⊑𝐶from 𝐴⊑𝐵and 𝐵⊑𝐶when 𝐴⊑𝐶is not explicitly asserted.",
+        "page": 5,
+        "section": "4 Discussion"
+      }
+    ]
+  },
+  "input_tokens": 12205,
+  "output_tokens": 5518
+}
