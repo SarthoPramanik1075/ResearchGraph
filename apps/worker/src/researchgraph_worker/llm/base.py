@@ -32,6 +32,13 @@ class LLMError(Exception):
         self.usage = usage
 
 
+class LLMUnavailableError(Exception):
+    """No answer came back, for example because of a wrong key, a limit or the network.
+
+    It says nothing about the paper, so the same request can be tried again later.
+    """
+
+
 class LLMClient(Protocol):
     # Everything that can change an answer, so that results can be cached.
     settings: dict[str, str | int]

@@ -5,7 +5,7 @@ from typing import Any
 import anthropic
 from pydantic import BaseModel, ValidationError
 
-from researchgraph_worker.llm.base import LLMError, LLMResult, Usage
+from researchgraph_worker.llm.base import LLMError, LLMResult, LLMUnavailableError, Usage
 
 MODEL = "claude-opus-5-5"
 EFFORT = "medium"
@@ -36,13 +36,19 @@ class AnthropicClient:
 
     def count_tokens[Data: BaseModel](self, system: str, text: str, schema: type[Data]) -> int:
         request = self._request(system, text, schema)
-        return self._client.messages.count_tokens(**request).input_tokens
+        try:
+            return self._client.messages.count_tokens(**request).input_tokens
+        except anthropic.APIError as error:
+            raise LLMUnavailableError(str(error)) from error
 
     def ask[Data: BaseModel](self, system: str, text: str, schema: type[Data]) -> LLMResult[Data]:
         # Streaming keeps the connection alive during long answers.
         request = self._request(system, text, schema)
-        with self._client.messages.stream(**request, max_tokens=MAX_TOKENS) as stream:
-            message = stream.get_final_message()
+        try:
+            with self._client.messages.stream(**request, max_tokens=MAX_TOKENS) as stream:
+                message = stream.get_final_message()
+        except anthropic.APIError as error:
+            raise LLMUnavailableError(str(error)) from error
 
         usage = Usage(message.usage.input_tokens, message.usage.output_tokens)
         # Check this before reading the answer: a refused or cut-off answer may

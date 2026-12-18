@@ -1,9 +1,7 @@
-import anthropic
-import httpx2
 import pymupdf
 import pytest
 from researchgraph_schema import FIELD_NAMES, PaperExtraction
-from researchgraph_worker.llm import LLMError, LLMResult, Usage
+from researchgraph_worker.llm import LLMError, LLMResult, LLMUnavailableError, Usage
 
 from eval import run
 from eval.run import main
@@ -101,8 +99,7 @@ def test_test_papers_need_the_test_split(eval_dir):
 def test_account_problems_are_reported_and_not_saved(eval_dir, capsys):
     class NoCredit(FakeClient):
         def ask(self, system, text, schema):
-            request = httpx2.Request("POST", "https://example.com")
-            raise anthropic.APIConnectionError(message="no credit", request=request)
+            raise LLMUnavailableError("no credit")
 
         count_tokens = ask
 
@@ -110,6 +107,12 @@ def test_account_problems_are_reported_and_not_saved(eval_dir, capsys):
     assert main(["--run"], eval_dir, NoCredit()) == 1
     assert capsys.readouterr().out.count("no credit") == 2
     assert list((eval_dir / "cache").iterdir()) == []
+
+
+def test_a_missing_key_is_explained(eval_dir, capsys, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert main([], eval_dir) == 1
+    assert "GEMINI_API_KEY is not set" in capsys.readouterr().out
 
 
 def test_cost_uses_both_prices():

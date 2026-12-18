@@ -122,6 +122,9 @@ Never paste keys into this chat.
 - **Understand first:** if you see the LLM's answers first, they bias yours.
 
 ### 9. Extraction run (Claude; you approve the spending)
+
+> **Changed on 2026-12-19:** the test runs on Google Gemini's free tier instead of `claude-opus-5-5`, because there is no budget for API credit. See `docs/DECISIONS.md`.
+
 - **Files:** `apps/worker/.../llm/{base,anthropic_client}.py` (thin wrapper), a versioned prompt, `eval/run.py`
 - **Model:** `claude-opus-5-5` ($4 input / $20 output per million tokens), with schema-constrained output through the official SDK.
 - **Estimated cost:** roughly $0.20–0.30 per paper, so $2–3 for all ten. This is a guess from typical paper length. I'll count the real input tokens and show you an estimate before the first run.

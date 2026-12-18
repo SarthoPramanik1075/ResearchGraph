@@ -3,9 +3,9 @@
 This folder measures how well the LLM extracts information from papers. The correct answers (the
 answer key) are written first. Later, a script compares the LLM's answers with them.
 
-> **The current answer keys were written by Claude, which is also the model being tested.** They
+> **The current answer keys were written by Claude, an AI model. The model being tested is Gemini.** They
 > were written from the full papers before any extraction was run, but no person has checked them.
-> Scores against them show how far Claude agrees with itself, not how accurate it is. Each file
+> Scores against them show how far Gemini agrees with Claude, not how accurate it is. Each file
 > says who wrote it in `labelled_by`.
 
 The key covers models, datasets, metrics, limitations and future work. It leaves out the research
@@ -47,15 +47,17 @@ EOF
 
 ## Run the extraction
 
-Sign in first with `ant auth login`, or set `ANTHROPIC_API_KEY`.
+The test uses Google Gemini's free tier. Put `GEMINI_API_KEY` in `.env` first, and don't set up
+billing for that key. Google uses free-tier data to improve its products, so send only public
+papers.
 
 ```bash
-uv run python -m eval.run                 # estimate only, free
-uv run python -m eval.run resnet --run    # extract one paper, costs money
-uv run python -m eval.run resnet --show   # print the saved result
+uv run --env-file .env python -m eval.run                 # only count the tokens
+uv run --env-file .env python -m eval.run resnet --run    # extract one paper
+uv run --env-file .env python -m eval.run resnet --show   # print the saved result
 ```
 
-Results are saved in `eval/cache/`, which Git ignores. Running the same request again is free.
+Results are saved in `eval/cache/`, which Git ignores. The same request is never sent twice.
 The test papers need `--split test`, so they can't be run by accident while tuning.
 
 ## Fill in an answer key
