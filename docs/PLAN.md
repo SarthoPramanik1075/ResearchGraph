@@ -37,7 +37,7 @@ Approving this plan also approves the wireframe below. After approval, Task 1 sa
 - **Parts (shadcn/ui):** Sidebar, Tabs, Button, Input, DropdownMenu, Skeleton, Card, Badge; lucide icons.
 - **`[◐]`** switches light / dark / system. **`[U]`** is an empty user menu until Phase 1.
 - **Tablet width:** the sidebar collapses behind a menu button.
-- **Look:** neutral greys, one accent colour (proposed: deep blue), 16px body text.
+- **Look:** neutral greys, colours from shadcn preset `b27GcrRo` (see `DECISIONS.md`), 16px body text, Space Grotesk headings.
 - Features that don't exist yet are disabled and labelled. No fake projects or papers.
 
 ## Tasks, in order

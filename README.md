@@ -4,7 +4,18 @@ ResearchGraph turns a set of research papers into a comparison table and knowled
 in which every extracted claim links back to the page and sentence it came from.
 It is for students and researchers doing literature reviews, starting with computer science and ML.
 
-**Status:** early setup (Phase 0). There is nothing to run yet.
+**Status:** early setup (Phase 0). Only the base of the web app exists so far.
+
+## Run the web app
+
+You need Node.js 22 and pnpm 9.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Then open http://localhost:3000. While developing, http://localhost:3000/dev/theme shows the theme colours and fonts.
 
 ## Documents
 
