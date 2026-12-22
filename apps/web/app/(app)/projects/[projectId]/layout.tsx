@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { PageContainer } from "@/components/layout/page-container"
 import { ProjectTabs } from "@/components/layout/project-tabs"
+import { ProjectMenu } from "@/components/projects/project-menu"
 import { NotFoundState } from "@/components/states/not-found-state"
 import { ApiError, redirectIfSignedOut } from "@/lib/api"
 import { getProject, type Project } from "@/lib/projects"
@@ -53,7 +54,10 @@ export default async function ProjectLayout({ children, params }: Props) {
   if (!project) return <NotFoundState />
 
   return (
-    <PageContainer title={project.name}>
+    <PageContainer
+      title={project.name}
+      actions={<ProjectMenu project={project} />}
+    >
       <ProjectTabs projectId={project.id} />
       {children}
     </PageContainer>
