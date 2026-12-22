@@ -23,7 +23,7 @@ Checked on 2026-12-19 in each provider's documentation. If any of them asks for 
 
 | Service | Free limit | What we do |
 |---|---|---|
-| Supabase | 500 MB database, 1 GB files, 50 MB per file | At most 20 MB per PDF and 100 MB per user |
+| Supabase | 500 MB database, 1 GB files, 50 MB per file | At most 20 MB per PDF and 50 MB per user, across all their projects (changed from 100 MB on 2026-12-23) |
 | Supabase | Pauses after 1 week without use | Restart it in the dashboard |
 | OpenAlex | $1 of free use a day: about 1,000 searches. Single lookups are free | Save every answer, so the same search isn't paid for twice |
 | Render | 512 MB memory, sleeps when idle | Enough for this API |
@@ -164,5 +164,5 @@ I stop after each one so you can check it. **You** = only you can do it.
 ## Risks
 
 - **Papers missing from OpenAlex:** the user can still add them by BibTeX or PDF.
-- **Files larger than the limits:** refused with an explanation. 1 GB is enough for only about 10 full accounts, so inviting many users needs another solution.
+- **Files larger than the limits:** refused with an explanation. 1 GB is enough for about 20 full accounts at 50 MB each, so inviting many users needs another solution.
 - **Hidden costs:** no card is entered anywhere in this phase.
