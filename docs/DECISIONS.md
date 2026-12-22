@@ -257,6 +257,19 @@ and search use the database, which is separate.
 - **PyMuPDF is AGPL.** The API now uses it too, like the worker; the repository's AGPL
   licence (Task 10) covers this.
 
+## 2026-12-23 — Notes (Phase 1, Task 9)
+
+- **Saved with a Save button, not on every keystroke.** Auto-saving would send a request
+  per pause and needs conflict handling; one Save is simpler and clear. The page warns
+  before you leave with unsaved changes.
+- **Body kept exactly as typed** (plain text, up to 100,000 characters). No Markdown
+  rendering yet, so no HTML can be injected; we can add rendering later without changing
+  the data.
+- **Tags work like paper tags** (same rules: up to 20, 40 characters each, repeats
+  dropped ignoring case). The filter ignores case, so "Method" and "method" match.
+- **Changing a note marks the project as changed**, so the dashboard shows the most
+  recently used project first.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

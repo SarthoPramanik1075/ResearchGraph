@@ -15,7 +15,7 @@ from researchgraph_api.db import create_pool
 from researchgraph_api.deps import CurrentUser
 from researchgraph_api.openalex import OpenAlex, OpenAlexError
 from researchgraph_api.pdfs import PdfError
-from researchgraph_api.routes import bibtex, files, papers, projects, search
+from researchgraph_api.routes import bibtex, files, notes, papers, projects, search
 from researchgraph_api.storage import Storage, StorageError
 
 
@@ -56,6 +56,7 @@ def create_app(
     app.include_router(papers.router)
     app.include_router(bibtex.router)
     app.include_router(files.router)
+    app.include_router(notes.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:

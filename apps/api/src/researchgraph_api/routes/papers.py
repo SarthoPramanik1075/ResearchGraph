@@ -7,13 +7,14 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request, Response
 from psycopg import Connection
 from psycopg.errors import UniqueViolation
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from researchgraph_api.deps import CurrentUser, Database
 from researchgraph_api.identifiers import Identifier, parse_identifier
 from researchgraph_api.openalex import OpenAlex
 from researchgraph_api.routes.projects import NOT_FOUND
 from researchgraph_api.storage import delete_unused_files
+from researchgraph_api.tags import Tags
 
 router = APIRouter(tags=["papers"])
 
@@ -21,8 +22,6 @@ ALREADY_ADDED = "This paper is already in this project."
 
 
 PAPER_NOT_FOUND = "This paper doesn't exist, or it isn't yours."
-
-Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 
 
 class NewPaper(BaseModel):
@@ -46,7 +45,7 @@ class NewPaper(BaseModel):
 
 class PaperChanges(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tags: Annotated[list[Tag], Field(max_length=20)]
+    tags: Tags
 
 
 class Paper(BaseModel):
@@ -172,13 +171,9 @@ def owned_paper(db: Connection, paper_id: UUID, user_id: UUID) -> UUID:
 @router.patch("/papers/{paper_id}")
 def change_paper(paper_id: UUID, changes: PaperChanges, user: CurrentUser, db: Database) -> Paper:
     project_id = owned_paper(db, paper_id, user.id)
-    # The same tag twice, in any case, is kept once: "NLP" and "nlp" are one tag.
-    tags: list[str] = []
-    for tag in changes.tags:
-        if tag.casefold() not in (t.casefold() for t in tags):
-            tags.append(tag)
     row = db.execute(
-        f"update papers set tags = %s where id = %s returning {COLUMNS}", [tags, paper_id]
+        f"update papers set tags = %s where id = %s returning {COLUMNS}",
+        [changes.tags, paper_id],
     ).fetchone()
     touch(db, project_id)
     assert row is not None
