@@ -224,6 +224,15 @@ the server and returns 404.
   for example a "review" comes back as "article". `@string` macros joined with `#` are
   not resolved.
 
+## 2026-12-23: 50 MB of PDFs per user
+
+Each user may store 50 MB of PDFs in total, across all their projects; one file may be
+at most 20 MB. Supabase's free plan has 1 GB of file storage for the whole app, so this
+leaves room for about 20 users who fill their allowance (about 20–40 typical papers each),
+instead of 10 at 100 MB. A per-project limit was rejected: one person could then fill
+the whole 1 GB by making many projects. Only uploaded PDFs count; projects, papers, notes
+and search use the database, which is separate.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
