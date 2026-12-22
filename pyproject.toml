@@ -3,23 +3,29 @@ name = "researchgraph"
 version = "0.0.1"
 description = "Development workspace for the ResearchGraph Python code"
 requires-python = ">=3.12"
-dependencies = ["pydantic", "researchgraph-schema", "researchgraph-worker"]
+dependencies = [
+    "pydantic",
+    "researchgraph-api",
+    "researchgraph-schema",
+    "researchgraph-worker",
+]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = ["httpx", "pytest", "ruff"]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/schema", "apps/worker"]
+members = ["packages/schema", "apps/api", "apps/worker"]
 
 [tool.uv.sources]
+researchgraph-api = { workspace = true }
 researchgraph-schema = { workspace = true }
 researchgraph-worker = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["packages", "apps/worker", "eval"]
+testpaths = ["packages", "apps/api", "apps/worker", "eval"]
 # Lets the tests import the eval folder.
 pythonpath = ["."]
 addopts = "--import-mode=importlib"
