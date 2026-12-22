@@ -47,8 +47,8 @@ It is ready when http://localhost:8070/api/isalive shows `true`.
 uv run --env-file .env uvicorn researchgraph_api.main:app --reload
 ```
 
-Then open http://localhost:8000/health. It needs `SUPABASE_URL`, `DATABASE_URL` and
-`ALLOWED_EMAILS` in `.env`. Database changes are in `supabase/migrations/`.
+Then open http://localhost:8000/health. It needs `SUPABASE_URL`, `DATABASE_URL`,
+`ALLOWED_EMAILS` and `OPENALEX_API_KEY` in `.env`. Database changes are in `supabase/migrations/`.
 
 ## Run the Python tests
 

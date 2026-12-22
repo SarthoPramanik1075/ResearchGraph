@@ -1,5 +1,6 @@
 "use client"
 
+import Form from "next/form"
 import { CircleUser, Search } from "lucide-react"
 
 import { SignOutItem } from "@/components/auth/sign-out-item"
@@ -24,19 +25,21 @@ export function TopBar({ email }: { email: string }) {
       {/* Also shown on wide screens once the sidebar is hidden (Ctrl/Cmd+B),
           so there is always a visible way to bring it back. */}
       <SidebarTrigger className={cn(state === "expanded" && "lg:hidden")} />
-      <div className="relative w-full max-w-md">
+      <Form action="/search" role="search" className="relative w-full max-w-md">
         <Search
           className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <Input
+          name="q"
           type="search"
-          disabled
+          required
+          maxLength={300}
           aria-label="Search papers"
-          placeholder="Search papers (coming soon)"
+          placeholder="Search papers"
           className="pl-8"
         />
-      </div>
+      </Form>
       <div className="ml-auto flex items-center gap-1">
         <ThemeToggle />
         <DropdownMenu>

@@ -167,6 +167,26 @@ pages are private and only reachable when signed in, so no search engine sees th
 Addresses that match no page at all still use `app/not-found.tsx`, which is drawn on
 the server and returns 404.
 
+## 2026-12-23: How paper search uses OpenAlex
+
+- **100 results per request, 25 per page on screen.** OpenAlex charges per request
+  ($0.001 a search), not per result, so one paid request fills four pages.
+- **Answers are saved for 7 days** (single papers for 30), in `openalex_cache`. Only our
+  cleaned-up fields are saved, not OpenAlex's full answer, which is about ten times
+  bigger: the free database has 500 MB. Rows older than 30 days are deleted.
+- **The API key goes in a header**, never in the address, so it can't end up in logs or
+  in the saved requests.
+- **Errors:** "too many requests per second" is retried after the wait OpenAlex asks for.
+  A used-up daily allowance, or OpenAlex being down, gives the user a plain message.
+  Other refusals (such as a bad filter) are our mistake, so they are reported as errors
+  instead of being hidden.
+- **Known gap:** OpenAlex sometimes has two records for one paper (for example the arXiv
+  version and the conference version of ResNet, with different DOIs). Our duplicate check
+  compares OpenAlex ID, DOI and arXiv ID, so it may not catch such a pair. Phase 5's
+  entity merging is the place to handle this, if it matters in practice.
+- **Not yet:** a per-user search limit. All users share the key's $1 a day. That is fine
+  while access is invite-only; Phase 7 adds per-user quotas.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

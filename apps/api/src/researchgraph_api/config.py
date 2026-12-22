@@ -14,6 +14,7 @@ class Settings:
     database_url: str
     # Only these people can use the API until accounts can be deleted (Phase 7).
     allowed_emails: frozenset[str]
+    openalex_api_key: str = ""
 
     @property
     def issuer(self) -> str:
@@ -39,4 +40,5 @@ def load_settings() -> Settings:
         supabase_url=_required("SUPABASE_URL").rstrip("/"),
         database_url=_required("DATABASE_URL"),
         allowed_emails=frozenset(e.strip().casefold() for e in emails.split(",") if e.strip()),
+        openalex_api_key=_required("OPENALEX_API_KEY"),
     )
