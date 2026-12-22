@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { usePathname } from "next/navigation"
 import { MoreVertical, Pencil, Trash2 } from "lucide-react"
 
 import { deleteProject, renameProject } from "@/app/(app)/projects/actions"
@@ -28,10 +29,13 @@ export function ProjectMenu({ project }: { project: Project }) {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+  const pathname = usePathname()
 
   function confirmDelete() {
+    // On the project's own page, the server sends us to the list afterwards.
+    const onProjectPage = pathname.startsWith(`/projects/${project.id}/`)
     startTransition(async () => {
-      const { error } = await deleteProject(project.id)
+      const { error } = await deleteProject(project.id, onProjectPage)
       if (error) setDeleteError(error)
       else setDeleting(false)
     })

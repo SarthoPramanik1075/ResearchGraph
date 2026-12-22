@@ -60,12 +60,17 @@ export async function renameProject(
   return { error: null }
 }
 
-export async function deleteProject(id: string): Promise<FormState> {
+/** goToList: true when deleting from the project's own page, which is then gone. */
+export async function deleteProject(
+  id: string,
+  goToList = false
+): Promise<FormState> {
   try {
     await apiJson(`/projects/${encodeURIComponent(id)}`, "DELETE")
   } catch (error) {
     return explain(error)
   }
   revalidatePath("/", "layout")
+  if (goToList) redirect("/projects")
   return { error: null }
 }
