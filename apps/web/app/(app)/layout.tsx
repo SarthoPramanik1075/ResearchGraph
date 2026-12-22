@@ -4,6 +4,8 @@ import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopBar } from "@/components/layout/top-bar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { redirectIfSignedOut } from "@/lib/api"
+import { getProjects } from "@/lib/projects"
 import { createClient } from "@/lib/supabase/server"
 
 // The (app) folder groups pages that share this layout. Its name is not part
@@ -19,10 +21,18 @@ export default async function AppLayout({
   if (!data?.claims) redirect("/login")
   const email = typeof data.claims.email === "string" ? data.claims.email : ""
 
+  // If the list fails, the sidebar says so, and the page shows its own error.
+  let projects = null
+  try {
+    projects = await getProjects()
+  } catch (error) {
+    redirectIfSignedOut(error)
+  }
+
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <AppSidebar />
+        <AppSidebar projects={projects} />
         <SidebarInset className="min-w-0">
           <TopBar email={email} />
           {children}

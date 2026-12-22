@@ -19,7 +19,6 @@ pnpm dev
 Then open http://localhost:3000 and sign in. These pages exist only while developing:
 
 - http://localhost:3000/dev/theme: theme colours and fonts
-- http://localhost:3000/dev/shell: the project page layout
 - http://localhost:3000/dev/states: loading, empty and error states
 
 ## Documents

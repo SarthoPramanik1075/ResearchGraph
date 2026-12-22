@@ -1,7 +1,6 @@
 import time
 from uuid import uuid4
 
-import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
@@ -9,31 +8,14 @@ from researchgraph_api.auth import Authenticator
 from researchgraph_api.config import Settings
 from researchgraph_api.main import create_app
 
+from .helpers import INVITED, SUPABASE_URL, FakeKeys, token
+
 SETTINGS = Settings(
-    supabase_url="https://example.supabase.co",
+    supabase_url=SUPABASE_URL,
     # Never reached: these tests don't touch the database.
     database_url="postgresql://nobody@127.0.0.1:1/none",
-    allowed_emails=frozenset({"invited@example.com"}),
+    allowed_emails=frozenset({INVITED}),
 )
-KEY = ec.generate_private_key(ec.SECP256R1())
-
-
-class FakeKeys:
-    """Stands in for Supabase's published public keys."""
-
-    def get_signing_key_from_jwt(self, token):
-        return KEY.public_key()
-
-
-def token(key=KEY, algorithm="ES256", **changes):
-    claims = {
-        "sub": str(uuid4()),
-        "email": "Invited@Example.com",
-        "aud": "authenticated",
-        "iss": SETTINGS.issuer,
-        "exp": int(time.time()) + 3600,
-    } | changes
-    return jwt.encode({k: v for k, v in claims.items() if v is not None}, key, algorithm)
 
 
 @pytest.fixture

@@ -2,14 +2,15 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { FolderOpen, Plus, Settings, Wrench } from "lucide-react"
+import { FolderOpen, Settings, Wrench } from "lucide-react"
+
+import { NewProjectButton } from "@/components/projects/new-project-button"
 
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupAction,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
@@ -24,7 +25,14 @@ const footerLinks = [
   { href: "/settings", label: "Settings", icon: Settings },
 ]
 
-export function AppSidebar() {
+type SidebarProject = { id: string; name: string }
+
+/** projects is null when the list couldn't be loaded. */
+export function AppSidebar({
+  projects,
+}: {
+  projects: SidebarProject[] | null
+}) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
   // On small screens the sidebar covers the page, so close it after a click.
@@ -45,14 +53,7 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Projects</SidebarGroupLabel>
-          <SidebarGroupAction
-            disabled
-            aria-label="New project (coming soon)"
-            title="New project (coming soon)"
-            className="disabled:opacity-50"
-          >
-            <Plus />
-          </SidebarGroupAction>
+          <NewProjectButton inSidebar />
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -67,10 +68,35 @@ export function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {projects?.map(({ id, name }) => {
+                const href = `/projects/${id}/papers`
+                const isActive = pathname.startsWith(`/projects/${id}/`)
+                return (
+                  <SidebarMenuItem key={id}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link
+                        href={href}
+                        onClick={closeOnSmallScreens}
+                        aria-current={isActive ? "page" : undefined}
+                        className="pl-8"
+                      >
+                        <span className="truncate">{name}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
             </SidebarMenu>
-            <p className="px-2 py-2 text-sm text-muted-foreground">
-              No projects yet
-            </p>
+            {projects === null && (
+              <p className="px-2 py-2 text-sm text-muted-foreground">
+                Projects didn&apos;t load. Reload the page to try again.
+              </p>
+            )}
+            {projects?.length === 0 && (
+              <p className="px-2 py-2 text-sm text-muted-foreground">
+                No projects yet
+              </p>
+            )}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
