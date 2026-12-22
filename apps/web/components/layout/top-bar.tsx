@@ -2,19 +2,21 @@
 
 import { CircleUser, Search } from "lucide-react"
 
+import { SignOutItem } from "@/components/auth/sign-out-item"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 
-export function TopBar() {
+export function TopBar({ email }: { email: string }) {
   const { state } = useSidebar()
 
   return (
@@ -44,9 +46,11 @@ export function TopBar() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto">
-            <DropdownMenuItem disabled>
-              Accounts are coming soon
-            </DropdownMenuItem>
+            <DropdownMenuLabel className="font-normal text-muted-foreground">
+              {email}
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <SignOutItem />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

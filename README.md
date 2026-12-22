@@ -8,14 +8,15 @@ It is for students and researchers doing literature reviews, starting with compu
 
 ## Run the web app
 
-You need Node.js 22 and pnpm 9.
+You need Node.js 22 and pnpm 9, a filled-in `.env` (see Configuration), and the API running
+(see Run the API), because signing in asks the API whether you are invited.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. These pages exist only while developing:
+Then open http://localhost:3000 and sign in. These pages exist only while developing:
 
 - http://localhost:3000/dev/theme: theme colours and fonts
 - http://localhost:3000/dev/shell: the project page layout

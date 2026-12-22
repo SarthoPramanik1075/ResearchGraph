@@ -138,9 +138,9 @@ I stop after each one so you can check it. **You** = only you can do it.
 1. **Accounts (You):** run `supabase login`, create the `researchgraph-dev` project if it doesn't exist, put its keys in `.env`, and get a free OpenAlex key. I give you the steps.
 2. **API and database:** `apps/api`, the tables, a test database in Docker, login token check, `GET /health`.
    *Check:* tests pass, and a request without a token is refused.
-3. **Sign in:** login page, user menu with sign out, protected pages, fix for the dark-mode flash. **You** create the Google and GitHub login apps with my steps.
+3. **Sign in:** login page, user menu with sign out, protected pages. **You** create the Google and GitHub login apps with my steps.
    *Check:* sign in and out; `/projects` sends you to the login page when signed out.
-4. **Projects:** dashboard, sidebar list, create, rename, delete.
+4. **Projects:** dashboard, sidebar list, create, rename, delete, and the dark-mode flash on a missing project's page (moved from Task 3, because it needs real projects).
    *Check:* a second account can't open your project, even with its address.
 5. **Search:** OpenAlex connection with saved answers, search page, add to project.
    *Check:* search, add a paper, see it in the Papers tab; adding it again is refused politely.
