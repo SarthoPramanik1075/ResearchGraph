@@ -9,8 +9,16 @@ from researchgraph_api.auth import Authenticator
 from researchgraph_api.config import Settings
 from researchgraph_api.main import create_app
 from researchgraph_api.openalex import OpenAlex
+from researchgraph_api.storage import Storage
 
-from .helpers import INVITED, SUPABASE_URL, FakeKeys, FakeOpenAlexServer, headers_for
+from .helpers import (
+    INVITED,
+    SUPABASE_URL,
+    FakeKeys,
+    FakeOpenAlexServer,
+    FakeStorageServer,
+    headers_for,
+)
 
 ROOT = Path(__file__).parents[3]
 TEST_DATABASE_URL = os.environ.get(
@@ -63,11 +71,24 @@ def openalex(fake_openalex_server, database_url):
 
 
 @pytest.fixture(scope="session")
-def api(database_url, fake_openalex_server):
+def fake_storage_server():
+    return FakeStorageServer()
+
+
+@pytest.fixture
+def storage(fake_storage_server):
+    """The fake Supabase Storage, emptied, for one test."""
+    fake_storage_server.reset()
+    return fake_storage_server
+
+
+@pytest.fixture(scope="session")
+def api(database_url, fake_openalex_server, fake_storage_server):
     """The API with a real test database. Each test uses its own new users."""
     settings = Settings(SUPABASE_URL, database_url, frozenset({INVITED}), "test-key")
     openalex = OpenAlex("test-key", fake_openalex_server.client(), sleep=lambda _: None)
-    app = create_app(settings, Authenticator(settings, FakeKeys()), openalex)
+    storage = Storage(SUPABASE_URL, "secret-test-key", fake_storage_server.client())
+    app = create_app(settings, Authenticator(settings, FakeKeys()), openalex, storage)
     with TestClient(app) as client:
         yield client
 

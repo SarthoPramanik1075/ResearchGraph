@@ -1,0 +1,255 @@
+"""PDF upload, download links and removal.
+
+The browser sends the PDF straight here, as the request body, because the website's
+host (Vercel) refuses requests over 4.5 MB. Everything is checked before it is stored.
+"""
+
+import hashlib
+from urllib.parse import unquote
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from psycopg import Connection
+from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
+
+from researchgraph_api.deps import CurrentUser, Database
+from researchgraph_api.openalex import OpenAlex, OpenAlexError
+from researchgraph_api.pdfs import (
+    ALLOWANCE_BYTES,
+    MAX_PDF_BYTES,
+    PdfError,
+    PdfInfo,
+    inspect_pdf,
+    title_from_file_name,
+    title_in_text,
+)
+from researchgraph_api.routes.papers import (
+    COLUMNS,
+    Paper,
+    check_owner,
+    insert_paper,
+    owned_paper,
+    touch,
+)
+from researchgraph_api.storage import LINK_SECONDS, Storage, delete_unused_files
+
+router = APIRouter(tags=["files"])
+
+
+class Usage(BaseModel):
+    pdf_bytes_used: int
+    pdf_bytes_allowed: int
+
+
+class PdfLink(BaseModel):
+    url: str
+    expires_in: int
+
+
+class PdfAdded(BaseModel):
+    # added: a new paper. attached: the paper was already in the project, without a PDF.
+    result: str
+    # True when OpenAlex's record was confirmed by the PDF's own text.
+    matched: bool
+    paper: Paper
+
+
+async def _read_pdf(request: Request) -> tuple[bytes, str]:
+    """The request body, refused as soon as it passes 20 MB."""
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > MAX_PDF_BYTES:
+        raise PdfError(413, "This PDF is over 20 MB.")
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_PDF_BYTES:
+            raise PdfError(413, "This PDF is over 20 MB.")
+    if not data:
+        raise PdfError(422, "The file is empty.")
+    # The browser sends the name URL-encoded, because headers can't hold every character.
+    name = unquote(request.headers.get("x-file-name", "")).strip() or "paper.pdf"
+    return bytes(data), name[:300]
+
+
+def usage(db: Connection, user_id: UUID) -> int:
+    """Bytes of PDFs this user stores. A file used by several papers counts once."""
+    row = db.execute(
+        """select coalesce(sum(size_bytes), 0) as used from (
+             select distinct f.storage_path, f.size_bytes
+             from paper_files f
+             join papers p on p.id = f.paper_id
+             join projects pr on pr.id = p.project_id
+             where pr.owner_id = %s) files""",
+        [user_id],
+    ).fetchone()
+    return int(row["used"])
+
+
+def _mb(size: int) -> str:
+    return f"{size / 1024 / 1024:.1f} MB"
+
+
+def _store(db: Connection, storage: Storage, user_id: UUID, paper_id: UUID, data: bytes) -> None:
+    """Saves the PDF for this paper, replacing any earlier one."""
+    # One upload at a time per user, so two at once can't both fit the last free space.
+    db.execute("select pg_advisory_xact_lock(hashtextextended(%s, 0))", [str(user_id)])
+    sha256 = hashlib.sha256(data).hexdigest()
+    path = f"{user_id}/{sha256}.pdf"
+    stored = db.execute(
+        """select 1 from paper_files f join papers p on p.id = f.paper_id
+           join projects pr on pr.id = p.project_id
+           where pr.owner_id = %s and f.storage_path = %s limit 1""",
+        [user_id, path],
+    ).fetchone()
+    old = db.execute(
+        "select storage_path, size_bytes from paper_files where paper_id = %s", [paper_id]
+    ).fetchone()
+    if not stored:
+        used = usage(db, user_id)
+        # Replacing a file this paper alone uses frees its space.
+        if old and not _shared(db, old["storage_path"], paper_id):
+            used -= old["size_bytes"]
+        if used + len(data) > ALLOWANCE_BYTES:
+            left = max(ALLOWANCE_BYTES - used, 0)
+            raise HTTPException(
+                409,
+                f"This PDF ({_mb(len(data))}) doesn't fit in your 50 MB: {_mb(left)} is left. "
+                "Remove PDFs you no longer need.",
+            )
+        storage.upload(path, data)
+    db.execute(
+        """insert into paper_files (paper_id, storage_path, sha256, size_bytes)
+           values (%s, %s, %s, %s)
+           on conflict (paper_id) do update set storage_path = excluded.storage_path,
+             sha256 = excluded.sha256, size_bytes = excluded.size_bytes, created_at = now()""",
+        [paper_id, path, sha256, len(data)],
+    )
+    if old and old["storage_path"] != path:
+        delete_unused_files(db, storage, [old["storage_path"]])
+
+
+def _shared(db: Connection, path: str, paper_id: UUID) -> bool:
+    row = db.execute(
+        "select 1 from paper_files where storage_path = %s and paper_id <> %s limit 1",
+        [path, paper_id],
+    ).fetchone()
+    return row is not None
+
+
+def _get_paper(db: Connection, paper_id: UUID) -> Paper:
+    row = db.execute(f"select {COLUMNS} from papers where id = %s", [paper_id]).fetchone()
+    assert row is not None
+    return Paper(**row)
+
+
+@router.get("/me/usage")
+def my_usage(user: CurrentUser, db: Database) -> Usage:
+    return Usage(pdf_bytes_used=usage(db, user.id), pdf_bytes_allowed=ALLOWANCE_BYTES)
+
+
+@router.post("/papers/{paper_id}/file")
+async def attach_pdf(paper_id: UUID, request: Request, user: CurrentUser, db: Database) -> Paper:
+    data, name = await _read_pdf(request)
+
+    def work() -> Paper:
+        project_id = owned_paper(db, paper_id, user.id)
+        inspect_pdf(data, name)
+        _store(db, request.app.state.storage, user.id, paper_id, data)
+        touch(db, project_id)
+        return _get_paper(db, paper_id)
+
+    return await run_in_threadpool(work)
+
+
+@router.get("/papers/{paper_id}/file")
+def pdf_link(paper_id: UUID, request: Request, user: CurrentUser, db: Database) -> PdfLink:
+    owned_paper(db, paper_id, user.id)
+    row = db.execute(
+        "select storage_path from paper_files where paper_id = %s", [paper_id]
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "This paper has no PDF yet.")
+    storage: Storage = request.app.state.storage
+    return PdfLink(url=storage.signed_url(row["storage_path"]), expires_in=LINK_SECONDS)
+
+
+@router.delete("/papers/{paper_id}/file", status_code=204)
+def remove_pdf(paper_id: UUID, request: Request, user: CurrentUser, db: Database) -> Response:
+    project_id = owned_paper(db, paper_id, user.id)
+    row = db.execute(
+        "delete from paper_files where paper_id = %s returning storage_path", [paper_id]
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "This paper has no PDF yet.")
+    delete_unused_files(db, request.app.state.storage, [row["storage_path"]])
+    touch(db, project_id)
+    return Response(status_code=204)
+
+
+def _identify(db: Connection, openalex: OpenAlex, info: PdfInfo) -> dict | None:
+    """OpenAlex's record for the first ID whose title the PDF confirms, if any."""
+    for identifier in info.candidates:
+        try:
+            work = openalex.work(db, identifier)
+        except OpenAlexError:
+            continue
+        if title_in_text(work.title, info.text):
+            return work.model_dump()
+    return None
+
+
+def _find_existing(db: Connection, project_id: UUID, fields: dict) -> dict | None:
+    row = db.execute(
+        f"""select {COLUMNS} from papers where project_id = %s and (
+              openalex_id = %s or doi = %s or arxiv_id = %s) limit 1""",
+        [project_id, fields["openalex_id"], fields["doi"], fields["arxiv_id"]],
+    ).fetchone()
+    return row
+
+
+@router.post("/projects/{project_id}/papers/pdf")
+async def add_paper_from_pdf(
+    project_id: UUID, request: Request, user: CurrentUser, db: Database
+) -> PdfAdded:
+    data, name = await _read_pdf(request)
+
+    def work() -> PdfAdded:
+        check_owner(db, project_id, user.id)
+        info = inspect_pdf(data, name)
+        sha256 = hashlib.sha256(data).hexdigest()
+        same_file = db.execute(
+            """select p.title from paper_files f join papers p on p.id = f.paper_id
+               where p.project_id = %s and f.sha256 = %s limit 1""",
+            [project_id, sha256],
+        ).fetchone()
+        if same_file:
+            raise HTTPException(409, f"This PDF is already in the project: “{same_file['title']}”.")
+
+        matched = _identify(db, request.app.state.openalex, info)
+        fields = matched or {
+            "openalex_id": None,
+            "doi": None,
+            "arxiv_id": None,
+            "title": info.metadata_title or title_from_file_name(name),
+            "authors": info.metadata_authors,
+            "year": None,
+            "venue": None,
+            "type": None,
+            "abstract": None,
+        }
+        paper = insert_paper(db, project_id, fields, "pdf")
+        result = "added"
+        if paper is None:
+            existing = _find_existing(db, project_id, fields)
+            assert existing is not None
+            if existing["has_pdf"]:
+                raise HTTPException(
+                    409, f"This paper is already in the project, with a PDF: “{existing['title']}”."
+                )
+            paper, result = Paper(**existing), "attached"
+        _store(db, request.app.state.storage, user.id, paper.id, data)
+        touch(db, project_id)
+        return PdfAdded(result=result, matched=matched is not None, paper=_get_paper(db, paper.id))
+
+    return await run_in_threadpool(work)

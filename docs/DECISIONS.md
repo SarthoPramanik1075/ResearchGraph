@@ -233,6 +233,30 @@ instead of 10 at 100 MB. A per-project limit was rejected: one person could then
 the whole 1 GB by making many projects. Only uploaded PDFs count; projects, papers, notes
 and search use the database, which is separate.
 
+## 2026-12-23: How PDFs are uploaded and stored
+
+- **The browser sends the PDF straight to the API**, not through the website's server:
+  Vercel's free plan refuses requests over 4.5 MB. The API allows this only from
+  `WEB_ORIGIN` (CORS). It checks everything before storing: real PDF (by content, not
+  name), opens without a password, at most 20 MB, fits in the user's 50 MB. The upload to
+  storage directly from the browser was rejected: its checks would come after storing.
+- **Storage:** a private Supabase bucket `papers`, reachable only with the secret key, which
+  only the API has. The bucket itself also refuses files over 20 MB and non-PDFs.
+- **Stored once per user:** files are named `<user id>/<sha256>.pdf`, so the same PDF in two
+  projects is one file and counts once. A file is deleted when no paper uses it any more
+  (removing a paper or its PDF, replacing a PDF, deleting a project).
+- **Opening a PDF** goes through a private link that works for 5 minutes. Vercel also limits
+  responses to 4.5 MB, so the file never passes through the website's server.
+- **Which paper is it?** We look for an arXiv ID or DOI in the file name and on the first
+  pages, and ask OpenAlex. OpenAlex's record is used only if its title appears in the PDF:
+  a survey that cites ResNet's arXiv ID must not become "ResNet". Otherwise the paper is
+  named after the PDF's own title or the file name, and the user is told.
+- **Known gaps:** if the database change fails right after a file was stored, the file stays
+  without a paper (rare; it only uses space). Deleting an account doesn't delete its files
+  yet; Phase 7 adds account deletion and must do it.
+- **PyMuPDF is AGPL.** The API now uses it too, like the worker; the repository's AGPL
+  licence (Task 10) covers this.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

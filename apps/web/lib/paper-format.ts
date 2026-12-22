@@ -29,6 +29,7 @@ export type Paper = Work & {
   tags: string[]
   source: "search" | "id" | "bibtex" | "pdf"
   created_at: string
+  has_pdf: boolean
 }
 
 /** The publication types the search can filter by, as OpenAlex names them. */
@@ -54,4 +55,11 @@ export function formatAuthors(authors: string[], shown = 3) {
   if (authors.length === 0) return "Unknown authors"
   const names = authors.slice(0, shown).join(", ")
   return authors.length > shown ? `${names} +${authors.length - shown}` : names
+}
+
+export type Usage = { pdf_bytes_used: number; pdf_bytes_allowed: number }
+
+/** 12582912 -> "12.0 MB" */
+export function formatMegabytes(bytes: number) {
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }

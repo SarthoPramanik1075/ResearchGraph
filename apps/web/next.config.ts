@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     API_URL: process.env.API_URL,
+    // The browser uploads PDFs straight to the API: Vercel refuses requests over 4.5 MB.
+    NEXT_PUBLIC_API_URL: process.env.API_URL,
   },
   // BibTeX files up to 1 MB are sent through a server action; the default limit
   // is 1 MB for the whole request, which leaves no room for the form around it.

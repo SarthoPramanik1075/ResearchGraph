@@ -15,6 +15,10 @@ class Settings:
     # Only these people can use the API until accounts can be deleted (Phase 7).
     allowed_emails: frozenset[str]
     openalex_api_key: str = ""
+    # Only the API uses it: it bypasses all access rules in Supabase.
+    supabase_secret_key: str = ""
+    # Websites allowed to call the API from a browser (PDF uploads), comma-separated.
+    web_origins: tuple[str, ...] = ("http://localhost:3000",)
 
     @property
     def issuer(self) -> str:
@@ -41,4 +45,10 @@ def load_settings() -> Settings:
         database_url=_required("DATABASE_URL"),
         allowed_emails=frozenset(e.strip().casefold() for e in emails.split(",") if e.strip()),
         openalex_api_key=_required("OPENALEX_API_KEY"),
+        supabase_secret_key=_required("SUPABASE_SECRET_KEY"),
+        web_origins=tuple(
+            o.strip().rstrip("/")
+            for o in os.environ.get("WEB_ORIGIN", "http://localhost:3000").split(",")
+            if o.strip()
+        ),
     )

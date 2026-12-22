@@ -4,10 +4,11 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from researchgraph_api.deps import CurrentUser, Database
+from researchgraph_api.storage import delete_unused_files
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -91,11 +92,22 @@ def change_project(
 
 
 @router.delete("/{project_id}", status_code=204)
-def delete_project(project_id: UUID, user: CurrentUser, db: Database) -> Response:
-    """Also deletes the project's papers and notes (see the migration's "on delete cascade")."""
+def delete_project(project_id: UUID, request: Request, user: CurrentUser, db: Database) -> Response:
+    """Also deletes the project's papers and notes (see the migration's "on delete cascade"),
+    and its PDFs, unless another of the user's projects uses the same file."""
+    paths = [
+        row["storage_path"]
+        for row in db.execute(
+            """select f.storage_path from paper_files f join papers p on p.id = f.paper_id
+               join projects pr on pr.id = p.project_id
+               where pr.id = %s and pr.owner_id = %s""",
+            [project_id, user.id],
+        )
+    ]
     deleted = db.execute(
         "delete from projects where id = %s and owner_id = %s", [project_id, user.id]
     )
     if deleted.rowcount == 0:
         raise HTTPException(404, NOT_FOUND)
+    delete_unused_files(db, request.app.state.storage, paths)
     return Response(status_code=204)
