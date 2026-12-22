@@ -4,6 +4,7 @@ import Link from "next/link"
 import { SearchX, TextSearch } from "lucide-react"
 
 import { PageContainer } from "@/components/layout/page-container"
+import { PaperTitleLink } from "@/components/papers/paper-title-link"
 import { AddToProject } from "@/components/search/add-to-project"
 import { SearchForm } from "@/components/search/search-form"
 import { EmptyState } from "@/components/states/empty-state"
@@ -201,7 +202,9 @@ function Result({
   return (
     <article className="flex gap-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="text-base leading-snug font-semibold">{work.title}</h2>
+        <h2 className="text-base leading-snug font-semibold">
+          <PaperTitleLink paper={work} />
+        </h2>
         <p className="text-sm text-muted-foreground">
           {details.join(" · ")}
           {work.doi && (

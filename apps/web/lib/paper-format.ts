@@ -63,3 +63,15 @@ export type Usage = { pdf_bytes_used: number; pdf_bytes_allowed: number }
 export function formatMegabytes(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
+
+/** Where a paper lives online: its DOI, else arXiv, else OpenAlex. Null if none is known. */
+export function paperUrl(paper: {
+  doi: string | null
+  arxiv_id: string | null
+  openalex_id: string | null
+}) {
+  if (paper.doi) return `https://doi.org/${paper.doi}`
+  if (paper.arxiv_id) return `https://arxiv.org/abs/${paper.arxiv_id}`
+  if (paper.openalex_id) return `https://openalex.org/${paper.openalex_id}`
+  return null
+}
