@@ -5,15 +5,23 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { PAPER_TYPES } from "@/lib/papers"
+import { PAPER_TYPES } from "@/lib/paper-format"
 
 type Values = { q?: string; from?: number; to?: number; type?: string }
 
 /** A plain GET form: the search lives in the address, so it can be shared and reloaded. */
-export function SearchForm({ values }: { values: Values }) {
+export function SearchForm({
+  values,
+  project,
+}: {
+  values: Values
+  /** Kept, so a new search still adds to the project it was opened from. */
+  project?: string
+}) {
   const thisYear = new Date().getFullYear()
   return (
     <Form action="/search" className="flex flex-col gap-3">
+      {project && <input type="hidden" name="project" value={project} />}
       <div className="flex gap-2">
         <Input
           name="q"

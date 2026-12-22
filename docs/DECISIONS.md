@@ -187,6 +187,21 @@ the server and returns 404.
 - **Not yet:** a per-user search limit. All users share the key's $1 a day. That is fine
   while access is invite-only; Phase 7 adds per-user quotas.
 
+## 2026-12-23: Adding papers by DOI or arXiv ID
+
+- **One box for any ID.** The API reads DOIs, arXiv IDs (new and old style, with or
+  without version) and OpenAlex IDs in the forms people paste: bare, with a prefix
+  such as `arXiv:` or `doi:`, or as a link. Since 2015 arXiv IDs have five digits after
+  the dot, so a four-digit one from 2015 on is refused as cut off.
+- **Looked up in OpenAlex, one at a time.** Single lookups are free. Up to 20 IDs per
+  paste, one after another, to stay under OpenAlex's requests-per-second limit.
+- **The ID the user gave is kept.** For an arXiv ID, OpenAlex may return a record
+  without one (another version of the paper). We then store the arXiv ID the user typed.
+- **Papers OpenAlex doesn't know** get a plain "OpenAlex has no paper with ..." message.
+  BibTeX import (Task 7) and PDF upload (Task 8) cover them.
+- **Tags** are kept as typed, but the same tag in another case counts once ("NLP" and
+  "nlp"). At most 20 tags of 40 characters per paper.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
