@@ -7,6 +7,7 @@ so the same search is never paid for twice within SEARCH_MAX_AGE.
 
 import re
 import time
+from collections.abc import Iterable
 from datetime import timedelta
 from typing import Any
 from urllib.parse import quote, urlencode
@@ -189,6 +190,37 @@ class OpenAlex:
         if identifier.kind == "doi" and work.doi is None:
             work.doi = identifier.value
         return work
+
+    def works_by_ids(self, db: Connection, identifiers: Iterable[Identifier]) -> list[Work]:
+        """Many papers at once: 100 per request, $0.0001 each. Unknown IDs are left out."""
+        identifiers = list(identifiers)
+        filters = {"openalex": "ids.openalex", "doi": "doi", "arxiv": "ids.arxiv"}
+        works: list[Work] = []
+        for kind, name in filters.items():
+            # A comma or | inside an ID would break the filter; look those up one by one.
+            values = sorted({i.value for i in identifiers if i.kind == kind})
+            single = [v for v in values if "," in v or "|" in v]
+            batched = [v for v in values if v not in single]
+            for start in range(0, len(batched), PER_PAGE):
+                chunk = batched[start : start + PER_PAGE]
+                params = {
+                    "filter": f"{name}:{'|'.join(chunk)}",
+                    "per_page": str(PER_PAGE),
+                    "select": _FIELDS,
+                }
+
+                def clean(body: dict[str, Any]) -> dict[str, Any]:
+                    return {"works": [w.model_dump() for r in body["results"] if (w := to_work(r))]}
+
+                found = self._get(db, "/works", params, WORK_MAX_AGE, clean)
+                works += [Work(**w) for w in found["works"]]
+            for value in single:
+                try:
+                    works.append(self.work(db, Identifier(kind, value)))  # type: ignore[arg-type]
+                except OpenAlexError as error:
+                    if error.status != 404:
+                        raise
+        return works
 
     def _get(self, db: Connection, path: str, params: dict[str, str], max_age: timedelta, clean):
         # The cache key is the request without the API key.

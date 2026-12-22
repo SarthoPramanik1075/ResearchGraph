@@ -86,8 +86,16 @@ def test_deleting_a_user_deletes_everything_they_own(db):
     )
     db.execute("insert into notes (project_id, body) values (%s, 'Read again')", [project])
     db.execute("delete from auth.users where id = %s", [user])
-    for table in ["projects", "papers", "paper_files", "notes"]:
-        assert db.execute(f"select count(*) from {table}").fetchone()[0] == 0
+    # Only this user's rows: other tests leave their own data in the same database.
+    checks = {
+        "projects": ("id", project),
+        "papers": ("id", paper),
+        "paper_files": ("paper_id", paper),
+        "notes": ("project_id", project),
+    }
+    for table, (column, value) in checks.items():
+        count = db.execute(f"select count(*) from {table} where {column} = %s", [value])
+        assert count.fetchone()[0] == 0, table
 
 
 def test_updated_at_changes_on_update(db):

@@ -64,11 +64,11 @@ class Paper(BaseModel):
     created_at: datetime
 
 
-_COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
+COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
               abstract, tags, source, created_at"""
 
 
-def _check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:
+def check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:
     found = db.execute(
         "select 1 from projects where id = %s and owner_id = %s", [project_id, user_id]
     ).fetchone()
@@ -78,9 +78,9 @@ def _check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:
 
 @router.get("/projects/{project_id}/papers")
 def list_papers(project_id: UUID, user: CurrentUser, db: Database) -> list[Paper]:
-    _check_owner(db, project_id, user.id)
+    check_owner(db, project_id, user.id)
     rows = db.execute(
-        f"select {_COLUMNS} from papers where project_id = %s order by created_at desc",
+        f"select {COLUMNS} from papers where project_id = %s order by created_at desc",
         [project_id],
     ).fetchall()
     return [Paper(**row) for row in rows]
@@ -90,7 +90,7 @@ def list_papers(project_id: UUID, user: CurrentUser, db: Database) -> list[Paper
 def add_paper(
     project_id: UUID, new: NewPaper, request: Request, user: CurrentUser, db: Database
 ) -> Paper:
-    _check_owner(db, project_id, user.id)
+    check_owner(db, project_id, user.id)
     if new.openalex_id is not None:
         identifier = parse_identifier(new.openalex_id)
         if identifier is None or identifier.kind != "openalex":
@@ -108,37 +108,48 @@ def _insert(
     db: Connection, project_id: UUID, identifier: Identifier, source: str, openalex: OpenAlex
 ) -> Paper:
     work = openalex.work(db, identifier)
+    paper = insert_paper(db, project_id, work.model_dump(), source)
+    if paper is None:
+        # Same OpenAlex ID, DOI or arXiv ID as a paper already in the project.
+        raise HTTPException(409, ALREADY_ADDED)
+    touch(db, project_id)
+    return paper
+
+
+def insert_paper(
+    db: Connection, project_id: UUID, fields: dict, source: str, tags: list[str] | None = None
+) -> Paper | None:
+    """None if the project already has this paper (same OpenAlex ID, DOI or arXiv ID)."""
     try:
         # A savepoint: if this insert fails, the rest of the request's work stays.
         with db.transaction():
             row = db.execute(
                 f"""insert into papers (project_id, openalex_id, doi, arxiv_id, title, authors,
-                                        year, venue, type, abstract, source)
-                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    returning {_COLUMNS}""",
+                                        year, venue, type, abstract, tags, source)
+                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    returning {COLUMNS}""",
                 [
                     project_id,
-                    work.openalex_id,
-                    work.doi,
-                    work.arxiv_id,
-                    work.title,
-                    work.authors,
-                    work.year,
-                    work.venue,
-                    work.type,
-                    work.abstract,
+                    fields["openalex_id"],
+                    fields["doi"],
+                    fields["arxiv_id"],
+                    fields["title"],
+                    fields["authors"],
+                    fields["year"],
+                    fields["venue"],
+                    fields["type"],
+                    fields["abstract"],
+                    tags or [],
                     source,
                 ],
             ).fetchone()
     except UniqueViolation:
-        # Same OpenAlex ID, DOI or arXiv ID as a paper already in the project.
-        raise HTTPException(409, ALREADY_ADDED) from None
-    _touch(db, project_id)
+        return None
     assert row is not None
     return Paper(**row)
 
 
-def _touch(db: Connection, project_id: UUID) -> None:
+def touch(db: Connection, project_id: UUID) -> None:
     """The dashboard shows when a project last changed."""
     db.execute("update projects set updated_at = now() where id = %s", [project_id])
 
@@ -164,9 +175,9 @@ def change_paper(paper_id: UUID, changes: PaperChanges, user: CurrentUser, db: D
         if tag.casefold() not in (t.casefold() for t in tags):
             tags.append(tag)
     row = db.execute(
-        f"update papers set tags = %s where id = %s returning {_COLUMNS}", [tags, paper_id]
+        f"update papers set tags = %s where id = %s returning {COLUMNS}", [tags, paper_id]
     ).fetchone()
-    _touch(db, project_id)
+    touch(db, project_id)
     assert row is not None
     return Paper(**row)
 
@@ -176,5 +187,5 @@ def remove_paper(paper_id: UUID, user: CurrentUser, db: Database) -> Response:
     project_id = _owned_paper(db, paper_id, user.id)
     # Task 8 also deletes the paper's PDF from storage here.
     db.execute("delete from papers where id = %s", [paper_id])
-    _touch(db, project_id)
+    touch(db, project_id)
     return Response(status_code=204)
