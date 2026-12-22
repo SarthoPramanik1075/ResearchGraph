@@ -146,6 +146,14 @@ Approved by the project owner with the Phase 1 plan.
 - **Price of this choice:** the API connects as a database owner, so row level security does not protect us from a bug in the API. Every endpoint is tested with another user's project.
 - **Tests use a plain Postgres in Docker** with a small stand-in for Supabase's `auth.users` table, so they are free, fast and offline.
 
+## 2026-12-22: How sign-in works
+
+- **Flow:** the browser goes to Google or GitHub through Supabase, comes back to `/auth/callback` with a one-time code, and the server exchanges it for a session kept in cookies (PKCE, which protects the code if someone intercepts it).
+- **Invite check at sign-in:** the callback asks our API's `/me`. If the person isn't invited, they are signed out at once with a clear message. The API still refuses them later, so this check is only for a clear message.
+- **Every page checks the session** in `proxy.ts` with `getClaims`, which verifies the token's signature. Signed-out visitors go to `/login`, and back to their page afterwards. Only paths on this site are accepted as "back to", so a link can't send people to another site.
+- **Known side effect:** Supabase creates an account for anyone who signs in, before our invite check, so the email of an uninvited person is kept in Supabase Auth. Delete such accounts in the dashboard until Phase 7 adds a proper solution.
+- **One `.env` for everything:** `next.config.ts` reads the root `.env`, and passes only the Supabase URL, the publishable key and the API address to the website.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
