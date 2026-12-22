@@ -4,6 +4,7 @@ import httpx
 import psycopg
 import pytest
 from psycopg.rows import dict_row
+from researchgraph_api.identifiers import Identifier
 from researchgraph_api.openalex import OpenAlex, OpenAlexError, search_filter, to_work
 
 from .helpers import FakeOpenAlexServer, sample_search, sample_work
@@ -128,20 +129,38 @@ def test_our_own_mistakes_are_not_hidden(client, server, conn):
         client.search(conn, "transformers")
 
 
+RESNET = Identifier("openalex", "W2949650786")
+
+
 def test_one_paper_by_id(client, server, conn):
     server.reply = lambda request: httpx.Response(200, json=sample_work())
-    assert client.work(conn, "W2949650786").title.startswith("Deep Residual")
+    assert client.work(conn, RESNET).title.startswith("Deep Residual")
     assert server.calls[0].url.path == "/works/W2949650786"
-    client.work(conn, "W2949650786")
+    client.work(conn, RESNET)
     assert len(server.calls) == 1
 
 
-def test_unknown_and_malformed_ids(client, server, conn):
+def test_one_paper_by_doi_and_arxiv_id(client, server, conn):
+    server.reply = lambda request: httpx.Response(200, json=sample_work())
+    client.work(conn, Identifier("doi", "10.1109/cvpr.2016.90"))
+    client.work(conn, Identifier("arxiv", "hep-th/9711200"))
+    assert [c.url.path for c in server.calls] == [
+        "/works/doi:10.1109/cvpr.2016.90",
+        "/works/arxiv:hep-th/9711200",
+    ]
+
+
+def test_the_id_the_user_gave_is_kept_when_openalex_has_none(client, server, conn):
+    conference = sample_work() | {"ids": {}, "doi": "https://doi.org/10.1109/cvpr.2016.90"}
+    server.reply = lambda request: httpx.Response(200, json=conference)
+    work = client.work(conn, Identifier("arxiv", "1512.03385"))
+    assert work.arxiv_id == "1512.03385"
+    assert work.doi == "10.1109/cvpr.2016.90"
+
+
+def test_an_unknown_id_names_what_was_looked_for(client, server, conn):
     server.reply = lambda request: httpx.Response(404)
     with pytest.raises(OpenAlexError) as error:
-        client.work(conn, "W1")
+        client.work(conn, Identifier("doi", "10.9999/nothing"))
     assert error.value.status == 404
-    with pytest.raises(OpenAlexError) as error:
-        client.work(conn, "../authors/A1")
-    assert error.value.status == 422
-    assert len(server.calls) == 1
+    assert error.value.message == "OpenAlex has no paper with the DOI 10.9999/nothing."

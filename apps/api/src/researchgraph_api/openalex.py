@@ -9,12 +9,14 @@ import re
 import time
 from datetime import timedelta
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import httpx
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
+
+from researchgraph_api.identifiers import Identifier
 
 BASE_URL = "https://api.openalex.org"
 # OpenAlex charges per request, not per result, so always ask for the maximum.
@@ -28,7 +30,6 @@ CACHE_KEEP = timedelta(days=30)
 
 # The types offered in the search filter: the ones CS and ML papers use.
 TYPES = ("article", "preprint", "conference-paper", "review", "book-chapter", "dissertation")
-OPENALEX_ID = re.compile(r"^W\d{1,12}$")
 
 _FIELDS = ",".join(
     ["id", "doi", "display_name", "publication_year", "type", "authorships"]
@@ -159,10 +160,8 @@ class OpenAlex:
 
         return SearchPage(**self._get(db, "/works", params, SEARCH_MAX_AGE, clean))
 
-    def work(self, db: Connection, openalex_id: str) -> Work:
-        """One paper by its OpenAlex ID, such as W2949650786. Free."""
-        if not OPENALEX_ID.match(openalex_id):
-            raise OpenAlexError(422, "That isn't an OpenAlex ID.")
+    def work(self, db: Connection, identifier: Identifier) -> Work:
+        """One paper by its OpenAlex ID, DOI or arXiv ID. Free."""
 
         def clean(body: dict[str, Any]) -> dict[str, Any]:
             work = to_work(body)
@@ -172,8 +171,24 @@ class OpenAlex:
                 )
             return work.model_dump()
 
-        path = f"/works/{openalex_id}"
-        return Work(**self._get(db, path, {"select": _FIELDS}, WORK_MAX_AGE, clean))
+        path = "/works/" + quote(identifier.openalex_key, safe=":/")
+        try:
+            work = Work(**self._get(db, path, {"select": _FIELDS}, WORK_MAX_AGE, clean))
+        except OpenAlexError as error:
+            if error.status == 404:
+                names = {"doi": "DOI", "arxiv": "arXiv ID", "openalex": "OpenAlex ID"}
+                raise OpenAlexError(
+                    404,
+                    f"OpenAlex has no paper with the {names[identifier.kind]} {identifier.value}.",
+                ) from None
+            raise
+        # OpenAlex may return another version of the paper (such as the conference
+        # version for an arXiv ID). Keep the ID the user gave when the record has none.
+        if identifier.kind == "arxiv" and work.arxiv_id is None:
+            work.arxiv_id = identifier.value
+        if identifier.kind == "doi" and work.doi is None:
+            work.doi = identifier.value
+        return work
 
     def _get(self, db: Connection, path: str, params: dict[str, str], max_age: timedelta, clean):
         # The cache key is the request without the API key.

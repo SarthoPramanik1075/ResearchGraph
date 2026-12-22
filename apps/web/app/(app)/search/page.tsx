@@ -14,11 +14,11 @@ import { ApiError, redirectIfSignedOut } from "@/lib/api"
 import {
   formatAuthors,
   PAPER_TYPES,
-  searchPapers,
   type SearchQuery,
   type SearchResults,
   type Work,
-} from "@/lib/papers"
+} from "@/lib/paper-format"
+import { searchPapers } from "@/lib/papers"
 import { getProjects } from "@/lib/projects"
 
 export const metadata: Metadata = { title: "Search papers" }
@@ -34,7 +34,9 @@ function year(value: string | undefined) {
   return Number.isInteger(n) && n >= 1000 && n <= 3000 ? n : undefined
 }
 
-function readQuery(params: Params): SearchQuery | null {
+type Query = SearchQuery & { project?: string }
+
+function readQuery(params: Params): Query | null {
   const q = one(params.q)
   if (!q) return null
   const type = one(params.type)
@@ -45,11 +47,14 @@ function readQuery(params: Params): SearchQuery | null {
     to: year(one(params.to)),
     type: PAPER_TYPES.some((t) => t.value === type) ? type : undefined,
     page: Number.isInteger(page) && page >= 1 ? page : 1,
+    // Set when the search was opened from a project's "Add papers" dialog.
+    project: one(params.project),
   }
 }
 
-function pageLink(query: SearchQuery, page: number) {
+function pageLink(query: Query, page: number) {
   const params = new URLSearchParams({ q: query.q })
+  if (query.project) params.set("project", query.project)
   if (query.from) params.set("from", String(query.from))
   if (query.to) params.set("to", String(query.to))
   if (query.type) params.set("type", query.type)
@@ -66,7 +71,7 @@ export default async function SearchPage({
 
   return (
     <PageContainer title="Search papers">
-      <SearchForm values={query ?? {}} />
+      <SearchForm values={query ?? {}} project={query?.project} />
       {query ? (
         // The key makes a new search show the skeleton again, below the form.
         <Suspense
@@ -86,7 +91,7 @@ export default async function SearchPage({
   )
 }
 
-async function Results({ query }: { query: SearchQuery }) {
+async function Results({ query }: { query: Query }) {
   let found: SearchResults
   let projects: { id: string; name: string }[]
   try {
@@ -121,17 +126,29 @@ async function Results({ query }: { query: SearchQuery }) {
     )
   }
 
+  // Only one of the user's own projects counts; any other id is ignored.
+  const target = projects.find((p) => p.id === query.project)
   const first = (found.page - 1) * found.page_size + 1
   const last = first + found.results.length - 1
   return (
     <section aria-label="Search results" className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
-        {found.count.toLocaleString("en-GB")} results · showing {first}–{last}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="text-muted-foreground">
+          {found.count.toLocaleString("en-GB")} results · showing {first}–{last}
+        </p>
+        {target && (
+          <Link
+            href={`/projects/${target.id}/papers`}
+            className="underline underline-offset-4"
+          >
+            Back to {target.name}
+          </Link>
+        )}
+      </div>
       <ol className="flex flex-col divide-y">
         {found.results.map((work) => (
           <li key={work.openalex_id} className="py-4 first:pt-0">
-            <Result work={work} projects={projects} />
+            <Result work={work} projects={projects} target={target} />
           </li>
         ))}
       </ol>
@@ -171,9 +188,11 @@ async function Results({ query }: { query: SearchQuery }) {
 function Result({
   work,
   projects,
+  target,
 }: {
   work: Work
   projects: { id: string; name: string }[]
+  target?: { id: string; name: string }
 }) {
   const details = [formatAuthors(work.authors), work.year, work.venue].filter(
     Boolean
@@ -208,6 +227,7 @@ function Result({
           openalexId={work.openalex_id}
           title={work.title}
           projects={projects}
+          target={target}
         />
       </div>
     </article>

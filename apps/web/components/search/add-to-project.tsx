@@ -20,10 +20,13 @@ export function AddToProject({
   openalexId,
   title,
   projects,
+  target,
 }: {
   openalexId: string
   title: string
   projects: ProjectChoice[]
+  /** The project the search was opened from: one click adds to it. */
+  target?: ProjectChoice
 }) {
   const [result, setResult] = useState<
     (AddResult & { project: ProjectChoice }) | null
@@ -47,28 +50,41 @@ export function AddToProject({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={pending}
-            aria-label={`Add “${title}” to a project`}
-          >
-            <Plus aria-hidden />
-            {pending ? "Adding..." : "Add to project"}
-            <ChevronDown aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="max-w-72">
-          <DropdownMenuLabel>Add to</DropdownMenuLabel>
-          {projects.map((project) => (
-            <DropdownMenuItem key={project.id} onSelect={() => add(project)}>
-              <span className="truncate">{project.name}</span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {target ? (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={() => add(target)}
+          aria-label={`Add “${title}” to ${target.name}`}
+        >
+          <Plus aria-hidden />
+          {pending ? "Adding..." : "Add"}
+        </Button>
+      ) : (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pending}
+              aria-label={`Add “${title}” to a project`}
+            >
+              <Plus aria-hidden />
+              {pending ? "Adding..." : "Add to project"}
+              <ChevronDown aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="max-w-72">
+            <DropdownMenuLabel>Add to</DropdownMenuLabel>
+            {projects.map((project) => (
+              <DropdownMenuItem key={project.id} onSelect={() => add(project)}>
+                <span className="truncate">{project.name}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
       <p aria-live="polite" className="max-w-56 text-right text-sm">
         {result?.status === "added" && (
           <span className="text-success">
