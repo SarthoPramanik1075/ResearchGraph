@@ -1,8 +1,15 @@
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
+from researchgraph_api.auth import Authenticator
+from researchgraph_api.config import Settings
+from researchgraph_api.main import create_app
+
+from .helpers import INVITED, SUPABASE_URL, FakeKeys, headers_for
 
 ROOT = Path(__file__).parents[3]
 TEST_DATABASE_URL = os.environ.get(
@@ -38,3 +45,24 @@ def db(database_url):
     with psycopg.connect(database_url) as connection:
         yield connection
         connection.rollback()
+
+
+@pytest.fixture(scope="session")
+def api(database_url):
+    """The API with a real test database. Each test uses its own new users."""
+    settings = Settings(SUPABASE_URL, database_url, frozenset({INVITED}))
+    with TestClient(create_app(settings, Authenticator(settings, FakeKeys()))) as client:
+        yield client
+
+
+@pytest.fixture
+def new_user(database_url):
+    """Creates a user and returns the headers to call the API as them."""
+
+    def create():
+        user_id = uuid4()
+        with psycopg.connect(database_url, autocommit=True) as connection:
+            connection.execute("insert into auth.users (id) values (%s)", [user_id])
+        return headers_for(user_id)
+
+    return create

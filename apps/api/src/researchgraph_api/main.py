@@ -2,16 +2,16 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Error as DatabaseError
 
-from researchgraph_api.auth import Authenticator, AuthError, User
+from researchgraph_api.auth import Authenticator, AuthError
 from researchgraph_api.config import Settings, load_settings
 from researchgraph_api.db import create_pool
+from researchgraph_api.deps import CurrentUser
+from researchgraph_api.routes import projects
 
 
 def create_app(settings: Settings | None = None, authenticator: Authenticator | None = None):
@@ -27,20 +27,13 @@ def create_app(settings: Settings | None = None, authenticator: Authenticator | 
 
     app = FastAPI(title="ResearchGraph API", lifespan=lifespan)
     app.state.pool = pool
+    app.state.auth = auth
+    app.include_router(projects.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:
         headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else None
         return JSONResponse({"detail": error.message}, error.status, headers)
-
-    bearer = HTTPBearer(auto_error=False)
-
-    def current_user(
-        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-    ) -> User:
-        if credentials is None:
-            raise AuthError(401, "Please sign in.")
-        return auth.user(credentials.credentials)
 
     @app.get("/health")
     def health() -> JSONResponse:
@@ -54,7 +47,7 @@ def create_app(settings: Settings | None = None, authenticator: Authenticator | 
         return JSONResponse({"status": "ok", "database": "ok"})
 
     @app.get("/me")
-    def me(user: Annotated[User, Depends(current_user)]) -> dict[str, str]:
+    def me(user: CurrentUser) -> dict[str, str]:
         """Who is signed in. The website uses it to check that a session works."""
         return {"id": str(user.id), "email": user.email}
 

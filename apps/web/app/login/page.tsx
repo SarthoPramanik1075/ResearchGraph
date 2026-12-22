@@ -16,6 +16,7 @@ const errors: Record<string, string> = {
   "not-invited":
     "ResearchGraph is invite-only for now, and this account isn't on the list. Try another account, or ask for an invitation.",
   "sign-in-failed": "Signing in didn't work. Please try again.",
+  expired: "Your session ended. Please sign in again.",
   unavailable:
     "You signed in, but our server didn't answer. It may be waking up, which can take a minute. Please try again.",
 }

@@ -41,7 +41,7 @@ Each entry says what was decided, why, and what would make us revisit it. Newest
 - **Project tabs are links, not shadcn Tabs.** Each tab has its own URL, so refresh, the back button and shared links keep the right tab open.
 - **The project list lives at `/projects`.** `/` redirects there for now, which keeps it free for the landing page in Phase 6.
 - **The sidebar hides below 1024px.** shadcn's default is 768px, which leaves too little room on tablets.
-- **`/projects/preview` exists only in development.** Every project URL returns 404 in production until Phase 1 adds real projects.
+- **`/projects/preview` existed only in development.** It was removed in Phase 1, when real projects arrived.
 - **shadcn files we edited:** `button.tsx`, `badge.tsx`, `sheet.tsx`, `sidebar.tsx` and `hooks/use-mobile.ts`. Adding components with `--overwrite` can undo these edits, so check `git diff` afterwards.
 
 ## 2026-12-18: Loading, empty and error states
@@ -153,6 +153,19 @@ Approved by the project owner with the Phase 1 plan.
 - **Every page checks the session** in `proxy.ts` with `getClaims`, which verifies the token's signature. Signed-out visitors go to `/login`, and back to their page afterwards. Only paths on this site are accepted as "back to", so a link can't send people to another site.
 - **Known side effect:** Supabase creates an account for anyone who signs in, before our invite check, so the email of an uninvited person is kept in Supabase Auth. Delete such accounts in the dashboard until Phase 7 adds a proper solution.
 - **One `.env` for everything:** `next.config.ts` reads the root `.env`, and passes only the Supabase URL, the publishable key and the API address to the website.
+
+## 2026-12-22: A missing project shows its message without notFound()
+
+In Next.js 16, `notFound()` makes the server send an empty page, and the browser
+then draws the 404 message. Before that happens the page is blank and the theme is
+not applied yet, so dark mode shows a white flash. We tested this with `notFound()`
+in a layout and in a plain page: the result was the same.
+
+So the project layout draws the "Page not found" message itself, in the server HTML.
+The page then returns status 200 instead of 404. That is acceptable because these
+pages are private and only reachable when signed in, so no search engine sees them.
+Addresses that match no page at all still use `app/not-found.tsx`, which is drawn on
+the server and returns 404.
 
 ## Open questions
 
