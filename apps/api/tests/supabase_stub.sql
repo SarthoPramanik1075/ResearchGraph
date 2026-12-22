@@ -7,3 +7,11 @@ do $$ begin
 exception when duplicate_object then null;
 end $$;
 grant usage on schema public to anon, authenticated;
+create schema if not exists storage;
+create table if not exists storage.buckets (
+  id text primary key,
+  name text not null,
+  public boolean default false,
+  file_size_limit bigint,
+  allowed_mime_types text[]
+);

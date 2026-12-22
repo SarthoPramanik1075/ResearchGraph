@@ -1,10 +1,11 @@
 "use client"
 
 import { useActionState, useState, useTransition } from "react"
-import { MoreVertical, Tag, Trash2 } from "lucide-react"
+import { FileX, MoreVertical, Tag, Trash2 } from "lucide-react"
 
 import {
   removePaper,
+  removePdf,
   setTags,
 } from "@/app/(app)/projects/[projectId]/papers/actions"
 import {
@@ -45,7 +46,16 @@ export function PaperMenu({
   const [tagging, setTagging] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
+  const [removingPdf, setRemovingPdf] = useState(false)
   const [pending, startTransition] = useTransition()
+
+  function confirmRemovePdf() {
+    startTransition(async () => {
+      const { error } = await removePdf(projectId, paper.id)
+      if (error) setRemoveError(error)
+      else setRemovingPdf(false)
+    })
+  }
 
   function confirmRemove() {
     startTransition(async () => {
@@ -71,6 +81,16 @@ export function PaperMenu({
           <DropdownMenuItem onSelect={() => setTagging(true)}>
             <Tag aria-hidden /> Edit tags
           </DropdownMenuItem>
+          {paper.has_pdf && (
+            <DropdownMenuItem
+              onSelect={() => {
+                setRemoveError(null)
+                setRemovingPdf(true)
+              }}
+            >
+              <FileX aria-hidden /> Remove PDF
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             variant="destructive"
             onSelect={() => {
@@ -96,13 +116,40 @@ export function PaperMenu({
         </DialogContent>
       </Dialog>
 
+      <AlertDialog open={removingPdf} onOpenChange={setRemovingPdf}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove the PDF?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The paper stays in the project; only its PDF is removed. You can
+              add a PDF again later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {removeError && (
+            <p role="alert" className="text-sm text-error">
+              {removeError}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={pending}
+              onClick={confirmRemovePdf}
+            >
+              {pending ? "Removing..." : "Remove PDF"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <AlertDialog open={removing} onOpenChange={setRemoving}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove this paper?</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{paper.title}&rdquo; and its tags will be removed from this
-              project. You can add it again later.
+              &ldquo;{paper.title}&rdquo;, its tags and its PDF will be removed
+              from this project. You can add it again later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {removeError && (

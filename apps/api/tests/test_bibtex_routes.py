@@ -132,7 +132,8 @@ def test_export_then_import_into_an_empty_project(api, new_user, openalex):
     def same(project_id):
         return sorted(
             ({f: p[f] for f in fields} for p in papers_of(api, headers, project_id)),
-            key=lambda p: p["title"],
+            # Two papers share a title here, so the DOI decides their order.
+            key=lambda p: (p["title"], p["doi"] or ""),
         )
 
     assert same(second["id"]) == same(first["id"])

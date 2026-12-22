@@ -169,3 +169,18 @@ export async function importBibtex(
     }
   }
 }
+
+export async function removePdf(
+  projectId: string,
+  paperId: string
+): Promise<{ error: string | null }> {
+  try {
+    await apiJson(`/papers/${encodeURIComponent(paperId)}/file`, "DELETE")
+  } catch (error) {
+    return {
+      error: message(error, "The PDF wasn't removed. Please try again."),
+    }
+  }
+  refresh(projectId)
+  return { error: null }
+}

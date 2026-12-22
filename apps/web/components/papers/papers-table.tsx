@@ -4,6 +4,7 @@ import { useState } from "react"
 import { SearchX, X } from "lucide-react"
 
 import { PaperMenu } from "@/components/papers/paper-menu"
+import { PdfCell } from "@/components/papers/pdf-cell"
 import { EmptyState } from "@/components/states/empty-state"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -79,6 +80,7 @@ export function PapersTable({
               <TableHead>Authors</TableHead>
               <TableHead className="text-right">Year</TableHead>
               <TableHead>Tags</TableHead>
+              <TableHead>PDF</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -117,6 +119,9 @@ export function PapersTable({
                       </Badge>
                     ))}
                   </div>
+                </TableCell>
+                <TableCell className="align-top">
+                  <PdfCell paper={paper} />
                 </TableCell>
                 <TableCell className="w-0 align-top">
                   <PaperMenu projectId={projectId} paper={paper} />

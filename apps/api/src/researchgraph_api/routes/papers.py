@@ -13,6 +13,7 @@ from researchgraph_api.deps import CurrentUser, Database
 from researchgraph_api.identifiers import Identifier, parse_identifier
 from researchgraph_api.openalex import OpenAlex
 from researchgraph_api.routes.projects import NOT_FOUND
+from researchgraph_api.storage import delete_unused_files
 
 router = APIRouter(tags=["papers"])
 
@@ -62,10 +63,12 @@ class Paper(BaseModel):
     tags: list[str]
     source: str
     created_at: datetime
+    has_pdf: bool
 
 
 COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
-              abstract, tags, source, created_at"""
+              abstract, tags, source, created_at,
+              exists (select 1 from paper_files f where f.paper_id = papers.id) as has_pdf"""
 
 
 def check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:
@@ -154,7 +157,7 @@ def touch(db: Connection, project_id: UUID) -> None:
     db.execute("update projects set updated_at = now() where id = %s", [project_id])
 
 
-def _owned_paper(db: Connection, paper_id: UUID, user_id: UUID) -> UUID:
+def owned_paper(db: Connection, paper_id: UUID, user_id: UUID) -> UUID:
     """The paper's project id, if the paper belongs to this user."""
     row = db.execute(
         """select papers.project_id from papers join projects on projects.id = papers.project_id
@@ -168,7 +171,7 @@ def _owned_paper(db: Connection, paper_id: UUID, user_id: UUID) -> UUID:
 
 @router.patch("/papers/{paper_id}")
 def change_paper(paper_id: UUID, changes: PaperChanges, user: CurrentUser, db: Database) -> Paper:
-    project_id = _owned_paper(db, paper_id, user.id)
+    project_id = owned_paper(db, paper_id, user.id)
     # The same tag twice, in any case, is kept once: "NLP" and "nlp" are one tag.
     tags: list[str] = []
     for tag in changes.tags:
@@ -183,9 +186,15 @@ def change_paper(paper_id: UUID, changes: PaperChanges, user: CurrentUser, db: D
 
 
 @router.delete("/papers/{paper_id}", status_code=204)
-def remove_paper(paper_id: UUID, user: CurrentUser, db: Database) -> Response:
-    project_id = _owned_paper(db, paper_id, user.id)
-    # Task 8 also deletes the paper's PDF from storage here.
+def remove_paper(paper_id: UUID, request: Request, user: CurrentUser, db: Database) -> Response:
+    project_id = owned_paper(db, paper_id, user.id)
+    # The paper's PDF row goes with it (on delete cascade); the file itself is
+    # deleted from storage only if no other paper uses it.
+    paths = [
+        r["storage_path"]
+        for r in db.execute("select storage_path from paper_files where paper_id = %s", [paper_id])
+    ]
     db.execute("delete from papers where id = %s", [paper_id])
+    delete_unused_files(db, request.app.state.storage, paths)
     touch(db, project_id)
     return Response(status_code=204)

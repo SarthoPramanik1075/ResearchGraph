@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from psycopg import Error as DatabaseError
 
@@ -13,18 +14,24 @@ from researchgraph_api.config import Settings, load_settings
 from researchgraph_api.db import create_pool
 from researchgraph_api.deps import CurrentUser
 from researchgraph_api.openalex import OpenAlex, OpenAlexError
-from researchgraph_api.routes import bibtex, papers, projects, search
+from researchgraph_api.pdfs import PdfError
+from researchgraph_api.routes import bibtex, files, papers, projects, search
+from researchgraph_api.storage import Storage, StorageError
 
 
 def create_app(
     settings: Settings | None = None,
     authenticator: Authenticator | None = None,
     openalex: OpenAlex | None = None,
+    storage: Storage | None = None,
 ):
     settings = settings or load_settings()
     pool = create_pool(settings.database_url)
     auth = authenticator or Authenticator(settings)
     openalex = openalex or OpenAlex(settings.openalex_api_key, httpx.Client(timeout=20))
+    storage = storage or Storage(
+        settings.supabase_url, settings.supabase_secret_key, httpx.Client(timeout=60)
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -36,10 +43,19 @@ def create_app(
     app.state.pool = pool
     app.state.auth = auth
     app.state.openalex = openalex
+    app.state.storage = storage
+    # The browser calls the API directly only to upload PDFs (see routes/files.py).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.web_origins),
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "X-File-Name"],
+    )
     app.include_router(projects.router)
     app.include_router(search.router)
     app.include_router(papers.router)
     app.include_router(bibtex.router)
+    app.include_router(files.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:
@@ -49,6 +65,14 @@ def create_app(
     @app.exception_handler(OpenAlexError)
     async def explain_openalex_error(_: Request, error: OpenAlexError) -> JSONResponse:
         return JSONResponse({"detail": error.message}, error.status)
+
+    @app.exception_handler(PdfError)
+    async def explain_pdf_error(_: Request, error: PdfError) -> JSONResponse:
+        return JSONResponse({"detail": error.message}, error.status)
+
+    @app.exception_handler(StorageError)
+    async def explain_storage_error(_: Request, error: StorageError) -> JSONResponse:
+        return JSONResponse({"detail": error.message}, 502)
 
     @app.get("/health")
     def health() -> JSONResponse:

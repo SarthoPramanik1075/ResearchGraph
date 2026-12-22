@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react"
 import Form from "next/form"
+import { useRouter } from "next/navigation"
 import { Plus, Search } from "lucide-react"
 
 import {
@@ -23,11 +24,20 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { formatMegabytes, type Paper, type Usage } from "@/lib/paper-format"
+import { UploadError, uploadPdf } from "@/lib/upload"
 
 const EMPTY: AddByIdsState = { error: null, results: [] }
 const NO_IMPORT: ImportState = { error: null, summary: null }
 
-export function AddPapersDialog({ projectId }: { projectId: string }) {
+export function AddPapersDialog({
+  projectId,
+  usage,
+}: {
+  projectId: string
+  /** How much of the PDF allowance is used; null if it couldn't be loaded. */
+  usage: Usage | null
+}) {
   const [open, setOpen] = useState(false)
   // A new key clears the DOI / arXiv form each time the dialog opens.
   const [formKey, setFormKey] = useState(0)
@@ -49,8 +59,8 @@ export function AddPapersDialog({ projectId }: { projectId: string }) {
         <DialogHeader>
           <DialogTitle>Add papers</DialogTitle>
           <DialogDescription>
-            Find papers in OpenAlex, paste their DOIs or arXiv IDs, or import a
-            BibTeX file. PDF upload comes next.
+            Find papers in OpenAlex, paste their DOIs or arXiv IDs, import a
+            BibTeX file, or upload PDFs.
           </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="search">
@@ -58,6 +68,7 @@ export function AddPapersDialog({ projectId }: { projectId: string }) {
             <TabsTrigger value="search">Search</TabsTrigger>
             <TabsTrigger value="ids">DOI / arXiv</TabsTrigger>
             <TabsTrigger value="bibtex">BibTeX</TabsTrigger>
+            <TabsTrigger value="pdf">PDF</TabsTrigger>
           </TabsList>
           <TabsContent value="search" className="pt-2">
             {/* Opens the search page; its "Add" button then adds to this project. */}
@@ -81,6 +92,9 @@ export function AddPapersDialog({ projectId }: { projectId: string }) {
           </TabsContent>
           <TabsContent value="bibtex" className="pt-2">
             <BibtexForm key={formKey} projectId={projectId} />
+          </TabsContent>
+          <TabsContent value="pdf" className="pt-2">
+            <PdfForm key={formKey} projectId={projectId} usage={usage} />
           </TabsContent>
         </Tabs>
       </DialogContent>
@@ -195,6 +209,113 @@ function BibtexForm({ projectId }: { projectId: string }) {
       <Button type="submit" disabled={pending} className="self-end">
         {pending ? "Importing..." : "Import"}
       </Button>
+    </form>
+  )
+}
+
+const MAX_FILES = 10
+
+type PdfResult = { name: string; message: string; ok: boolean }
+
+type PdfAdded = { result: "added" | "attached"; matched: boolean; paper: Paper }
+
+function describe(added: PdfAdded) {
+  if (added.result === "attached")
+    return `Attached to “${added.paper.title}”, already in this project.`
+  if (added.matched) return `Added “${added.paper.title}”, matched in OpenAlex.`
+  return `Added as “${added.paper.title}”: no matching paper was found in OpenAlex, so the title comes from the file.`
+}
+
+function PdfForm({
+  projectId,
+  usage,
+}: {
+  projectId: string
+  usage: Usage | null
+}) {
+  const [results, setResults] = useState<PdfResult[]>([])
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const files = Array.from(
+      (new FormData(event.currentTarget).getAll("files") as File[]).filter(
+        (f) => f.size > 0
+      )
+    )
+    setError(null)
+    setResults([])
+    if (files.length === 0) return setError("Choose at least one PDF.")
+    if (files.length > MAX_FILES)
+      return setError(`Choose at most ${MAX_FILES} PDFs at a time.`)
+    const done: PdfResult[] = []
+    // One after another, so the results come in order and the server isn't flooded.
+    for (const file of files) {
+      setBusy(file.name)
+      try {
+        const added = await uploadPdf<PdfAdded>(
+          `/projects/${encodeURIComponent(projectId)}/papers/pdf`,
+          file
+        )
+        done.push({ name: file.name, message: describe(added), ok: true })
+      } catch (e) {
+        const message =
+          e instanceof UploadError ? e.message : "The upload didn't work."
+        done.push({ name: file.name, message, ok: false })
+      }
+      setResults([...done])
+    }
+    setBusy(null)
+    if (done.some((r) => r.ok)) router.refresh()
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="pdf-files">PDFs, up to 20 MB each</Label>
+        <Input
+          id="pdf-files"
+          name="files"
+          type="file"
+          multiple
+          required
+          accept=".pdf,application/pdf"
+        />
+        <p className="text-sm text-muted-foreground">
+          {usage
+            ? `${formatMegabytes(usage.pdf_bytes_used)} of ${formatMegabytes(usage.pdf_bytes_allowed)} used, across all your projects.`
+            : "You can store 50 MB of PDFs across all your projects."}{" "}
+          The paper is matched in OpenAlex when the PDF shows its arXiv ID or
+          DOI and its title.
+        </p>
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-error">
+          {error}
+        </p>
+      )}
+      {results.length > 0 && (
+        <ul
+          aria-live="polite"
+          className="flex max-h-48 flex-col gap-1 overflow-y-auto text-sm"
+        >
+          {results.map((r, i) => (
+            <li key={i} className={r.ok ? undefined : "text-error"}>
+              <span className="font-mono break-all">{r.name}</span>: {r.message}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button type="submit" disabled={busy !== null} className="self-end">
+        {busy ? "Uploading..." : "Upload"}
+      </Button>
+      {busy && (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          Uploading {busy}…
+        </p>
+      )}
     </form>
   )
 }
