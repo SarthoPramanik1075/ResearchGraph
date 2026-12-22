@@ -128,6 +128,24 @@ Three versions were tried on the two tuning papers only. Each ran once per paper
 - **Verified quotes are not enough:** version 2 had almost the same share of verified quotes but more wrong items. Precision must be measured too.
 - **Still failing:** real sentences that are interrupted by a footnote or table in the PDF text. They stay unverified.
 
+## 2026-12-22: Phase 1 choices
+
+Approved by the project owner with the Phase 1 plan.
+
+- **Sign-in with Google and GitHub only.** Supabase's built-in email sends only to the project team, at 2 emails an hour, so email sign-up would fail for real users.
+- **Hosting on free plans:** the website on Vercel, the API on Render. Render sleeps after 15 minutes without requests, so the first request can take about a minute.
+- **Licence: AGPL-3.0**, because PyMuPDF is AGPL unless a licence is bought. The licence file is added before the first deployment.
+- **Invite-only until Phase 7.** The API refuses anyone whose email is not in `ALLOWED_EMAILS`. Account deletion, quotas and the privacy policy come first.
+- **Supabase project:** `researchgraph-dev` in Tokyo (`ap-northeast-1`), the nearest region offered. The Data API is off, row level security is on for new tables, and the GitHub integration is not used.
+
+## 2026-12-22: The API is the only way to the data
+
+- **How:** the website sends the Supabase login token to our API. The API checks its signature with Supabase's public keys (ES256), the issuer, the audience `authenticated` and the expiry, then the invite list.
+- **Why one door:** the rules about who can see what live in one place, in Python, where they are tested.
+- **Second lock:** row level security is on for every table with no policies, and the browser roles have no rights. The public key cannot read anything even if the Data API is turned on.
+- **Price of this choice:** the API connects as a database owner, so row level security does not protect us from a bug in the API. Every endpoint is tested with another user's project.
+- **Tests use a plain Postgres in Docker** with a small stand-in for Supabase's `auth.users` table, so they are free, fast and offline.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

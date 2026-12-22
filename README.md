@@ -41,18 +41,29 @@ docker compose --profile grobid stop        # stop both
 GROBID finds the sections of a paper. It can use up to 3 GB of memory, so stop it when you don't need it.
 It is ready when http://localhost:8070/api/isalive shows `true`.
 
+## Run the API
+
+```bash
+uv run --env-file .env uvicorn researchgraph_api.main:app --reload
+```
+
+Then open http://localhost:8000/health. It needs `SUPABASE_URL`, `DATABASE_URL` and
+`ALLOWED_EMAILS` in `.env`. Database changes are in `supabase/migrations/`.
+
 ## Run the Python tests
 
 You need [uv](https://docs.astral.sh/uv/), which manages Python packages.
 
 ```bash
-uv sync              # install everything
-uv run pytest        # run the tests
+uv sync                                            # install everything
+docker compose --profile test up -d postgres-test  # empty database for the API tests
+uv run pytest                                      # run the tests
 uv run ruff check .  # check code style
 ```
 
 - `packages/schema`: the shape of the data extracted from a paper. After changing it, run
   `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
+- `apps/api`: the web API. It checks who is signed in and that the data belongs to them.
 - `apps/worker`: reads PDFs and checks that every quote is really in the paper.
 - `eval`: tests the extraction against answer keys, which were written by Claude and not checked by a person. See [eval/README.md](eval/README.md).
 

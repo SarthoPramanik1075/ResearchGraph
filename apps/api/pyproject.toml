@@ -1,0 +1,17 @@
+[project]
+name = "researchgraph-api"
+version = "0.0.1"
+description = "The web API: accounts, projects, papers and notes"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168,<1",
+    "uvicorn>=0.58",
+    "psycopg[binary]>=3.3,<4",
+    "psycopg-pool>=3.3,<4",
+    # [crypto] adds the ES256 and RS256 algorithms that Supabase signs tokens with.
+    "pyjwt[crypto]>=2.15,<3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

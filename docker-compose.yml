@@ -28,5 +28,17 @@ services:
     ports:
       - "127.0.0.1:8070:8070"
 
+  # An empty Postgres for the API tests. Its data is lost when it stops.
+  #   docker compose --profile test up -d postgres-test
+  postgres-test:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+
 volumes:
   redis-data:
