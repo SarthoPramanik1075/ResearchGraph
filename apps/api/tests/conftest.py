@@ -8,8 +8,9 @@ from fastapi.testclient import TestClient
 from researchgraph_api.auth import Authenticator
 from researchgraph_api.config import Settings
 from researchgraph_api.main import create_app
+from researchgraph_api.openalex import OpenAlex
 
-from .helpers import INVITED, SUPABASE_URL, FakeKeys, headers_for
+from .helpers import INVITED, SUPABASE_URL, FakeKeys, FakeOpenAlexServer, headers_for
 
 ROOT = Path(__file__).parents[3]
 TEST_DATABASE_URL = os.environ.get(
@@ -48,10 +49,26 @@ def db(database_url):
 
 
 @pytest.fixture(scope="session")
-def api(database_url):
+def fake_openalex_server():
+    return FakeOpenAlexServer()
+
+
+@pytest.fixture
+def openalex(fake_openalex_server, database_url):
+    """The fake OpenAlex, reset, with an empty cache, for one test."""
+    fake_openalex_server.reset()
+    with psycopg.connect(database_url, autocommit=True) as connection:
+        connection.execute("delete from openalex_cache")
+    return fake_openalex_server
+
+
+@pytest.fixture(scope="session")
+def api(database_url, fake_openalex_server):
     """The API with a real test database. Each test uses its own new users."""
-    settings = Settings(SUPABASE_URL, database_url, frozenset({INVITED}))
-    with TestClient(create_app(settings, Authenticator(settings, FakeKeys()))) as client:
+    settings = Settings(SUPABASE_URL, database_url, frozenset({INVITED}), "test-key")
+    openalex = OpenAlex("test-key", fake_openalex_server.client(), sleep=lambda _: None)
+    app = create_app(settings, Authenticator(settings, FakeKeys()), openalex)
+    with TestClient(app) as client:
         yield client
 
 

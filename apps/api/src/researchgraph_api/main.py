@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from psycopg import Error as DatabaseError
@@ -11,13 +12,19 @@ from researchgraph_api.auth import Authenticator, AuthError
 from researchgraph_api.config import Settings, load_settings
 from researchgraph_api.db import create_pool
 from researchgraph_api.deps import CurrentUser
-from researchgraph_api.routes import projects
+from researchgraph_api.openalex import OpenAlex, OpenAlexError
+from researchgraph_api.routes import papers, projects, search
 
 
-def create_app(settings: Settings | None = None, authenticator: Authenticator | None = None):
+def create_app(
+    settings: Settings | None = None,
+    authenticator: Authenticator | None = None,
+    openalex: OpenAlex | None = None,
+):
     settings = settings or load_settings()
     pool = create_pool(settings.database_url)
     auth = authenticator or Authenticator(settings)
+    openalex = openalex or OpenAlex(settings.openalex_api_key, httpx.Client(timeout=20))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -28,12 +35,19 @@ def create_app(settings: Settings | None = None, authenticator: Authenticator | 
     app = FastAPI(title="ResearchGraph API", lifespan=lifespan)
     app.state.pool = pool
     app.state.auth = auth
+    app.state.openalex = openalex
     app.include_router(projects.router)
+    app.include_router(search.router)
+    app.include_router(papers.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:
         headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else None
         return JSONResponse({"detail": error.message}, error.status, headers)
+
+    @app.exception_handler(OpenAlexError)
+    async def explain_openalex_error(_: Request, error: OpenAlexError) -> JSONResponse:
+        return JSONResponse({"detail": error.message}, error.status)
 
     @app.get("/health")
     def health() -> JSONResponse:

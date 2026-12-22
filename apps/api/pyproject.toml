@@ -10,6 +10,8 @@ dependencies = [
     "psycopg-pool>=3.3,<4",
     # [crypto] adds the ES256 and RS256 algorithms that Supabase signs tokens with.
     "pyjwt[crypto]>=2.15,<3",
+    # Calls OpenAlex.
+    "httpx>=0.28,<1",
 ]
 
 [build-system]
