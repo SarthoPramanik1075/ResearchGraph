@@ -4,6 +4,7 @@ import { useState } from "react"
 import { SearchX, X } from "lucide-react"
 
 import { PaperMenu } from "@/components/papers/paper-menu"
+import { PaperTitleLink } from "@/components/papers/paper-title-link"
 import { PdfCell } from "@/components/papers/pdf-cell"
 import { EmptyState } from "@/components/states/empty-state"
 import { Badge } from "@/components/ui/badge"
@@ -90,7 +91,9 @@ export function PapersTable({
             {shown.map((paper) => (
               <TableRow key={paper.id}>
                 <TableCell className="max-w-xl align-top whitespace-normal">
-                  <p className="font-medium">{paper.title}</p>
+                  <p className="font-medium">
+                    <PaperTitleLink paper={paper} />
+                  </p>
                   <p className="text-sm text-muted-foreground">
                     {paper.venue}
                     {paper.venue && (paper.doi ?? paper.arxiv_id) && " · "}
