@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
-import { FileText } from "lucide-react"
+import { Download, FileText } from "lucide-react"
 
 import { AddPapersDialog } from "@/components/papers/add-papers-dialog"
 import { PapersTable } from "@/components/papers/papers-table"
 import { EmptyState } from "@/components/states/empty-state"
+import { Button } from "@/components/ui/button"
 import { redirectIfSignedOut } from "@/lib/api"
 import type { Paper } from "@/lib/paper-format"
 import { getPapers } from "@/lib/papers"
@@ -31,13 +32,27 @@ export default async function PapersPage({
       <EmptyState
         icon={FileText}
         title="No papers yet"
-        description="Search OpenAlex, or paste DOIs or arXiv IDs, to add papers to this project."
+        description="Search OpenAlex, paste DOIs or arXiv IDs, or import a BibTeX file to add papers to this project."
         action={addButton}
       />
     )
   }
 
   return (
-    <PapersTable projectId={projectId} papers={papers} actions={addButton} />
+    <PapersTable
+      projectId={projectId}
+      papers={papers}
+      actions={
+        <>
+          <Button asChild variant="outline">
+            {/* A plain link: the browser downloads the file the route sends. */}
+            <a href={`/projects/${projectId}/bibtex`} download>
+              <Download aria-hidden /> Export BibTeX
+            </a>
+          </Button>
+          {addButton}
+        </>
+      }
+    />
   )
 }

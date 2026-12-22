@@ -1,0 +1,36 @@
+import { redirect } from "next/navigation"
+
+import { ApiError, apiFetch } from "@/lib/api"
+
+// GET /projects/<id>/bibtex: downloads the project's papers as a .bib file.
+// The API makes the file; this passes it on with the API's file name.
+export async function GET(
+  _: Request,
+  { params }: { params: Promise<{ projectId: string }> }
+) {
+  const { projectId } = await params
+  try {
+    const response = await apiFetch(
+      `/projects/${encodeURIComponent(projectId)}/bibtex`
+    )
+    return new Response(response.body, {
+      headers: {
+        "Content-Type":
+          response.headers.get("Content-Type") ?? "application/x-bibtex",
+        "Content-Disposition":
+          response.headers.get("Content-Disposition") ??
+          'attachment; filename="project.bib"',
+      },
+    })
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 401) redirect("/auth/signout?reason=expired")
+      if (error.status === 403) redirect("/auth/signout?reason=not-invited")
+      return new Response(error.message, {
+        status: error.status === 0 ? 502 : error.status,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      })
+    }
+    throw error
+  }
+}

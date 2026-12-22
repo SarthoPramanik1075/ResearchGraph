@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     API_URL: process.env.API_URL,
   },
+  // BibTeX files up to 1 MB are sent through a server action; the default limit
+  // is 1 MB for the whole request, which leaves no room for the form around it.
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   // Keep the development-only Next.js badge off the sidebar links.
   devIndicators: { position: "bottom-right" },
 }

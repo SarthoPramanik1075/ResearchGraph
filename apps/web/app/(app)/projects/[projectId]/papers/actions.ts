@@ -122,3 +122,50 @@ export async function removePaper(
   refresh(projectId)
   return { error: null }
 }
+
+const MAX_BIBTEX_BYTES = 1_000_000
+
+export type ImportState = {
+  error: string | null
+  summary: {
+    added: number
+    already_here: number
+    problems: { entry: string; reason: string }[]
+    note: string | null
+  } | null
+}
+
+export async function importBibtex(
+  projectId: string,
+  _: ImportState,
+  form: FormData
+): Promise<ImportState> {
+  const file = form.get("file")
+  if (!(file instanceof File) || file.size === 0)
+    return { error: "Choose a .bib file.", summary: null }
+  if (file.size > MAX_BIBTEX_BYTES)
+    return {
+      error: "This file is over 1 MB. Split it into smaller files.",
+      summary: null,
+    }
+  let text: string
+  try {
+    text = await file.text()
+  } catch {
+    return { error: "This file couldn't be read.", summary: null }
+  }
+  try {
+    const summary = await apiJson<NonNullable<ImportState["summary"]>>(
+      `/projects/${encodeURIComponent(projectId)}/papers/bibtex`,
+      "POST",
+      { bibtex: text }
+    )
+    if (summary.added > 0) refresh(projectId)
+    return { error: null, summary }
+  } catch (error) {
+    return {
+      error: message(error, "The import didn't work. Please try again."),
+      summary: null,
+    }
+  }
+}

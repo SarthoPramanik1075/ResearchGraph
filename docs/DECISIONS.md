@@ -202,6 +202,28 @@ the server and returns 404.
 - **Tags** are kept as typed, but the same tag in another case counts once ("NLP" and
   "nlp"). At most 20 tags of 40 characters per paper.
 
+## 2026-12-23: BibTeX import and export
+
+- **Library:** bibtexparser 2.1 (MIT), which uses pylatexenc to turn LaTeX such as
+  `{\"u}` into plain text. Author names are split on " and " before that, so a braced
+  name such as `{Google Research}` stays one name.
+- **The file's own fields win.** OpenAlex only fills in what the file leaves empty (often
+  the abstract and the OpenAlex ID). The user's reference manager is their source of truth.
+- **One batch lookup per 100 IDs** (`filter=doi:a|b|...`), $0.0001 each, instead of one
+  request per paper. If OpenAlex can't be reached, the file is still imported, and the
+  summary says details come only from the file.
+- **Duplicates:** by OpenAlex ID, DOI or arXiv ID as before; entries without any ID are
+  compared by title (ignoring case, spaces and punctuation).
+- **Broken entries** are listed by line number; the rest of the file is still imported.
+  Repeated entry keys (common in Google Scholar exports) are kept as separate papers.
+- **Export** escapes what LaTeX would change (`& % $ # _ { } ~ \` and `--`), so exporting and
+  importing again gives back the same papers. This is tested. The non-standard `openalex`
+  field keeps the link to OpenAlex; other tools ignore it.
+- **Limits:** 1 MB and 500 entries per file. Next.js server actions accept 2 MB.
+- **Not kept exactly:** the publication type is mapped to the nearest BibTeX entry type, so
+  for example a "review" comes back as "article". `@string` macros joined with `#` are
+  not resolved.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
