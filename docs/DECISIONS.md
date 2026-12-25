@@ -331,6 +331,14 @@ and search use the database, which is separate.
   open-access publisher copies. Rate-limited: arXiv one request every 3 seconds, other sites
   one per second.
 
+## 2026-12-25 — Deploy after Phase 2, not before
+
+- **Decision:** build Phase 2 first, then deploy Phases 1 and 2 together.
+- **Why it's acceptable:** without Redis and GROBID, Phase 2 adds nothing new to host. The worker
+  runs on the developer's Mac, so the deploy is still Vercel + Render either way.
+- **Cost:** deployment problems (CORS, sign-in redirects, Render's sleep) are found later.
+  Phase 1 counts as confirmed by the developer's local click-through.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
