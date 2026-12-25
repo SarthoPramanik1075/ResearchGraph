@@ -1,6 +1,6 @@
 # Phase 2 plan: reading PDFs in the background
 
-**Status: waiting for approval. No code is written yet.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
+**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). No code is written yet.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
 
 **Order:** Phase 1 Task 10 (deploy) comes first. Phase 2 code starts after the deploy works.
 
@@ -74,7 +74,7 @@ PyMuPDF gives the size, boldness and position of every piece of text. A line cou
 
 When the signs disagree, **no section is stored** for that part.
 
-**How we measure it:** I write the true headings of the 10 eval papers in an answer key, and you check 2 of them, as in Phase 0. The script reports how many headings were found, how many were wrong, and how many were missed (precision and recall). It also checks again that every gold quote is found on its right page in the stored text.
+**How we measure it:** I write the true headings of all 10 eval papers in an answer key **before** writing or tuning the detector, so the key isn't shaped by what the detector finds. You check all 10. The script reports how many headings were found, how many were wrong, and how many were missed (precision and recall). It also checks again that every gold quote is found on its right page in the stored text.
 
 ## Database changes
 
@@ -136,11 +136,11 @@ Each task ends in something you can run and check. The first ones need little in
 
 | # | Task | What you can check |
 |---|---|---|
-| 1 | **Database and API:** the changes above; pgmq on Supabase; adding or uploading queues a paper; Retry endpoint. Tests move to Postgres from Homebrew (with pgmq as plain SQL), and Redis and GROBID leave `docker-compose.yml` | API tests pass without Docker; a new upload shows "Queued" |
+| 1 | **Database and API:** the changes above; pgmq on Supabase; adding or uploading queues a paper; Retry endpoint. Tests move to Postgres **17** from Homebrew (Supabase runs 17.12) with **pgmq 1.5.1** installed in the test database, the same version Supabase offers. `docker-compose.yml` is removed | API tests pass without Docker; a test fails if the test database's Postgres or pgmq version differs from Supabase's; a new upload shows "Queued" |
 | 2 | **Worker, part 1:** the loop, retry limit, timeout recovery, heartbeat, reconnects; read uploaded PDFs: page text, page sizes, line positions. One command starts it | Upload a PDF, start the worker: the paper becomes Ready with its page count. Close the lid mid-job: it finishes after waking |
 | 3 | **Papers tab:** status column, live updates, reasons, Retry and Read again, the "paused" banner | Watch Queued → Reading → Ready in the browser; stop the worker and see the banner |
 | 4 | **Free PDFs:** save OpenAlex's open-access links; arXiv → repositories → publishers; PDF check; rate limits; keep text, link and fingerprint only | Add ResNet by arXiv ID without uploading: it becomes Ready on its own; a paywalled paper shows "No free PDF found" |
-| 5 | **Sections:** heading detection; the heading answer key for the 10 eval papers; the accuracy script | A table of headings found, wrong and missed per paper; every gold quote found on its page |
+| 5 | **Sections:** first the heading answer key for all 10 eval papers, which you check; only then the heading detection and the accuracy script | A table of headings found, wrong and missed per paper; every gold quote found on its page |
 | 6 | **Phase check:** run all 10 eval papers through the real pipeline; write down failures and timings; update README and DECISIONS | You click through, then decide whether Phase 2 is done |
 
 ## Tests
@@ -154,5 +154,5 @@ Each task ends in something you can run and check. The first ones need little in
 
 - **Your Mac is the processing server.** Fine for you and a few testers; move to a paid server at 5 real users. The demo project is processed in advance.
 - **Heading detection is a guess.** Some layouts (two columns, unusual fonts) will fool it. Empty when unsure, and measured, so we know how often.
-- **Supabase Queues on the free plan:** I expect it to be available (it's a standard extension), and Task 1 checks first. If not, pgmq is installed as plain SQL instead, which works the same.
+- **Supabase Queues on the free plan:** checked on 2026-12-25: our Supabase project offers pgmq 1.5.1 (not yet turned on). Task 1 turns it on in a migration.
 - **Open-access links change or block automatic downloads.** Those papers show "No free PDF found" with Upload; Phase 3's fingerprint check catches files that changed.
