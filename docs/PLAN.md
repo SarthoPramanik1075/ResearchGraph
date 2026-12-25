@@ -2,7 +2,7 @@
 
 **Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). No code is written yet.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
 
-**Order:** Phase 1 Task 10 (deploy) comes first. Phase 2 code starts after the deploy works.
+**Order:** Phase 2 is built first; Phase 1 Task 10 (deploy) follows right after Phase 2 is done (decided 2026-12-25).
 
 ## Goal
 
