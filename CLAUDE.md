@@ -33,7 +33,7 @@ page and sentence it came from.
 - Paper search via OpenAlex (keywords, year range, publication type) → add to project
 - Import by DOI, arXiv ID, or BibTeX file; export project as BibTeX
 - PDF upload; automatic fetch of legal open-access PDFs (arXiv, OpenAlex OA links)
-- Background parsing of PDFs (PyMuPDF for text + page coordinates, GROBID for sections)
+- Background parsing of PDFs (PyMuPDF for text, page coordinates and section headings)
 - Structured extraction per paper: research problem, method, models/architectures, datasets,
   evaluation metrics, key findings, limitations, future work — each with evidence (see §2)
 - Evidence viewer: click a field → PDF opens at that page with the quote highlighted
@@ -62,16 +62,17 @@ conflicting-findings detection, author graph, numerical results comparison.
 | Graph view | Cytoscape.js |
 | PDF viewer | react-pdf (PDF.js) |
 | Backend API | FastAPI (Python 3.11+), Pydantic models |
-| Background jobs | Redis + arq, one worker process |
+| Background jobs | Postgres queue (pgmq / Supabase Queues), one worker process |
 | Database | Postgres + pgvector (via Supabase) |
 | Auth + file storage | Supabase Auth + Supabase Storage |
-| PDF parsing | PyMuPDF (text + positions), GROBID (sections) in Docker |
+| PDF parsing | PyMuPDF (text, positions, heading detection for sections) |
 | LLM | One hosted LLM API with JSON-schema output, behind a thin `llm/` wrapper so the provider can be swapped |
-| Local dev | docker-compose (redis, grobid) + Supabase CLI |
-| Hosting | Vercel (frontend); one small VM / Render / Fly for API + worker + GROBID |
+| Local dev | Hosted Supabase dev project + Supabase CLI; a local Postgres (Homebrew) for tests. No Docker |
+| Hosting | Vercel (frontend); Render (API); worker on the developer's Mac until 5 real users, then a small paid server |
 
 Rules:
-- No Neo4j, no separate vector DB, no microservices, no Kubernetes, no LangChain-style frameworks.
+- No Neo4j, no separate vector DB, no Redis, no Docker, no microservices, no Kubernetes, no LangChain-style frameworks.
+- Licence: AGPL-3.0 (PyMuPDF requires it). Every dependency must be compatible with it.
 - Graph = Postgres tables (`entities`, `entity_aliases`, `edges` with `evidence_id`).
 - Secrets only in `.env` files that are git-ignored. Provide `.env.example`.
 
@@ -81,11 +82,10 @@ Rules:
 researchgraph/
   apps/web/          # Next.js frontend
   apps/api/          # FastAPI app (routes, services, models)
-  apps/worker/       # arq worker: parsing, extraction, entity merging
+  apps/worker/       # background worker: parsing, extraction, entity merging
   packages/schema/   # extraction JSON schema shared by api + worker
   eval/              # test set of papers + script that scores extraction accuracy
   docs/              # PLAN.md, decisions log, API notes
-  docker-compose.yml
   CLAUDE.md
 ```
 
@@ -147,7 +147,7 @@ and wait for my OK.
    Write the extraction JSON schema. Build `eval/`: run extraction by script on ~10 papers I provide, report field accuracy and tokens per paper.
    **Stop and report results before Phase 1.**
 1. **Foundation (weeks 3–6):** auth, projects, OpenAlex search, DOI/arXiv/BibTeX import, PDF upload + storage, notes. Deploy.
-2. **Parsing pipeline:** worker, PyMuPDF + GROBID, status updates in the Papers tab.
+2. **Parsing pipeline:** worker with a Postgres queue, PyMuPDF text + positions + headings, open-access PDF lookup, status updates in the Papers tab.
 3. **Extraction (weeks 7–11):** evidence-linked extraction, quote verification, paper detail split view, user corrections.
 4. **Comparison (weeks 12–14):** compare tab, exports.
 5. **Graph (weeks 15–18):** entity merging, graph tab, merge panel.

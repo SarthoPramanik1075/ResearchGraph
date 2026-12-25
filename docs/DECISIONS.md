@@ -270,8 +270,68 @@ and search use the database, which is separate.
 - **Changing a note marks the project as changed**, so the dashboard shows the most
   recently used project first.
 
+## 2026-12-25 — Licence: AGPL-3.0, with PyMuPDF
+
+- **Decision:** keep PyMuPDF and license the whole project under AGPL-3.0. The official text
+  is in `LICENSE`; the README explains it. This closes the open licence question.
+- **Considered:** pdfplumber (MIT), which would allow any licence. Not chosen: PyMuPDF already
+  works and is tested in the API and worker, is faster, and uses less memory (Render: 512 MB).
+  The repository is public anyway, which is what AGPL asks for.
+- **Rule:** every new dependency must be compatible with AGPL-3.0.
+
+## 2026-12-25 — Phase 2: jobs wait in Postgres (pgmq), not Redis + arq
+
+- **Decision:** use pgmq, the Postgres extension behind Supabase Queues. Changes CLAUDE.md §4.
+- **Why not Redis:** the worker must keep asking for work. Upstash's free Redis allows
+  500,000 commands a month; arq asks about twice a second (over 5 million a month).
+- **Why pgmq over procrastinate or a hand-built table:**
+  - It has what we need built in: claiming with `FOR UPDATE SKIP LOCKED`, a *visibility
+    timeout* (a job that isn't finished in time becomes visible again), and a read counter.
+  - **Stuck jobs recover by themselves:** if the Mac sleeps or the worker stops mid-job, the
+    visibility timeout runs out and the job is taken again. No extra "stalled job" task, which
+    procrastinate needs.
+  - **Retry limit:** pgmq has none of its own. The worker checks the read counter: after 3
+    tries the paper is marked Failed with the last reason and the job is archived.
+  - **Same transaction:** adding a job is plain SQL, so marking a paper "Queued" and adding
+    its job happen together or not at all. With Redis, one could happen without the other.
+  - It is SQL only, with no Python framework, own schema migrations or LISTEN/NOTIFY
+    (which Supabase's transaction pooler does not support). procrastinate is a good library,
+    but brings more parts than one worker needs. A hand-built table would re-create what
+    pgmq already does.
+- **Polling:** the worker asks every 5 seconds when idle (within the 5–10 s you asked for).
+- **Tests:** pgmq can be installed as plain SQL, so the test database needs no extension build.
+
+## 2026-12-25 — Phase 2: the worker runs on the developer's Mac, no GROBID, no Docker
+
+- **Worker on the Mac:** no free host without a card can run it (Render: no free workers;
+  Hugging Face: Docker apps now need a paid plan; Fly.io and Oracle need a card). The worker
+  connects out to Supabase, so it serves the live website too. When the Mac is off, papers wait
+  as "Queued" and the website says processing is paused.
+- **Move to a paid server when there are 5 real users** (people other than the developer and
+  testers who use it for their own reviews).
+- **The demo project (Phase 6) is processed in advance**, so visitors never see "Queued".
+- **No GROBID:** it needs about 3 GB of memory; the Mac has 8 GB. Sections come from heading
+  detection with PyMuPDF (text size, boldness, numbering, common names). **When unsure, no
+  section is stored:** empty is better than wrong. Accuracy is measured on the 10 eval papers
+  in Phase 2. No one-off comparison with GROBID.
+- **No Docker:** without Redis and GROBID it is only needed for the test database, which moves
+  to Postgres from Homebrew (much lighter on 8 GB).
+
+## 2026-12-25 — Phase 2: free PDFs are read, not stored; the viewer fetches them on demand
+
+- **Free (open-access) PDFs aren't stored**, to keep within 1 GB of storage. We keep the text,
+  the link, the file's fingerprint (sha256), page sizes, and the position of every line.
+- **The evidence viewer (Phase 3) still works:** our backend downloads the PDF when it is
+  opened and checks the fingerprint. If the file changed or is gone, the viewer shows the
+  stored text and the quote with a clear message, never a page that might be wrong.
+- **Highlights:** page numbers and line positions are stored in Phase 2, so a quote can be
+  highlighted even though the PDF isn't kept.
+- **Which PDFs we fetch:** only legal open-access copies, in this order: arXiv, then
+  repositories that OpenAlex lists (such as PubMed Central or university repositories), then
+  open-access publisher copies. Rate-limited: arXiv one request every 3 seconds, other sites
+  one per second.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
 
-- **Project licence (decide before the first deployment, Phase 1):** PyMuPDF is offered under the AGPL or a paid commercial licence. Being public is not enough by itself; the repository also needs a licence file that is compatible with the AGPL.

@@ -6,127 +6,153 @@
 
 ## Goal
 
-At the end, every paper with a PDF is read automatically in the background. The Papers table shows each paper's progress live: **Queued → Finding PDF → Reading → Ready**, or **Failed** with the reason and a Retry button. Papers that are legally free online (arXiv, open-access links from OpenAlex) get their PDF without an upload.
+At the end, every paper is read automatically in the background. The Papers table shows each paper's progress live: **Queued → Finding PDF → Reading → Ready**, or **Failed** with the reason and a Retry button. Papers that are legally free online get their PDF without an upload.
 
-"Read" means two things are stored for Phase 3:
-- **the text of every page**, so a quote can later be checked against the exact page, and
-- **the sections** (Abstract, Method, Results…), when GROBID can find them.
+"Read" means we store, for Phase 3:
+- **the text of every page**, so a quote can be checked against the exact page;
+- **page sizes and the position of every line**, so a quote can be highlighted even when we don't keep the PDF;
+- **the sections** (Introduction, Method, Results…), found from the headings, and **left empty when unsure**.
 
-**Not in this phase:** the LLM and extracted fields (Phase 3), the PDF viewer with highlights (Phase 3), deployment of the worker to a server (no free option exists, see decision 2).
+**Not in this phase:** the LLM and extracted fields, the evidence viewer (both Phase 3), a server for the worker (it runs on your Mac until 5 real users).
 
-## Decisions for you
+## Decisions already made (2026-12-25)
 
-| # | Question | My recommendation | Why |
-|---|---|---|---|
-| 1 | How do background jobs wait in line? | **A table in our Postgres database, not Redis + arq.** This changes the tech stack in CLAUDE.md, so it needs your OK | The worker must keep asking "is there work?". Upstash's free Redis allows 500,000 commands a month, and arq asks about twice a second: over 5 million a month. Postgres has no such limit, is already there, and one less service is easier for one person to maintain. The status that the Papers table shows lives in the database anyway |
-| 2 | Where does the worker run? | **On your Mac for now** | Render's free plan has no background workers and only 512 MB memory; GROBID needs about 3 GB. Hugging Face now asks for a paid plan to run Docker apps. Fly.io and Oracle need a card. Because the worker connects *out* to Supabase, it works with the live website too: papers are read whenever your Mac runs the worker, and wait as "Queued" otherwise. The website says so honestly. When there are real users, we revisit (a small paid server) |
-| 3 | Do we keep a copy of open-access PDFs we download? | **No. Keep the text, the link and the file's fingerprint (sha256)** | Your 50 MB per user fits only about 20–40 PDFs, but the brief targets 20–100 papers. Free PDFs can be downloaded again from their source. Phase 3's viewer re-downloads the file and checks the fingerprint, so page numbers can't silently change. PDFs you upload are kept as now |
-| 4 | When do we look for a free PDF? | **Automatically when a paper is added.** Papers added before Phase 2 get a "Find free PDF" action | The brief says "automatic fetch". It costs nothing: OpenAlex single lookups are free |
-| 5 | What if GROBID isn't running? | **Read the pages anyway; mark sections as missing** | Your Mac has 8 GB, so GROBID can't always run. The brief says section is stored "if known". The table shows "Ready · no sections", and sections can be added later with Retry |
+All recorded in [DECISIONS.md](DECISIONS.md), and CLAUDE.md is updated.
 
-## Free limits that matter
+| Decision | Short reason |
+|---|---|
+| **Licence AGPL-3.0, keep PyMuPDF** | Already working; the repo is public anyway. `LICENSE` added |
+| **Job queue: pgmq (Supabase Queues)**, not Redis + arq, not procrastinate, not a hand-built table | Has SKIP LOCKED claiming, a read counter for the retry limit, and a visibility timeout that brings stuck jobs back by itself. Plain SQL, so "mark Queued + add job" is one transaction |
+| **Worker on your Mac**; paid server at 5 real users; demo project processed in advance | No free host can run it without a card |
+| **No GROBID, no Docker**; sections from PyMuPDF heading detection | GROBID needs ~3 GB of your 8 GB |
+| **Free PDFs aren't stored**; text, fingerprint, page sizes and line positions are | 1 GB of storage; the Phase 3 viewer fetches the PDF on demand and checks the fingerprint |
+| **Free PDFs only from legal open-access copies**, arXiv first, then repositories, then publishers; rate-limited | Legal and polite |
 
-Checked on 2026-12-25. If any of them asks for a card, stop and we choose something else.
-
-| Service | Limit | What we do |
-|---|---|---|
-| Supabase database | 500 MB | Store page text only, about 50–100 KB per paper: thousands of papers fit. Word positions for highlighting are worked out from the PDF when needed (Phase 3), not stored |
-| arXiv | Asks automated tools to go slowly (one request every 3 seconds) | One download at a time, 3 seconds apart, with a clear User-Agent |
-| Publisher open-access links | Some lead to a web page, not a PDF | Check the file really is a PDF; otherwise "No free PDF could be downloaded — you can upload one" |
-| GROBID on your Mac | ~3 GB memory, one paper at a time (tested in Phase 0) | The worker sends one paper at a time and retries if GROBID restarts |
-
-## How the parts work together
+## How the queue works
 
 ```
-Browser ──> Next.js ──> FastAPI ──> Postgres (papers + their status)
-                                        ^
-                                        │ "any work?" every 5 seconds
-                                        │
-                          Worker on your Mac ──> PyMuPDF (page text)
-                                        │   └──> GROBID in Docker (sections)
-                                        ├──> Supabase Storage (uploaded PDFs)
-                                        └──> arXiv / open-access links (free PDFs)
+API: paper added / PDF uploaded
+  └─ one transaction: papers.status = 'queued'  +  pgmq.send('papers', {paper_id})
+
+Worker on your Mac, in a loop:
+  pgmq.read('papers', visibility = 10 min, 1 job)     ← every 5 s when idle
+    │   (SKIP LOCKED inside: two workers never get the same job)
+    ├─ read counter > 3?  → paper Failed (last reason), archive the job
+    ├─ do the work: find PDF → read pages → find headings → store
+    ├─ success → paper Ready, delete the job
+    └─ error   → save the reason; the job comes back after its timeout (retry)
+
+Mac sleeps mid-job → the 10 minutes run out → the job is visible again → taken
+again when the worker is back. Work is safe to repeat: text is stored by fingerprint.
 ```
 
-- **The API never reads PDFs itself.** It only marks a paper "Queued". This keeps the API small enough for Render's 512 MB.
-- **Claiming work safely:** the worker takes the next queued paper with `FOR UPDATE SKIP LOCKED`, a Postgres feature that stops two workers from taking the same paper. So a second worker can be added later without changes.
-- **Stuck jobs:** if the worker crashes mid-paper, the paper is put back in line after 15 minutes. After 3 failed attempts it is marked Failed with the last reason.
-- **Never twice:** text is stored by the file's fingerprint. The same PDF in two projects (or two users) is read once.
-- **Is the worker on?** The worker writes "I'm alive" every 30 seconds. If it hasn't for 2 minutes, the Papers table says "Processing is paused: the processing computer is offline. Your papers will be read when it's back."
+- **Heartbeat:** the worker writes "alive" every 30 seconds. If it hasn't for 2 minutes, the Papers table says processing is paused.
+- **Reconnects:** after sleep or a network drop, the worker reconnects to the database instead of crashing.
+- **Never twice:** text is stored by the file's fingerprint (sha256). The same PDF in two projects or for two users is read once.
+
+## Finding free PDFs
+
+1. **arXiv**: if the paper has an arXiv ID, download `export.arxiv.org/pdf/<id>`, at most one request every 3 seconds.
+2. **Repositories**: OpenAlex's open-access locations from repositories (such as PubMed Central or a university repository).
+3. **Open-access publisher copies** that OpenAlex lists.
+
+Rules for every download:
+- A clear User-Agent, one request per second per site, at most 20 MB.
+- The file must really be a PDF. Many links lead to a web page instead.
+- If nothing works: **"No free PDF found"** with an Upload button. Never guessed or faked.
+
+Papers added before Phase 2 get a "Find free PDF" action in their ⋮ menu. OpenAlex single lookups are free.
+
+In Phase 2, **Open** for a free paper opens the original free copy (for example on arXiv). In Phase 3 the viewer fetches it through our backend, checks the fingerprint, and falls back to the stored text and quote with a clear message if the file changed or is gone.
+
+## Finding sections (heading detection)
+
+PyMuPDF gives the size, boldness and position of every piece of text. A line counts as a heading when several signs agree:
+- larger or bolder than the body text;
+- numbered (`3`, `3.1`, `III.`) or a common heading name (Abstract, Introduction, Related Work, Method, Experiments, Results, Discussion, Conclusion, Limitations, References);
+- short, on its own line.
+
+When the signs disagree, **no section is stored** for that part.
+
+**How we measure it:** I write the true headings of the 10 eval papers in an answer key, and you check 2 of them, as in Phase 0. The script reports how many headings were found, how many were wrong, and how many were missed (precision and recall). It also checks again that every gold quote is found on its right page in the stored text.
 
 ## Database changes
 
 | Table | Change |
 |---|---|
-| `papers` | + `status` (`none`, `queued`, `fetching`, `reading`, `ready`, `failed`), `status_reason`, `attempts`, `claimed_at`, `status_changed_at`, `oa_pdf_url` (OpenAlex's free PDF link, saved when the paper is added) |
-| `paper_files` | `storage_path` may be empty for downloaded free PDFs; + `source_url`; + `origin` (`upload` or `open_access`). Every row still has `sha256` |
-| new `paper_texts` | `sha256` (key), `page_count`, `pages` (text of each page), `sections` (name, page and position of each heading), `parser_version`, `has_sections`, `created_at` |
+| `papers` | + `status` (`none`, `queued`, `fetching`, `reading`, `ready`, `failed`), `status_reason`, `status_changed_at`, `oa_locations` (OpenAlex's free links, saved when the paper is added) |
+| `paper_files` | `storage_path` may be empty for free PDFs; + `source_url`, `origin` (`upload` or `open_access`). Every row keeps `sha256` |
+| new `paper_texts` | `sha256` (key), `page_count`, `pages` (text, width and height of each page), `lines` (position and text range of each line), `sections` (name, page, position), `parser_version`, `created_at` |
 | new `worker_heartbeat` | `last_seen` |
+| pgmq | queue `papers` (Supabase Queues, enabled in a migration) |
 
-- `paper_texts` rows are deleted when no paper uses that fingerprint any more, like stored files are now.
-- Phase 3 will add `extracting` to `status`.
+- Size: about 100–150 KB per paper including line positions. Thousands of papers fit in the free 500 MB.
+- `paper_texts` rows are deleted when no paper uses that fingerprint any more, like stored files.
+- Phase 3 adds `extracting` to `status`.
 
 ## API changes
 
 | Endpoint | Change |
 |---|---|
-| `GET /projects/{id}/papers` | Each paper now has `status`, `status_reason`, `page_count`, `has_sections` |
-| `POST /papers/{id}/process` | **New.** Retry, or "Find free PDF" for older papers: puts the paper back in line |
-| `GET /processing` | **New.** Is the worker online, and how many of my papers are waiting? |
-| Adding a paper, uploading or replacing a PDF | Now also queue the paper. Removing a PDF clears its text if nothing else uses it |
+| `GET /projects/{id}/papers` | Each paper also has `status`, `status_reason`, `page_count`, `section_count` |
+| `POST /papers/{id}/process` | **New.** Retry, Read again, or Find free PDF |
+| `GET /processing` | **New.** Is the worker online, and how many of my papers wait? |
+| Adding a paper, uploading or replacing a PDF | Also queue the paper (one transaction) |
+| Removing a PDF or paper | Also clean up text nothing uses any more |
 
 ## Screen: Papers tab (changed)
 
 Approving this plan approves this layout.
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│ ⚠ Processing is paused: the processing computer is offline.            │  ← only when
-│   Your papers will be read when it's back.                              │    worker is off
-├─────────────────────────────────────────────────────────────────────────┤
-│ [Filter by title or tag...]                 [Export BibTeX] [+ Add papers]│
-├──────────────────────┬──────────┬──────┬────────┬─────┬──────────────────┬─┤
-│ Title                │ Authors  │ Year │ Tags   │ PDF │ Status           │⋮│
-├──────────────────────┼──────────┼──────┼────────┼─────┼──────────────────┼─┤
-│ Deep Residual Learn… │ He, Zha… │ 2016 │ cnn    │Open │ ● Ready · 12 pages│⋮│
-│ Attention Is All Yo… │ Vaswani… │ 2017 │        │Open │ ◌ Reading…       │⋮│
-│ BERT: Pre-training…  │ Devlin…  │ 2019 │        │  –  │ ◌ Finding PDF…   │⋮│
-│ Some Paywalled Paper │ Smith…   │ 2021 │        │ Add │ No free PDF found│⋮│
-│                      │          │      │        │     │ [Upload one]     │ │
-│ Broken Scan          │ Lee…     │ 2019 │        │Open │ ✕ Failed: no text│⋮│
-│                      │          │      │        │     │   (scan) [Retry] │ │
-└──────────────────────┴──────────┴──────┴────────┴─────┴──────────────────┴─┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ⚠ Processing is paused: the processing computer is offline.             │ ← only when
+│   Your papers will be read when it's back.                               │   worker is off
+├──────────────────────────────────────────────────────────────────────────┤
+│ [Filter by title or tag...]                [Export BibTeX] [+ Add papers]│
+├─────────────────────┬──────────┬──────┬───────┬──────┬──────────────────────┬─┤
+│ Title               │ Authors  │ Year │ Tags  │ PDF  │ Status               │⋮│
+├─────────────────────┼──────────┼──────┼───────┼──────┼──────────────────────┼─┤
+│ Deep Residual Lear… │ He, Zha… │ 2016 │ cnn   │ Open │ ● Ready · 12 pages   │⋮│
+│                     │          │      │       │      │   · 9 sections       │ │
+│ Attention Is All …  │ Vaswani… │ 2017 │       │ Open │ ◌ Reading…           │⋮│
+│ BERT: Pre-training… │ Devlin…  │ 2019 │       │  –   │ ◌ Finding PDF…       │⋮│
+│ Some Paywalled Pap… │ Smith…   │ 2021 │       │ Add  │ No free PDF found    │⋮│
+│                     │          │      │       │      │ [Upload one]         │ │
+│ Old Scanned Paper   │ Lee…     │ 2009 │       │ Open │ ✕ Failed: no text    │⋮│
+│                     │          │      │       │      │   (a scan) [Retry]   │ │
+└─────────────────────┴──────────┴──────┴───────┴──────┴──────────────────────┴─┘
 ```
 
-- **Status badge** uses shadcn `Badge`; the reason is plain text under it, never hidden in a tooltip.
-- **Live updates:** while any paper is Queued, Finding PDF or Reading, the page re-checks every 5 seconds and stops when all are done. No WebSockets: simple and enough.
+- Status uses shadcn `Badge`; the reason is plain text under it, never hidden in a tooltip.
 - **"Ready · no sections"** is muted, so it doesn't look as complete as a paper with sections.
-- **⋮ menu** gains "Read again" (and "Find free PDF" for older papers).
+- **Live updates:** while any paper is waiting or being read, the page checks again every 5 seconds, and stops when all are done.
+- ⋮ menu gains "Read again" and, for older papers, "Find free PDF".
 - Loading, empty and error states stay as they are.
 
 ## Tasks, in order
 
-Ordered so the ones needing little internet come first. Each ends in something you can run and check.
+Each task ends in something you can run and check. The first ones need little internet.
 
 | # | Task | What you can check |
 |---|---|---|
-| 1 | **Database and API:** the changes above; adding or uploading marks a paper Queued; Retry endpoint | API tests; a new upload shows "Queued" |
-| 2 | **Worker, part 1:** the job line in Postgres, heartbeat, retries, stuck-job recovery; read uploaded PDFs with PyMuPDF and store the page text. Start it with one command | Upload a PDF, start the worker, the paper becomes Ready with its page count |
-| 3 | **Papers tab:** status column, live updates, reasons, Retry and "Read again", the "processing is paused" banner | Watch a paper go Queued → Reading → Ready in the browser; stop the worker and see the banner |
-| 4 | **Free PDFs:** save OpenAlex's free PDF link when adding; download from arXiv or the open-access link; check it's a PDF; keep only text, link and fingerprint | Add ResNet by arXiv ID with no upload; it becomes Ready on its own |
-| 5 | **Sections with GROBID:** send the PDF to GROBID, read the headings and their pages, store them; skip cleanly when GROBID is off. Needs the GROBID image (~500 MB), probably still on your Mac from Phase 0 | A paper shows "Ready · 12 pages · 8 sections"; with GROBID off, "Ready · no sections" |
-| 6 | **Phase check:** run everything on 10 real papers, write down failures and timings, update README and DECISIONS | You click through, then decide whether Phase 2 is done |
+| 1 | **Database and API:** the changes above; pgmq on Supabase; adding or uploading queues a paper; Retry endpoint. Tests move to Postgres from Homebrew (with pgmq as plain SQL), and Redis and GROBID leave `docker-compose.yml` | API tests pass without Docker; a new upload shows "Queued" |
+| 2 | **Worker, part 1:** the loop, retry limit, timeout recovery, heartbeat, reconnects; read uploaded PDFs: page text, page sizes, line positions. One command starts it | Upload a PDF, start the worker: the paper becomes Ready with its page count. Close the lid mid-job: it finishes after waking |
+| 3 | **Papers tab:** status column, live updates, reasons, Retry and Read again, the "paused" banner | Watch Queued → Reading → Ready in the browser; stop the worker and see the banner |
+| 4 | **Free PDFs:** save OpenAlex's open-access links; arXiv → repositories → publishers; PDF check; rate limits; keep text, link and fingerprint only | Add ResNet by arXiv ID without uploading: it becomes Ready on its own; a paywalled paper shows "No free PDF found" |
+| 5 | **Sections:** heading detection; the heading answer key for the 10 eval papers; the accuracy script | A table of headings found, wrong and missed per paper; every gold quote found on its page |
+| 6 | **Phase check:** run all 10 eval papers through the real pipeline; write down failures and timings; update README and DECISIONS | You click through, then decide whether Phase 2 is done |
 
 ## Tests
 
-- **Worker:** claiming (two workers never get the same paper), retries and the 3-attempt limit, stuck-job recovery, reading a generated PDF, a scan with no text, a password-protected PDF.
-- **Downloads:** arXiv and open-access with fake servers (`httpx.MockTransport`): a real PDF, an HTML page pretending to be a PDF, a file over 20 MB, a timeout.
-- **GROBID:** reading sections from a saved GROBID answer, so tests don't need GROBID running.
-- **API:** status fields, Retry only on your own papers, cleaning up `paper_texts`.
+- **Queue and worker:** two workers never get the same job; 3-try limit; a job comes back after its timeout; reading a generated PDF, a scan with no text, a password-protected PDF; reconnect after the database drops.
+- **Downloads:** with fake servers (`httpx.MockTransport`): a real PDF, a web page pretending to be a PDF, over 20 MB, a timeout, the rate limit, the arXiv → repository → publisher order.
+- **Headings:** generated PDFs with numbered, unnumbered and fake headings (such as a bold sentence inside a paragraph), plus the 10-paper measurement.
+- **API:** status fields; Retry only on your own papers; cleaning up `paper_texts`.
 
 ## Risks
 
-- **Your Mac is the processing server.** When it's off, nothing is read. This is fine for you and a few invited testers, not for public users. Revisit before Phase 6 (public demo).
-- **GROBID memory:** with 8 GB, other heavy apps may need closing while GROBID runs.
-- **Open-access links change.** If a free PDF later differs from the one we read (fingerprint changed), Phase 3 must re-read it rather than show wrong page numbers.
-- **Publisher sites may block automatic downloads.** Those papers show "No free PDF found" with an upload button: honest, never faked.
+- **Your Mac is the processing server.** Fine for you and a few testers; move to a paid server at 5 real users. The demo project is processed in advance.
+- **Heading detection is a guess.** Some layouts (two columns, unusual fonts) will fool it. Empty when unsure, and measured, so we know how often.
+- **Supabase Queues on the free plan:** I expect it to be available (it's a standard extension), and Task 1 checks first. If not, pgmq is installed as plain SQL instead, which works the same.
+- **Open-access links change or block automatic downloads.** Those papers show "No free PDF found" with Upload; Phase 3's fingerprint check catches files that changed.

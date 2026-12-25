@@ -4,7 +4,7 @@ ResearchGraph turns a set of research papers into a comparison table and knowled
 in which every extracted claim links back to the page and sentence it came from.
 It is for students and researchers doing literature reviews, starting with computer science and ML.
 
-**Status:** Phase 0 (setup and extraction test) is done, and Phase 1 is being planned. Only the base of the web app exists so far.
+**Status:** Phases 0 and 1 are built (accounts, projects, paper search and import, PDF upload, notes). Phase 1's deployment and Phase 2 (reading PDFs in the background) are next.
 
 ## Run the web app
 
@@ -28,19 +28,6 @@ Then open http://localhost:3000 and sign in. These pages exist only while develo
 - [docs/EVAL_PHASE0.md](docs/EVAL_PHASE0.md): results of the extraction test
 - [docs/DECISIONS.md](docs/DECISIONS.md): important decisions and the reasons for them
 
-## Run the local services
-
-You need Docker Desktop with about 4 GB of memory (Settings > Resources).
-
-```bash
-docker compose up -d redis                  # job queue
-docker compose --profile grobid up -d       # job queue and GROBID
-docker compose --profile grobid stop        # stop both
-```
-
-GROBID finds the sections of a paper. It can use up to 3 GB of memory, so stop it when you don't need it.
-It is ready when http://localhost:8070/api/isalive shows `true`.
-
 ## Run the API
 
 ```bash
@@ -57,7 +44,7 @@ You need [uv](https://docs.astral.sh/uv/), which manages Python packages.
 
 ```bash
 uv sync                                            # install everything
-docker compose --profile test up -d postgres-test  # empty database for the API tests
+docker compose --profile test up -d postgres-test  # empty database for the API tests (until Phase 2 moves it to Homebrew)
 uv run pytest                                      # run the tests
 uv run ruff check .  # check code style
 ```
@@ -71,3 +58,11 @@ uv run ruff check .  # check code style
 ## Configuration
 
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+
+## Licence
+
+ResearchGraph is free software under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0). You may use, change and share it, but if you run a changed version for other people,
+for example as a website, you must offer them its source code under the same licence.
+We use AGPL-3.0 because [PyMuPDF](https://pymupdf.readthedocs.io/), which reads the PDFs,
+is licensed under it.
