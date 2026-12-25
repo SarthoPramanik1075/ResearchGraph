@@ -1,168 +1,132 @@
-# Phase 1 plan: accounts, projects and papers
+# Phase 2 plan: reading PDFs in the background
 
-**Status: waiting for approval. No code is written yet.** The finished Phase 0 plan is in [PLAN_PHASE0.md](PLAN_PHASE0.md).
+**Status: waiting for approval. No code is written yet.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
+
+**Order:** Phase 1 Task 10 (deploy) comes first. Phase 2 code starts after the deploy works.
 
 ## Goal
 
-At the end, someone can sign in, create a project, find papers, add them in four ways (search, DOI/arXiv ID, BibTeX, PDF), write notes, and export the project as BibTeX, on a public web address.
+At the end, every paper with a PDF is read automatically in the background. The Papers table shows each paper's progress live: **Queued → Finding PDF → Reading → Ready**, or **Failed** with the reason and a Retry button. Papers that are legally free online (arXiv, open-access links from OpenAlex) get their PDF without an upload.
 
-**Not in this phase:** reading PDFs, downloading open-access PDFs automatically (both Phase 2), the LLM, comparison, graph, settings and account deletion (Phase 7).
+"Read" means two things are stored for Phase 3:
+- **the text of every page**, so a quote can later be checked against the exact page, and
+- **the sections** (Abstract, Method, Results…), when GROBID can find them.
+
+**Not in this phase:** the LLM and extracted fields (Phase 3), the PDF viewer with highlights (Phase 3), deployment of the worker to a server (no free option exists, see decision 2).
 
 ## Decisions for you
 
 | # | Question | My recommendation | Why |
 |---|---|---|---|
-| 1 | How do people sign in? | **Google and GitHub buttons**, no passwords | Supabase's built-in email only sends to our own team (2 emails an hour), so sign-up and password reset by email would fail for real users. Email login can come later with a separate email service |
-| 2 | Where does the API run? | **Render's free plan**; the website on Vercel's free plan | Both are in the brief. Render sleeps after 15 minutes without use, and the next visit waits about a minute. We show a "waking up" message |
-| 3 | Which licence? | **AGPL-3.0** | PyMuPDF requires it unless we buy a licence. Others may use the code, but must also share their changes |
-| 4 | Who can use it before Phase 7? | **You and people you invite** | Account deletion, quotas and the privacy policy come in Phase 7. A list of allowed email addresses is enforced by the API |
+| 1 | How do background jobs wait in line? | **A table in our Postgres database, not Redis + arq.** This changes the tech stack in CLAUDE.md, so it needs your OK | The worker must keep asking "is there work?". Upstash's free Redis allows 500,000 commands a month, and arq asks about twice a second: over 5 million a month. Postgres has no such limit, is already there, and one less service is easier for one person to maintain. The status that the Papers table shows lives in the database anyway |
+| 2 | Where does the worker run? | **On your Mac for now** | Render's free plan has no background workers and only 512 MB memory; GROBID needs about 3 GB. Hugging Face now asks for a paid plan to run Docker apps. Fly.io and Oracle need a card. Because the worker connects *out* to Supabase, it works with the live website too: papers are read whenever your Mac runs the worker, and wait as "Queued" otherwise. The website says so honestly. When there are real users, we revisit (a small paid server) |
+| 3 | Do we keep a copy of open-access PDFs we download? | **No. Keep the text, the link and the file's fingerprint (sha256)** | Your 50 MB per user fits only about 20–40 PDFs, but the brief targets 20–100 papers. Free PDFs can be downloaded again from their source. Phase 3's viewer re-downloads the file and checks the fingerprint, so page numbers can't silently change. PDFs you upload are kept as now |
+| 4 | When do we look for a free PDF? | **Automatically when a paper is added.** Papers added before Phase 2 get a "Find free PDF" action | The brief says "automatic fetch". It costs nothing: OpenAlex single lookups are free |
+| 5 | What if GROBID isn't running? | **Read the pages anyway; mark sections as missing** | Your Mac has 8 GB, so GROBID can't always run. The brief says section is stored "if known". The table shows "Ready · no sections", and sections can be added later with Retry |
 
 ## Free limits that matter
 
-Checked on 2026-12-19 in each provider's documentation. If any of them asks for a card, stop and we choose something else.
+Checked on 2026-12-25. If any of them asks for a card, stop and we choose something else.
 
-| Service | Free limit | What we do |
+| Service | Limit | What we do |
 |---|---|---|
-| Supabase | 500 MB database, 1 GB files, 50 MB per file | At most 20 MB per PDF and 50 MB per user, across all their projects (changed from 100 MB on 2026-12-23) |
-| Supabase | Pauses after 1 week without use | Restart it in the dashboard |
-| OpenAlex | $1 of free use a day: about 1,000 searches. Single lookups are free | Save every answer, so the same search isn't paid for twice |
-| Render | 512 MB memory, sleeps when idle | Enough for this API |
-
-**Problem to solve before Phase 2:** Render has no free background workers, and GROBID needs about 3 GB of memory. We have no free hosting for PDF processing yet. The simplest option is to run it on your Mac at first.
+| Supabase database | 500 MB | Store page text only, about 50–100 KB per paper: thousands of papers fit. Word positions for highlighting are worked out from the PDF when needed (Phase 3), not stored |
+| arXiv | Asks automated tools to go slowly (one request every 3 seconds) | One download at a time, 3 seconds apart, with a clear User-Agent |
+| Publisher open-access links | Some lead to a web page, not a PDF | Check the file really is a PDF; otherwise "No free PDF could be downloaded — you can upload one" |
+| GROBID on your Mac | ~3 GB memory, one paper at a time (tested in Phase 0) | The worker sends one paper at a time and retries if GROBID restarts |
 
 ## How the parts work together
 
 ```
-Browser --- sign in ---------> Supabase Auth
-   |                              |
-   | request + login token        | public keys
-   v                              v
-Next.js (Vercel) ----------> FastAPI (Render) ---> Postgres + private files (Supabase)
-                                  |
-                                  +--------------> OpenAlex
+Browser ──> Next.js ──> FastAPI ──> Postgres (papers + their status)
+                                        ^
+                                        │ "any work?" every 5 seconds
+                                        │
+                          Worker on your Mac ──> PyMuPDF (page text)
+                                        │   └──> GROBID in Docker (sections)
+                                        ├──> Supabase Storage (uploaded PDFs)
+                                        └──> arXiv / open-access links (free PDFs)
 ```
 
-- **The API is the only way to the data.** It checks the login token and that the project belongs to this user. This keeps the rules in one place.
-- **Second lock:** row level security is on for every table without any policy, so the public Supabase key can't read anything.
-- **PDFs are private.** The API gives the owner a link that expires after a few minutes.
+- **The API never reads PDFs itself.** It only marks a paper "Queued". This keeps the API small enough for Render's 512 MB.
+- **Claiming work safely:** the worker takes the next queued paper with `FOR UPDATE SKIP LOCKED`, a Postgres feature that stops two workers from taking the same paper. So a second worker can be added later without changes.
+- **Stuck jobs:** if the worker crashes mid-paper, the paper is put back in line after 15 minutes. After 3 failed attempts it is marked Failed with the last reason.
+- **Never twice:** text is stored by the file's fingerprint. The same PDF in two projects (or two users) is read once.
+- **Is the worker on?** The worker writes "I'm alive" every 30 seconds. If it hasn't for 2 minutes, the Papers table says "Processing is paused: the processing computer is offline. Your papers will be read when it's back."
 
-## Database
+## Database changes
 
-| Table | Columns |
+| Table | Change |
 |---|---|
-| `projects` | id, owner_id, name, description, created_at, updated_at |
-| `papers` | id, project_id, openalex_id, doi, arxiv_id, title, authors, year, venue, type, abstract, tags, source, created_at |
-| `paper_files` | id, paper_id, storage_path, sha256, size_bytes, created_at |
-| `notes` | id, project_id, title, body, tags, created_at, updated_at |
-| `openalex_cache` | request, response, fetched_at |
+| `papers` | + `status` (`none`, `queued`, `fetching`, `reading`, `ready`, `failed`), `status_reason`, `attempts`, `claimed_at`, `status_changed_at`, `oa_pdf_url` (OpenAlex's free PDF link, saved when the paper is added) |
+| `paper_files` | `storage_path` may be empty for downloaded free PDFs; + `source_url`; + `origin` (`upload` or `open_access`). Every row still has `sha256` |
+| new `paper_texts` | `sha256` (key), `page_count`, `pages` (text of each page), `sections` (name, page and position of each heading), `parser_version`, `has_sections`, `created_at` |
+| new `worker_heartbeat` | `last_seen` |
 
-- The same paper can't be added twice to one project (by OpenAlex ID, DOI or arXiv ID).
-- Papers belong to one project instead of being shared. It repeats some data, but one user can never see or change another's.
-- `sha256` is the file's fingerprint. Phase 3 uses it to avoid processing the same PDF twice.
+- `paper_texts` rows are deleted when no paper uses that fingerprint any more, like stored files are now.
+- Phase 3 will add `extracting` to `status`.
 
-## API
+## API changes
 
-| Endpoint | Purpose |
+| Endpoint | Change |
 |---|---|
-| `GET /health` | Is the API awake? |
-| `GET, POST /projects` and `GET, PATCH, DELETE /projects/{id}` | Manage projects |
-| `GET /search` | OpenAlex search: words, years, type, page |
-| `GET, POST /projects/{id}/papers` | List papers; add one by OpenAlex ID, DOI or arXiv ID |
-| `PATCH, DELETE /papers/{id}` | Change tags, remove a paper |
-| `POST /projects/{id}/papers/bibtex` and `GET /projects/{id}/bibtex` | Import and export |
-| `POST /projects/{id}/papers/pdf` | Add a paper from a PDF |
-| `POST, GET /papers/{id}/file` | Attach a PDF; get a temporary link |
-| `GET, POST /projects/{id}/notes` and `PATCH, DELETE /notes/{id}` | Notes |
+| `GET /projects/{id}/papers` | Each paper now has `status`, `status_reason`, `page_count`, `has_sections` |
+| `POST /papers/{id}/process` | **New.** Retry, or "Find free PDF" for older papers: puts the paper back in line |
+| `GET /processing` | **New.** Is the worker online, and how many of my papers are waiting? |
+| Adding a paper, uploading or replacing a PDF | Now also queue the paper. Removing a PDF clears its text if nothing else uses it |
 
-## Wireframes
+## Screen: Papers tab (changed)
 
-Every screen also has loading, empty and error states, built from the Phase 0 components. Approving this plan approves these layouts.
+Approving this plan approves this layout.
 
-**Sign in** (`/login`)
 ```
-+------------------------------------------+
-|              ResearchGraph               |
-|   Compare papers with linked evidence    |
-|       [ Continue with Google ]           |
-|       [ Continue with GitHub ]           |
-+------------------------------------------+
-```
-
-**Dashboard** (`/projects`)
-```
-| Projects                  [+ New project] |
-| +---------------+  +---------------+      |
-| | Name      [⋮] |  | Name      [⋮] |      |
-| | Description   |  | Description   |      |
-| | 12 papers     |  | 3 papers      |      |
-| +---------------+  +---------------+      |
-  [⋮] = rename, delete (asks to confirm)
-  New project: dialog with name and description
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ⚠ Processing is paused: the processing computer is offline.            │  ← only when
+│   Your papers will be read when it's back.                              │    worker is off
+├─────────────────────────────────────────────────────────────────────────┤
+│ [Filter by title or tag...]                 [Export BibTeX] [+ Add papers]│
+├──────────────────────┬──────────┬──────┬────────┬─────┬──────────────────┬─┤
+│ Title                │ Authors  │ Year │ Tags   │ PDF │ Status           │⋮│
+├──────────────────────┼──────────┼──────┼────────┼─────┼──────────────────┼─┤
+│ Deep Residual Learn… │ He, Zha… │ 2016 │ cnn    │Open │ ● Ready · 12 pages│⋮│
+│ Attention Is All Yo… │ Vaswani… │ 2017 │        │Open │ ◌ Reading…       │⋮│
+│ BERT: Pre-training…  │ Devlin…  │ 2019 │        │  –  │ ◌ Finding PDF…   │⋮│
+│ Some Paywalled Paper │ Smith…   │ 2021 │        │ Add │ No free PDF found│⋮│
+│                      │          │      │        │     │ [Upload one]     │ │
+│ Broken Scan          │ Lee…     │ 2019 │        │Open │ ✕ Failed: no text│⋮│
+│                      │          │      │        │     │   (scan) [Retry] │ │
+└──────────────────────┴──────────┴──────┴────────┴─────┴──────────────────┴─┘
 ```
 
-**Papers tab**
-```
-| Project name                                          |
-| [ Papers ] [ Compare ] [ Graph ] [ Notes ]            |
-| [Filter by title or tag]  [Export BibTeX] [+ Add papers] |
-| Title             | Authors     | Year | Tags | PDF   |
-| Paper title  [⋮]  | A. Name +3  | 2024 | nlp  | Open  |
-| Paper title  [⋮]  | B. Name     | 2021 |      | Add   |
-  Add papers: dialog with tabs  Search | DOI / arXiv | BibTeX | PDF
-  After a BibTeX import: "18 added, 2 already here, 1 could not be read"
-```
-
-**Search** (`/search`, opened from the top bar)
-```
-| [ words ...................... ] [Search]        |
-| Years [from]-[to]   Type [any v]                 |
-| 1,240 results                                    |
-| Title                          [Add to project v]|
-| Authors · 2023 · venue · DOI                     |
-| First lines of the abstract...                   |
-| [Previous]  [Next]            Data from OpenAlex |
-```
-
-**Notes tab**
-```
-| [+ New note]      |  Title                       |
-| Note title        |  Tags                        |
-| Note title        |  Text area                   |
-| Filter by tag     |  [Save]  [Delete]            |
-```
+- **Status badge** uses shadcn `Badge`; the reason is plain text under it, never hidden in a tooltip.
+- **Live updates:** while any paper is Queued, Finding PDF or Reading, the page re-checks every 5 seconds and stops when all are done. No WebSockets: simple and enough.
+- **"Ready · no sections"** is muted, so it doesn't look as complete as a paper with sections.
+- **⋮ menu** gains "Read again" (and "Find free PDF" for older papers).
+- Loading, empty and error states stay as they are.
 
 ## Tasks, in order
 
-I stop after each one so you can check it. **You** = only you can do it.
+Ordered so the ones needing little internet come first. Each ends in something you can run and check.
 
-1. **Accounts (You):** run `supabase login`, create the `researchgraph-dev` project if it doesn't exist, put its keys in `.env`, and get a free OpenAlex key. I give you the steps.
-2. **API and database:** `apps/api`, the tables, a test database in Docker, login token check, `GET /health`.
-   *Check:* tests pass, and a request without a token is refused.
-3. **Sign in:** login page, user menu with sign out, protected pages. **You** create the Google and GitHub login apps with my steps.
-   *Check:* sign in and out; `/projects` sends you to the login page when signed out.
-4. **Projects:** dashboard, sidebar list, create, rename, delete, and the dark-mode flash on a missing project's page (moved from Task 3, because it needs real projects).
-   *Check:* a second account can't open your project, even with its address.
-5. **Search:** OpenAlex connection with saved answers, search page, add to project.
-   *Check:* search, add a paper, see it in the Papers tab; adding it again is refused politely.
-6. **Papers tab, DOI and arXiv:** table, tags, remove, add by ID.
-   *Check:* add `1512.03385` and see ResNet.
-7. **BibTeX:** import with a summary, export.
-   *Check:* export a project and import the file into an empty one; nothing is lost.
-8. **PDF upload:** private storage, size and type checks, open the file.
-   *Check:* a non-PDF and a file over 20 MB are refused with a clear message.
-9. **Notes and tags.**
-   *Check:* write, edit, filter and delete a note.
-10. **Put it online:** licence file, Vercel, Render, the invite list. **You** create both accounts with my steps.
-    *Check:* do everything above on the public address, with a second person.
+| # | Task | What you can check |
+|---|---|---|
+| 1 | **Database and API:** the changes above; adding or uploading marks a paper Queued; Retry endpoint | API tests; a new upload shows "Queued" |
+| 2 | **Worker, part 1:** the job line in Postgres, heartbeat, retries, stuck-job recovery; read uploaded PDFs with PyMuPDF and store the page text. Start it with one command | Upload a PDF, start the worker, the paper becomes Ready with its page count |
+| 3 | **Papers tab:** status column, live updates, reasons, Retry and "Read again", the "processing is paused" banner | Watch a paper go Queued → Reading → Ready in the browser; stop the worker and see the banner |
+| 4 | **Free PDFs:** save OpenAlex's free PDF link when adding; download from arXiv or the open-access link; check it's a PDF; keep only text, link and fingerprint | Add ResNet by arXiv ID with no upload; it becomes Ready on its own |
+| 5 | **Sections with GROBID:** send the PDF to GROBID, read the headings and their pages, store them; skip cleanly when GROBID is off. Needs the GROBID image (~500 MB), probably still on your Mac from Phase 0 | A paper shows "Ready · 12 pages · 8 sections"; with GROBID off, "Ready · no sections" |
+| 6 | **Phase check:** run everything on 10 real papers, write down failures and timings, update README and DECISIONS | You click through, then decide whether Phase 2 is done |
 
 ## Tests
 
-- Every endpoint is tested for "not signed in" and "someone else's project".
-- OpenAlex is replaced by saved answers in tests, so tests are free and work offline.
-- Web: lint, type check and build after each task, plus the clicks listed above.
+- **Worker:** claiming (two workers never get the same paper), retries and the 3-attempt limit, stuck-job recovery, reading a generated PDF, a scan with no text, a password-protected PDF.
+- **Downloads:** arXiv and open-access with fake servers (`httpx.MockTransport`): a real PDF, an HTML page pretending to be a PDF, a file over 20 MB, a timeout.
+- **GROBID:** reading sections from a saved GROBID answer, so tests don't need GROBID running.
+- **API:** status fields, Retry only on your own papers, cleaning up `paper_texts`.
 
 ## Risks
 
-- **Papers missing from OpenAlex:** the user can still add them by BibTeX or PDF.
-- **Files larger than the limits:** refused with an explanation. 1 GB is enough for about 20 full accounts at 50 MB each, so inviting many users needs another solution.
-- **Hidden costs:** no card is entered anywhere in this phase.
+- **Your Mac is the processing server.** When it's off, nothing is read. This is fine for you and a few invited testers, not for public users. Revisit before Phase 6 (public demo).
+- **GROBID memory:** with 8 GB, other heavy apps may need closing while GROBID runs.
+- **Open-access links change.** If a free PDF later differs from the one we read (fingerprint changed), Phase 3 must re-read it rather than show wrong page numbers.
+- **Publisher sites may block automatic downloads.** Those papers show "No free PDF found" with an upload button: honest, never faked.
