@@ -376,6 +376,13 @@ and search use the database, which is separate.
 - **Text is stored per file fingerprint and parser version**, so the same PDF is read once, and
   read again only after the reader changes.
 
+## 2026-12-27 — Wait longer for the sleeping API
+
+The projects page failed after the API had slept: Render held the request instead of answering
+502, and waking took over 50 seconds, our old limit. The website now waits up to 100 seconds for
+the API to wake (40 more for the request itself), and pages may run 150 seconds. Vercel's free
+plan allows 300 seconds per request (checked 2026-12-27), so this costs nothing.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

@@ -1,10 +1,13 @@
 // The free API server (Render) sleeps after 15 minutes without visitors. While it
-// starts again, which takes 20–60 seconds, Render answers 502 or 503 at once
-// instead of waiting. These helpers wait for it, so a first visit is slow
+// starts again, Render either answers 502 or 503 at once, or holds the request
+// until the API is up. Waking took over 50 seconds on 2026-12-27, so we allow 100. These helpers wait for it, so a first visit is slow
 // rather than broken. Used by both server and browser code: no imports here.
 
 /** How long we wait for the API to wake before giving up. */
-export const WAKE_LIMIT_MS = 50_000
+export const WAKE_LIMIT_MS = 100_000
+
+/** Once the API is awake, how long one request may take. */
+export const REQUEST_LIMIT_MS = 40_000
 
 /** Render's answers while the API is still starting. */
 export function isStarting(status: number) {
