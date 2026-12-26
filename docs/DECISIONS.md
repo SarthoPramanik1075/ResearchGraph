@@ -331,13 +331,15 @@ and search use the database, which is separate.
   open-access publisher copies. Rate-limited: arXiv one request every 3 seconds, other sites
   one per second.
 
-## 2026-12-25 — Deploy after Phase 2, not before
+## 2026-12-26 — Deploy Phase 1 now, then Phase 2
 
-- **Decision:** build Phase 2 first, then deploy Phases 1 and 2 together.
-- **Why it's acceptable:** without Redis and GROBID, Phase 2 adds nothing new to host. The worker
-  runs on the developer's Mac, so the deploy is still Vercel + Render either way.
-- **Cost:** deployment problems (CORS, sign-in redirects, Render's sleep) are found later.
-  Phase 1 counts as confirmed by the developer's local click-through.
+- An entry on 2026-12-25 moved the deploy to after Phase 2; that was a misunderstanding and is
+  reversed. The deploy comes first, as planned.
+- **How:** API on Render from `render.yaml` (free plan, Singapore, closest to the Supabase
+  database in Tokyo); website on Vercel with only the three public settings. Steps in
+  [DEPLOY.md](DEPLOY.md).
+- **Checked before deploying:** Render's exact build and start commands on a clean copy (the API
+  uses about 190 MB of its 512 MB), and a website build from a clean copy with no `.env`.
 
 ## Open questions
 
