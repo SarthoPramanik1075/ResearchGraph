@@ -24,6 +24,7 @@ from researchgraph_api.pdfs import (
     title_from_file_name,
     title_in_text,
 )
+from researchgraph_api.processing import queue_paper
 from researchgraph_api.routes.papers import (
     COLUMNS,
     Paper,
@@ -80,7 +81,7 @@ def usage(db: Connection, user_id: UUID) -> int:
              from paper_files f
              join papers p on p.id = f.paper_id
              join projects pr on pr.id = p.project_id
-             where pr.owner_id = %s) files""",
+             where pr.owner_id = %s and f.storage_path is not null) files""",
         [user_id],
     ).fetchone()
     return int(row["used"])
@@ -119,14 +120,17 @@ def _store(db: Connection, storage: Storage, user_id: UUID, paper_id: UUID, data
             )
         storage.upload(path, data)
     db.execute(
-        """insert into paper_files (paper_id, storage_path, sha256, size_bytes)
-           values (%s, %s, %s, %s)
+        """insert into paper_files (paper_id, storage_path, sha256, size_bytes, origin)
+           values (%s, %s, %s, %s, 'upload')
            on conflict (paper_id) do update set storage_path = excluded.storage_path,
-             sha256 = excluded.sha256, size_bytes = excluded.size_bytes, created_at = now()""",
+             sha256 = excluded.sha256, size_bytes = excluded.size_bytes, origin = 'upload',
+             source_url = null, created_at = now()""",
         [paper_id, path, sha256, len(data)],
     )
     if old and old["storage_path"] != path:
         delete_unused_files(db, storage, [old["storage_path"]])
+    # A new or different PDF: read it (again).
+    queue_paper(db, paper_id)
 
 
 def _shared(db: Connection, path: str, paper_id: UUID) -> bool:
@@ -170,6 +174,9 @@ def pdf_link(paper_id: UUID, request: Request, user: CurrentUser, db: Database) 
     ).fetchone()
     if row is None:
         raise HTTPException(404, "This paper has no PDF yet.")
+    if row["storage_path"] is None:
+        # A free copy we read but don't keep (Phase 2, Task 4).
+        raise HTTPException(404, "This paper's PDF isn't stored here. Open the free copy instead.")
     storage: Storage = request.app.state.storage
     return PdfLink(url=storage.signed_url(row["storage_path"]), expires_in=LINK_SECONDS)
 
@@ -183,6 +190,13 @@ def remove_pdf(paper_id: UUID, request: Request, user: CurrentUser, db: Database
     if row is None:
         raise HTTPException(404, "This paper has no PDF yet.")
     delete_unused_files(db, request.app.state.storage, [row["storage_path"]])
+    # Nothing to read any more. A job still waiting is skipped by the worker, because
+    # it only works on papers marked "queued".
+    db.execute(
+        """update papers set status = 'none', status_reason = null, status_changed_at = now()
+           where id = %s""",
+        [paper_id],
+    )
     touch(db, project_id)
     return Response(status_code=204)
 
