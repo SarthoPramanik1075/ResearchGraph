@@ -16,11 +16,20 @@ export class ApiError extends Error {
 }
 
 /** Status 0 means the API could not be reached at all. */
-export async function apiFetch(path: string, init: RequestInit = {}) {
-  const supabase = await createClient()
-  // getSession only reads the token here. The API checks its signature itself.
-  const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token
+export async function apiFetch(
+  path: string,
+  init: RequestInit = {},
+  // Right after sign-in, the new token isn't in the request's cookies yet,
+  // so the sign-in callback passes it here.
+  sessionToken?: string
+) {
+  let token = sessionToken
+  if (!token) {
+    const supabase = await createClient()
+    // getSession only reads the token here. The API checks its signature itself.
+    const { data } = await supabase.auth.getSession()
+    token = data.session?.access_token
+  }
   if (!token) throw new ApiError(401, "Please sign in.")
 
   const baseUrl = process.env.API_URL ?? ""
