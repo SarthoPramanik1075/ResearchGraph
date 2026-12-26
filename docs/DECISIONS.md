@@ -359,6 +359,23 @@ and search use the database, which is separate.
   so a change needs a redeploy. Our earlier tests used a ready-made session cookie and skipped
   the real sign-in callback; real OAuth must be part of the deploy check.
 
+## 2026-12-27 — Phase 2: how the worker retries and stores lines
+
+- **Two kinds of failure.** A problem with the file itself (no text, a password, not a PDF, a
+  fingerprint that doesn't match) fails the paper at once with the reason: trying again would
+  give the same answer. Anything else (storage down, a bug) is tried again after 1, then 2,
+  then 3 minutes; after 3 tries the paper fails with the last reason. Bugs are logged in full.
+- **A job lost to a sleeping Mac** comes back after 10 minutes by itself (pgmq's visibility
+  timeout) and counts as one try.
+- **A new PDF while the old one is being read:** the worker notices at the end and reads again.
+- **Page text is built line by line, exactly as PyMuPDF's plain text** (checked on the 4 eval
+  PDFs on disk), so each line's position points at the right characters of the stored text,
+  and the quote checker sees the same text as before.
+- **Lines are stored as short lists** `[page, x0, y0, x1, y1, start, end]` instead of named
+  fields: about 35–60 KB per paper instead of roughly three times that.
+- **Text is stored per file fingerprint and parser version**, so the same PDF is read once, and
+  read again only after the reader changes.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

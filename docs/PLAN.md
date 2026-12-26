@@ -1,8 +1,8 @@
 # Phase 2 plan: reading PDFs in the background
 
-**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). No code is written yet.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
+**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). Tasks 1 and 2 are built.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
 
-**Order:** Phase 1 is deployed and confirmed (2026-12-26). Phase 2 starts with Task 1.
+**Order:** Phase 1 is deployed and confirmed (2026-12-26). Task 1 done 2026-12-26; Task 2 built 2026-12-27, waiting for your check.
 
 ## Goal
 
