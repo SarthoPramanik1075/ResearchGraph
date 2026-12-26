@@ -4,7 +4,7 @@ ResearchGraph turns a set of research papers into a comparison table and knowled
 in which every extracted claim links back to the page and sentence it came from.
 It is for students and researchers doing literature reviews, starting with computer science and ML.
 
-**Status:** Phases 0 and 1 are built (accounts, projects, paper search and import, PDF upload, notes). Phase 1's deployment and Phase 2 (reading PDFs in the background) are next.
+**Status:** Phases 0 and 1 are done and online, invite-only: accounts, projects, paper search and import, PDF upload, notes. Phase 2 (reading PDFs in the background) is next.
 
 ## Run the web app
 

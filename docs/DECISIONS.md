@@ -341,6 +341,21 @@ and search use the database, which is separate.
 - **Checked before deploying:** Render's exact build and start commands on a clean copy (the API
   uses about 190 MB of its 512 MB), and a website build from a clean copy with no `.env`.
 
+## 2026-12-26 — Phase 1 is online; lessons from the deploy
+
+- **Live:** website on Vercel, API on Render (free plans), invite-only. Checked by the developer
+  on the live site: sign-in, projects, search, adding by arXiv ID, PDF upload and opening, notes.
+- **Waking the free API:** while Render starts a sleeping service (about 20–60 s), it answers
+  502 at once instead of waiting. The website now waits for `/health` for up to 50 seconds and
+  then sends the request once more. This is safe because the first request never reached the
+  API. The login page also starts waking the API while the person picks an account.
+- **Sign-in uses the new token directly:** right after exchanging the code, the new session cookie
+  wasn't reliably readable in the same request. The callback now passes the token it just got,
+  and logs (without the token) why the API check failed.
+- **Lesson:** `API_URL` was first set to `localhost` on Vercel. The value is built into the code,
+  so a change needs a redeploy. Our earlier tests used a ready-made session cookie and skipped
+  the real sign-in callback; real OAuth must be part of the deploy check.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

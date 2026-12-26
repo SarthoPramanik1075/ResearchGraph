@@ -1,6 +1,6 @@
 # Phase 1 plan: accounts, projects and papers
 
-**Status: approved; Tasks 1–9 done and checked locally. Task 10 (deploy) in progress.** The finished Phase 0 plan is in [PLAN_PHASE0.md](PLAN_PHASE0.md).
+**Status: done on 2026-12-26. All 10 tasks finished; the live site was checked end to end.** The finished Phase 0 plan is in [PLAN_PHASE0.md](PLAN_PHASE0.md).
 
 ## Goal
 
