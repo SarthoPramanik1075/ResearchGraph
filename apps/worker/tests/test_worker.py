@@ -263,7 +263,7 @@ def test_the_loop_beats_reconnects_and_keeps_working(conn, database_url):
     storage = FakeStorage()
     thread = threading.Thread(
         target=run,
-        args=(database_url, storage, stop),
+        args=(database_url, storage, None, stop),
         kwargs={"poll": 0.1, "heartbeat": 0.2, "reconnect_first": 0.2},
         daemon=True,
     )

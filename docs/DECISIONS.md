@@ -383,6 +383,17 @@ The projects page failed after the API had slept: Render held the request instea
 the API to wake (40 more for the request itself), and pages may run 150 seconds. Vercel's free
 plan allows 300 seconds per request (checked 2026-12-27), so this costs nothing.
 
+## 2026-12-27 — Phase 2: checking free PDFs before reading them
+
+- **A free copy must be this paper:** at least 80% of the title's words must be on its first
+  two pages. Not 100%, because titles with formulas or special characters are written
+  differently in OpenAlex and in the PDF. Links to a web page, a different paper or a file over
+  20 MB are skipped, and the next link is tried.
+- **A site that is down** (503, 429, timeout) means "try again later", not "no free PDF".
+- **"Find free PDF" for older papers** first asks OpenAlex for the paper's free links (a free,
+  cached single lookup). If OpenAlex fails, the worker still tries arXiv.
+- **Read again on a free copy** looks for it online again, because the copy may have changed.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

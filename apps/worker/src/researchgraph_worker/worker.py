@@ -13,7 +13,8 @@ from dataclasses import dataclass
 import httpx
 import psycopg
 
-from .jobs import Downloads, work_once
+from .free_pdfs import FreePdfFinder
+from .jobs import Downloads, Finds, work_once
 from .storage import Storage
 
 # Idle polling: often enough to feel quick, rare enough to cost nothing.
@@ -76,6 +77,7 @@ def beat(db: psycopg.Connection) -> None:
 def run(
     database_url: str,
     storage: Downloads,
+    finder: Finds | None,
     stop: threading.Event,
     poll: float = POLL_SECONDS,
     heartbeat: float = HEARTBEAT_SECONDS,
@@ -94,7 +96,7 @@ def run(
                     if time.monotonic() - last_beat >= heartbeat:
                         beat(db)
                         last_beat = time.monotonic()
-                    if not work(db, storage):
+                    if not work(db, storage, finder):
                         stop.wait(poll)
         except psycopg.OperationalError as error:
             log.warning("Lost the database (%s). Trying again in %.0f s.", _first_line(error), wait)
@@ -120,9 +122,9 @@ def main() -> None:
 
     signal.signal(signal.SIGINT, ask_to_stop)
     signal.signal(signal.SIGTERM, ask_to_stop)
-    with httpx.Client(timeout=60) as http:
+    with httpx.Client(timeout=60) as http, httpx.Client(timeout=30) as web:
         storage = Storage(settings.supabase_url, settings.supabase_secret_key, http)
-        run(settings.database_url, storage, stop)
+        run(settings.database_url, storage, FreePdfFinder(web), stop)
 
 
 def _first_line(error: Exception) -> str:

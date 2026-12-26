@@ -30,6 +30,8 @@ export type Paper = Work & {
   source: "search" | "id" | "bibtex" | "pdf"
   created_at: string
   has_pdf: boolean
+  /** The free copy online that was read, when no PDF was uploaded. */
+  pdf_url: string | null
   status: PaperStatus
   /** Why it failed, or why there is nothing to read, in words for the user. */
   status_reason: string | null

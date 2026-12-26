@@ -58,7 +58,10 @@ export async function apiFetch(
   // the API, so sending it again after the API wakes can't do anything twice.
   if (!response || isStarting(response.status)) {
     if (!(await waitUntilAwake(baseUrl, deadline))) {
-      throw new ApiError(0, "The server is still starting. Please try again in a minute.")
+      throw new ApiError(
+        0,
+        "The server is still starting. Please try again in a minute."
+      )
     }
     try {
       response = await send(REQUEST_LIMIT_MS)
