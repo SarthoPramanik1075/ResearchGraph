@@ -1084,6 +1084,8 @@ source = { editable = "apps/worker" }
 dependencies = [
     { name = "anthropic" },
     { name = "google-genai" },
+    { name = "httpx" },
+    { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
     { name = "pymupdf" },
     { name = "researchgraph-schema" },
@@ -1093,6 +1095,8 @@ dependencies = [
 requires-dist = [
     { name = "anthropic", specifier = ">=2.22,<3" },
     { name = "google-genai", specifier = ">=3.12,<4" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3,<4" },
     { name = "pydantic" },
     { name = "pymupdf", specifier = "==1.28.2" },
     { name = "researchgraph-schema", editable = "packages/schema" },

@@ -39,6 +39,18 @@ Then open http://localhost:8000/health. It needs `SUPABASE_URL`, `SUPABASE_SECRE
 `DATABASE_URL`, `ALLOWED_EMAILS` and `OPENALEX_API_KEY` in `.env`. `WEB_ORIGIN` (default
 `http://localhost:3000`) is the website address allowed to upload PDFs from the browser. Database changes are in `supabase/migrations/`.
 
+## Run the worker
+
+The worker reads PDFs in the background. It runs on your own computer (see docs/DECISIONS.md):
+
+```bash
+uv run --env-file .env python -m researchgraph_worker
+```
+
+It needs `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env`. It checks for new
+papers every 5 seconds and prints each paper it reads. Press Ctrl-C once to stop after the
+current paper, twice to stop at once. While it is off, papers wait as "Queued"; nothing is lost.
+
 ## Run the Python tests
 
 You need [uv](https://docs.astral.sh/uv/), which manages Python packages.
@@ -56,7 +68,8 @@ versions as Supabase). Set `TEST_DATABASE_URL` in `.env` first; see `.env.exampl
 - `packages/schema`: the shape of the data extracted from a paper. After changing it, run
   `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
 - `apps/api`: the web API. It checks who is signed in and that the data belongs to them.
-- `apps/worker`: reads PDFs and checks that every quote is really in the paper.
+- `apps/worker`: the background worker. Reads PDFs (text, page sizes, line positions) and
+  checks that every quote is really in the paper.
 - `eval`: tests the extraction against answer keys, which were written by Claude and not checked by a person. See [eval/README.md](eval/README.md).
 
 ## Configuration

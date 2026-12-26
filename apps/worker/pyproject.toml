@@ -6,6 +6,9 @@ requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.22,<3",
     "google-genai>=3.12,<4",
+    # Downloads uploaded PDFs from Supabase Storage.
+    "httpx>=0.28,<1",
+    "psycopg[binary]>=3.3,<4",
     "pydantic",
     # Newer versions force in an AI layout package with an unclear licence.
     "pymupdf==1.28.2",
