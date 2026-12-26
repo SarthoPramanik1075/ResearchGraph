@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { LoaderCircle } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,15 @@ type Provider = (typeof providers)[number]["id"]
 export function SignInButtons({ next }: { next: string }) {
   const [pending, setPending] = useState<Provider | null>(null)
   const [failed, setFailed] = useState(false)
+
+  // The free API server sleeps when unused and takes 20-60 seconds to start.
+  // Wake it now, while the person picks an account, so it's ready when they
+  // come back. "no-cors": we don't need the answer, only to send the request.
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/health`, { mode: "no-cors" }).catch(
+      () => {}
+    )
+  }, [])
 
   async function signIn(provider: Provider) {
     setPending(provider)
