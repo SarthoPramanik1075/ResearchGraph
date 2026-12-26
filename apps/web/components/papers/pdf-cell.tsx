@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { FileUp, FileText } from "lucide-react"
+import { ExternalLink, FileText, FileUp } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { Paper } from "@/lib/paper-format"
@@ -15,6 +15,25 @@ export function PdfCell({ paper }: { paper: Paper }) {
   const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
   const router = useRouter()
+
+  if (paper.has_pdf && paper.pdf_url) {
+    return (
+      <div className="flex flex-col items-start">
+        <Button asChild variant="link" size="sm" className="px-0">
+          {/* A free copy online: we read it but don't keep it, so open the original. */}
+          <a
+            href={paper.pdf_url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open the free PDF of “${paper.title}” (opens its website)`}
+          >
+            <ExternalLink aria-hidden /> Open
+          </a>
+        </Button>
+        <span className="text-xs text-muted-foreground">Free copy</span>
+      </div>
+    )
+  }
 
   if (paper.has_pdf) {
     return (

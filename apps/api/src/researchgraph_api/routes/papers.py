@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request, Response
 from psycopg import Connection
 from psycopg.errors import UniqueViolation
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from researchgraph_api.deps import CurrentUser, Database
@@ -64,6 +65,8 @@ class Paper(BaseModel):
     source: str
     created_at: datetime
     has_pdf: bool
+    # The free copy online that was read, for papers without an uploaded PDF.
+    pdf_url: str | None
     # Phase 2: where the paper is in the background pipeline.
     status: str
     status_reason: str | None
@@ -74,6 +77,8 @@ class Paper(BaseModel):
 COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
               abstract, tags, source, created_at,
               exists (select 1 from paper_files f where f.paper_id = papers.id) as has_pdf,
+              (select f.source_url from paper_files f
+               where f.paper_id = papers.id and f.origin = 'open_access') as pdf_url,
               status, status_reason,
               (select t.page_count from paper_files f join paper_texts t on t.sha256 = f.sha256
                where f.paper_id = papers.id) as page_count,
@@ -139,8 +144,9 @@ def insert_paper(
         with db.transaction():
             row = db.execute(
                 f"""insert into papers (project_id, openalex_id, doi, arxiv_id, title, authors,
-                                        year, venue, type, abstract, tags, source, status)
-                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'queued')
+                                        year, venue, type, abstract, tags, source, status,
+                                        oa_locations)
+                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'queued', %s)
                     returning {COLUMNS}""",
                 [
                     project_id,
@@ -155,6 +161,7 @@ def insert_paper(
                     fields["abstract"],
                     tags or [],
                     source,
+                    Jsonb(fields.get("oa_locations") or []),
                 ],
             ).fetchone()
             assert row is not None

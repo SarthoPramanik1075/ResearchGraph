@@ -1,7 +1,14 @@
 "use client"
 
 import { useActionState, useState, useTransition } from "react"
-import { FileX, MoreVertical, RotateCw, Tag, Trash2 } from "lucide-react"
+import {
+  FileSearch,
+  FileX,
+  MoreVertical,
+  RotateCw,
+  Tag,
+  Trash2,
+} from "lucide-react"
 
 import {
   processPaper,
@@ -91,6 +98,11 @@ export function PaperMenu({
           <DropdownMenuItem onSelect={() => setTagging(true)}>
             <Tag aria-hidden /> Edit tags
           </DropdownMenuItem>
+          {!paper.has_pdf && paper.status === "none" && (
+            <DropdownMenuItem disabled={pending} onSelect={readAgain}>
+              <FileSearch aria-hidden /> Find free PDF
+            </DropdownMenuItem>
+          )}
           {paper.has_pdf && paper.status === "ready" && (
             <DropdownMenuItem disabled={pending} onSelect={readAgain}>
               <RotateCw aria-hidden /> Read again

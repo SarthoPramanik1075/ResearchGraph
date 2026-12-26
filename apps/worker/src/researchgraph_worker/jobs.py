@@ -16,6 +16,7 @@ from uuid import UUID
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
+from .free_pdfs import FreePdf, TryLater
 from .pdf_text import PARSER_VERSION, PaperLayout, PdfError, read_layout
 from .storage import StorageError
 
@@ -28,6 +29,7 @@ MAX_TRIES = 3
 ACTIVE = ("queued", "fetching", "reading")
 
 NO_PDF = "No PDF yet. Upload the PDF to read this paper."
+NO_FREE_PDF = "No free PDF found. Upload the PDF to read this paper."
 GAVE_UP = "Reading stopped 3 times without finishing. Press Retry to try again."
 UNEXPECTED = "Something went wrong while reading this PDF. It will be tried again."
 CHANGED = "The stored PDF doesn't match its fingerprint. Please upload it again."
@@ -37,6 +39,12 @@ log = logging.getLogger(__name__)
 
 class Downloads(Protocol):
     def download(self, path: str) -> bytes: ...
+
+
+class Finds(Protocol):
+    def find(
+        self, title: str, arxiv_id: str | None, oa_locations: list[dict]
+    ) -> FreePdf | None: ...
 
 
 @dataclass(frozen=True)
@@ -61,16 +69,18 @@ def retry_delay(tries: int) -> int:
 def work_once(
     db: Connection,
     storage: Downloads,
+    finder: Finds | None = None,
     visibility: int = VISIBILITY,
     delay: Callable[[int], int] = retry_delay,
 ) -> bool:
-    """Takes and handles one job. False when the queue had nothing for us."""
+    """Takes and handles one job. False when the queue had nothing for us. Without a
+    finder, papers with no uploaded PDF aren't looked for online."""
     job = take_job(db, visibility)
     if job is None:
         return False
     try:
-        handle(db, storage, job)
-    except (PdfError, StorageError) as error:
+        handle(db, storage, finder, job)
+    except (PdfError, StorageError, TryLater) as error:
         _try_again_later(db, job, str(error), delay)
     except Exception:
         # A bug, or the database went away. Log it in full; never hide it. If the database
@@ -82,7 +92,7 @@ def work_once(
     return True
 
 
-def handle(db: Connection, storage: Downloads, job: Job) -> None:
+def handle(db: Connection, storage: Downloads, finder: Finds | None, job: Job) -> None:
     paper_id = _paper_id(job.message)
     if paper_id is None:
         log.error("Job %s has no valid paper_id: %s. Archived.", job.msg_id, job.message)
@@ -90,7 +100,8 @@ def handle(db: Connection, storage: Downloads, job: Job) -> None:
         return
 
     paper = db.execute(
-        """select p.status, p.status_reason, f.sha256, f.storage_path
+        """select p.status, p.status_reason, f.sha256, f.storage_path, f.origin,
+                  p.title, p.arxiv_id, p.oa_locations
            from papers p left join paper_files f on f.paper_id = p.id
            where p.id = %s""",
         [paper_id],
@@ -98,24 +109,49 @@ def handle(db: Connection, storage: Downloads, job: Job) -> None:
     if paper is None or paper[0] not in ACTIVE:
         _delete(db, job)  # deleted, or the job is out of date
         return
-    _status, last_reason, sha256, storage_path = paper
+    _status, last_reason, sha256, storage_path, origin, title, arxiv_id, oa_locations = paper
 
     if job.read_ct > MAX_TRIES:
         _set_status(db, paper_id, "failed", last_reason or GAVE_UP)
         _archive(db, job)
         log.warning("Paper %s failed after %d tries: %s", paper_id, MAX_TRIES, last_reason)
         return
+
+    if origin == "open_access" and not _already_read(db, sha256):
+        # A free copy we didn't keep, to be read again (say, after a reader upgrade).
+        # Look for it again: the copy online may have changed.
+        db.execute(
+            "delete from paper_files where paper_id = %s and origin = 'open_access'", [paper_id]
+        )
+        sha256 = None
+
     if sha256 is None:
-        # Task 4 looks for a free copy online here instead.
-        _set_status(db, paper_id, "none", NO_PDF)
-        _delete(db, job)
+        if finder is None:
+            _set_status(db, paper_id, "none", NO_PDF)
+            _delete(db, job)
+            return
+        _set_status(db, paper_id, "fetching", None)
+        log.info("Looking for a free PDF of paper %s (try %d)", paper_id, job.read_ct)
+        found = finder.find(title, arxiv_id, oa_locations or [])
+        if found is None:
+            _set_status(db, paper_id, "none", NO_FREE_PDF)
+            _delete(db, job)
+            log.info("No free PDF found for paper %s", paper_id)
+            return
+        if not _save_free_copy(db, paper_id, found):
+            # A PDF was uploaded meanwhile; its own job reads it.
+            _delete(db, job)
+            return
+        sha256 = found.layout.file_hash
+        _set_status(db, paper_id, "reading", None)
+        if not _already_read(db, sha256):
+            _store(db, found.layout)
+        _finish(db, job, paper_id, sha256)
         return
 
     _set_status(db, paper_id, "reading", None)
     log.info("Reading paper %s (try %d)", paper_id, job.read_ct)
     if not _already_read(db, sha256):
-        if storage_path is None:
-            raise StorageError("This PDF isn't stored here.")  # free copies come in Task 4
         data = storage.download(storage_path)
         if hashlib.sha256(data).hexdigest() != sha256:
             _give_up(db, job, paper_id, CHANGED)
@@ -128,6 +164,20 @@ def handle(db: Connection, storage: Downloads, job: Job) -> None:
             return
         _store(db, layout)
     _finish(db, job, paper_id, sha256)
+
+
+def _save_free_copy(db: Connection, paper_id: UUID, found: FreePdf) -> bool:
+    """Records the free copy as the paper's PDF: link and fingerprint, not the file."""
+    return (
+        db.execute(
+            """insert into paper_files (paper_id, storage_path, source_url, origin, sha256,
+                                        size_bytes)
+               values (%s, null, %s, 'open_access', %s, %s)
+               on conflict (paper_id) do nothing""",
+            [paper_id, found.url, found.layout.file_hash, len(found.data)],
+        ).rowcount
+        == 1
+    )
 
 
 def _finish(db: Connection, job: Job, paper_id: UUID, sha256: str) -> None:

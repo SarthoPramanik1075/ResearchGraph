@@ -2,9 +2,10 @@
 
 from uuid import uuid4
 
+import httpx
 import psycopg
 
-from .helpers import make_pdf
+from .helpers import make_pdf, sample_work
 from .test_files import OWN_NOTES, RESNET_PAGE, attach, upload
 from .test_projects import create
 from .test_search_and_papers import add
@@ -144,3 +145,106 @@ def test_processing_says_whether_the_worker_is_on(api, new_user, knows_resnet, d
     assert off == {"worker_online": False, "waiting": 1}
     assert on["worker_online"] is True
     assert asleep["worker_online"] is False
+
+
+ARXIV_COPY = {
+    "is_oa": True,
+    "pdf_url": "https://arxiv.org/pdf/1512.03385",
+    "source": {"display_name": "arXiv", "type": "repository"},
+    "version": "submittedVersion",
+}
+PUBLISHER_COPY = {
+    "is_oa": True,
+    "pdf_url": "https://publisher.example.com/resnet.pdf",
+    "source": {"display_name": "Some Journal", "type": "journal"},
+    "version": "publishedVersion",
+}
+PAYWALLED = {"is_oa": False, "pdf_url": "https://paywall.example.com/x.pdf", "source": {}}
+
+
+def with_locations(*locations):
+    return sample_work() | {"locations": list(locations)}
+
+
+def oa_locations_of(database_url, paper_id):
+    with psycopg.connect(database_url) as connection:
+        return connection.execute(
+            "select oa_locations from papers where id = %s", [paper_id]
+        ).fetchone()[0]
+
+
+def test_adding_a_paper_saves_its_free_copies_repositories_first(
+    api, new_user, openalex, database_url
+):
+    openalex.reply = lambda request: httpx.Response(
+        200, json=with_locations(PUBLISHER_COPY, PAYWALLED, ARXIV_COPY, ARXIV_COPY)
+    )
+    headers = new_user()
+    project = create(api, headers)
+    paper = add(api, headers, project["id"]).json()
+    assert "locations" in openalex.calls[0].url.params["select"]
+    assert oa_locations_of(database_url, paper["id"]) == [
+        {
+            "url": ARXIV_COPY["pdf_url"],
+            "kind": "repository",
+            "host": "arXiv",
+            "version": "submittedVersion",
+        },
+        {
+            "url": PUBLISHER_COPY["pdf_url"],
+            "kind": "publisher",
+            "host": "Some Journal",
+            "version": "publishedVersion",
+        },
+    ]
+    assert paper["pdf_url"] is None
+
+
+def test_find_free_pdf_gets_links_for_an_older_paper(api, new_user, openalex, database_url):
+    openalex.reply = lambda request: httpx.Response(200, json=sample_work())
+    headers = new_user()
+    project = create(api, headers)
+    paper = add(api, headers, project["id"]).json()
+    with psycopg.connect(database_url, autocommit=True) as connection:
+        # As if added before free PDFs existed, and found to have none.
+        connection.execute(
+            "update papers set oa_locations = '[]', status = 'none' where id = %s", [paper["id"]]
+        )
+        connection.execute("delete from openalex_cache")
+    openalex.reply = lambda request: httpx.Response(200, json=with_locations(ARXIV_COPY))
+
+    response = api.post(f"/papers/{paper['id']}/process", headers=headers)
+
+    assert response.json()["status"] == "queued"
+    assert [loc["url"] for loc in oa_locations_of(database_url, paper["id"])] == [
+        ARXIV_COPY["pdf_url"]
+    ]
+
+
+def test_find_free_pdf_still_queues_when_openalex_is_down(api, new_user, openalex, database_url):
+    openalex.reply = lambda request: httpx.Response(200, json=sample_work())
+    headers = new_user()
+    project = create(api, headers)
+    paper = add(api, headers, project["id"]).json()
+    with psycopg.connect(database_url, autocommit=True) as connection:
+        connection.execute("update papers set status = 'none' where id = %s", [paper["id"]])
+        connection.execute("delete from openalex_cache")
+    openalex.reply = lambda request: httpx.Response(503)
+    response = api.post(f"/papers/{paper['id']}/process", headers=headers)
+    assert response.json()["status"] == "queued"  # the worker still tries arXiv
+
+
+def test_a_free_copy_shows_its_link(api, new_user, knows_resnet, database_url):
+    headers = new_user()
+    project = create(api, headers)
+    paper = add(api, headers, project["id"]).json()
+    with psycopg.connect(database_url, autocommit=True) as connection:
+        connection.execute(
+            "insert into paper_files (paper_id, storage_path, source_url, origin, sha256,"
+            " size_bytes) values (%s, null, %s, 'open_access', %s, 10)",
+            [paper["id"], ARXIV_COPY["pdf_url"], "a" * 64],
+        )
+    shown = status_of(api, headers, project["id"], paper["id"])
+    assert shown["has_pdf"] is True and shown["pdf_url"] == ARXIV_COPY["pdf_url"]
+    # It uses none of the user's storage.
+    assert api.get("/me/usage", headers=headers).json()["pdf_bytes_used"] == 0

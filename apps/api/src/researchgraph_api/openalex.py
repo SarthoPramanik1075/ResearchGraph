@@ -34,8 +34,10 @@ TYPES = ("article", "preprint", "conference-paper", "review", "book-chapter", "d
 
 _FIELDS = ",".join(
     ["id", "doi", "display_name", "publication_year", "type", "authorships"]
-    + ["primary_location", "ids", "abstract_inverted_index"]
+    + ["primary_location", "ids", "abstract_inverted_index", "locations"]
 )
+# Enough free copies to try; most papers have one to three.
+MAX_OA_LOCATIONS = 10
 _ATTEMPTS = 3
 
 
@@ -60,6 +62,9 @@ class Work(BaseModel):
     venue: str | None
     type: str | None
     abstract: str | None
+    # Free, legal copies OpenAlex knows: {url, kind ("repository" or "publisher"), host,
+    # version}. The worker tries them when the paper has no uploaded PDF.
+    oa_locations: list[dict[str, str | None]] = []
 
 
 class SearchPage(BaseModel):
@@ -96,6 +101,31 @@ def _abstract(inverted: dict[str, list[int]] | None) -> str | None:
     return " ".join(word for _, word in words) or None
 
 
+def _oa_locations(raw: dict[str, Any]) -> list[dict[str, str | None]]:
+    """Open-access copies with a direct PDF link. Repositories (such as arXiv or PubMed
+    Central) come before publishers: they are usually easier to download from."""
+    found: list[dict[str, str | None]] = []
+    seen: set[str] = set()
+    for location in raw.get("locations") or [raw.get("primary_location") or {}]:
+        url = (location or {}).get("pdf_url")
+        if not location.get("is_oa") or not isinstance(url, str) or url in seen:
+            continue
+        if not url.startswith(("https://", "http://")):
+            continue
+        seen.add(url)
+        source = location.get("source") or {}
+        found.append(
+            {
+                "url": url,
+                "kind": "repository" if source.get("type") == "repository" else "publisher",
+                "host": source.get("display_name"),
+                "version": location.get("version"),
+            }
+        )
+    found.sort(key=lambda location: location["kind"] != "repository")
+    return found[:MAX_OA_LOCATIONS]
+
+
 def to_work(raw: dict[str, Any]) -> Work | None:
     """None for a record without a title: our papers table needs one."""
     title = (raw.get("display_name") or "").strip()
@@ -118,6 +148,7 @@ def to_work(raw: dict[str, Any]) -> Work | None:
         venue=source.get("display_name"),
         type=raw.get("type"),
         abstract=_abstract(raw.get("abstract_inverted_index")),
+        oa_locations=_oa_locations(raw),
     )
 
 
