@@ -2,6 +2,9 @@ import { redirect } from "next/navigation"
 
 import { ApiError, apiFetch } from "@/lib/api"
 
+// The free API server can take up to a minute to wake; see lib/wake.ts.
+export const maxDuration = 60
+
 // GET /projects/<id>/bibtex: downloads the project's papers as a .bib file.
 // The API makes the file; this passes it on with the API's file name.
 export async function GET(

@@ -2,6 +2,9 @@ import { redirect } from "next/navigation"
 
 import { ApiError, apiJson } from "@/lib/api"
 
+// The free API server can take up to a minute to wake; see lib/wake.ts.
+export const maxDuration = 60
+
 // GET /papers/<id>/pdf: sends the browser to a private link to the PDF, valid for
 // five minutes. The file itself comes from storage, not through this server.
 export async function GET(
