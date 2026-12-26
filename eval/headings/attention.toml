@@ -1,0 +1,114 @@
+paper = "attention"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = ""
+notes = "3.2.1-3.2.3 are level 3 and not counted. 'Encoder:', 'Residual Dropout' etc. are run-in paragraph starts."
+
+[[heading]]
+page = 1
+level = 1
+text = "Abstract"
+
+[[heading]]
+page = 1
+level = 1
+text = "1 Introduction"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 Background"
+
+[[heading]]
+page = 2
+level = 1
+text = "3 Model Architecture"
+
+[[heading]]
+page = 2
+level = 2
+text = "3.1 Encoder and Decoder Stacks"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.2 Attention"
+
+[[heading]]
+page = 5
+level = 2
+text = "3.3 Position-wise Feed-Forward Networks"
+
+[[heading]]
+page = 5
+level = 2
+text = "3.4 Embeddings and Softmax"
+
+[[heading]]
+page = 5
+level = 2
+text = "3.5 Positional Encoding"
+
+[[heading]]
+page = 5
+level = 1
+text = "4 Why Self-Attention"
+
+[[heading]]
+page = 6
+level = 1
+text = "5 Training"
+
+[[heading]]
+page = 6
+level = 2
+text = "5.1 Training Data and Batching"
+
+[[heading]]
+page = 7
+level = 2
+text = "5.2 Hardware and Schedule"
+
+[[heading]]
+page = 7
+level = 2
+text = "5.3 Optimizer"
+
+[[heading]]
+page = 7
+level = 2
+text = "5.4 Regularization"
+
+[[heading]]
+page = 7
+level = 1
+text = "6 Results"
+
+[[heading]]
+page = 7
+level = 2
+text = "6.1 Machine Translation"
+
+[[heading]]
+page = 8
+level = 2
+text = "6.2 Model Variations"
+
+[[heading]]
+page = 8
+level = 2
+text = "6.3 English Constituency Parsing"
+
+[[heading]]
+page = 10
+level = 1
+text = "7 Conclusion"
+
+[[heading]]
+page = 10
+level = 1
+text = "References"
+
+[[heading]]
+page = 13
+level = 1
+text = "Attention Visualizations"

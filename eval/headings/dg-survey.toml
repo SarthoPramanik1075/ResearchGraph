@@ -1,0 +1,124 @@
+paper = "dg-survey"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = ""
+notes = "The abstract heading is run into its paragraph ('Abstract—'), so not counted. Level 3 (3.1.1 ...) and bold paragraph starts are not counted. Author biographies after the references are not headings."
+
+[[heading]]
+page = 1
+level = 1
+text = "1 INTRODUCTION"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 BACKGROUND"
+
+[[heading]]
+page = 2
+level = 2
+text = "2.1 A Brief History of Domain Generalization"
+
+[[heading]]
+page = 3
+level = 2
+text = "2.2 Problem Definition"
+
+[[heading]]
+page = 3
+level = 2
+text = "2.3 Related Topics"
+
+[[heading]]
+page = 4
+level = 2
+text = "2.4 Evaluation and Datasets"
+
+[[heading]]
+page = 7
+level = 1
+text = "3 METHODOLOGIES: A SURVEY"
+
+[[heading]]
+page = 7
+level = 2
+text = "3.1 Domain Alignment"
+
+[[heading]]
+page = 9
+level = 2
+text = "3.2 Meta-Learning"
+
+[[heading]]
+page = 10
+level = 2
+text = "3.3 Data Augmentation"
+
+[[heading]]
+page = 12
+level = 2
+text = "3.4 Ensemble Learning"
+
+[[heading]]
+page = 13
+level = 2
+text = "3.5 Network Architecture Design"
+
+[[heading]]
+page = 13
+level = 2
+text = "3.6 Self-Supervised Learning"
+
+[[heading]]
+page = 13
+level = 2
+text = "3.7 Learning Disentangled Representations"
+
+[[heading]]
+page = 14
+level = 2
+text = "3.8 Invariant Risk Minimization"
+
+[[heading]]
+page = 14
+level = 2
+text = "3.9 Training Heuristics"
+
+[[heading]]
+page = 14
+level = 2
+text = "3.10 Side Information"
+
+[[heading]]
+page = 14
+level = 2
+text = "3.11 Transfer Learning"
+
+[[heading]]
+page = 15
+level = 1
+text = "4 FUTURE RESEARCH DIRECTIONS"
+
+[[heading]]
+page = 15
+level = 2
+text = "4.1 Model"
+
+[[heading]]
+page = 15
+level = 2
+text = "4.2 Learning"
+
+[[heading]]
+page = 16
+level = 2
+text = "4.3 Benchmarks"
+
+[[heading]]
+page = 16
+level = 1
+text = "5 CONCLUSION"
+
+[[heading]]
+page = 16
+level = 1
+text = "REFERENCES"

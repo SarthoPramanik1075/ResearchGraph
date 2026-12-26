@@ -1,0 +1,104 @@
+paper = "progress"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = ""
+notes = "'CCS CONCEPTS' and 'KEYWORDS' as in ontology. Several sub-section headings wrap onto two lines."
+
+[[heading]]
+page = 1
+level = 1
+text = "ABSTRACT"
+
+[[heading]]
+page = 1
+level = 1
+text = "CCS CONCEPTS"
+
+[[heading]]
+page = 1
+level = 1
+text = "KEYWORDS"
+
+[[heading]]
+page = 1
+level = 1
+text = "1 INTRODUCTION"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 RESEARCH METHOD"
+
+[[heading]]
+page = 2
+level = 2
+text = "2.1 Collecting Reproducible Papers"
+
+[[heading]]
+page = 3
+level = 2
+text = "2.2 Evaluation Methodology"
+
+[[heading]]
+page = 4
+level = 1
+text = "3 VALIDATION AGAINST BASELINES"
+
+[[heading]]
+page = 4
+level = 2
+text = "3.1 Collaborative Memory Networks (CMN)"
+
+[[heading]]
+page = 4
+level = 2
+text = "3.2 Metapath based Context for RECommendation (MCRec)"
+
+[[heading]]
+page = 5
+level = 2
+text = "3.3 Collaborative Variational Autoencoder (CVAE)"
+
+[[heading]]
+page = 5
+level = 2
+text = "3.4 Collaborative Deep Learning (CDL)"
+
+[[heading]]
+page = 6
+level = 2
+text = "3.5 Neural Collaborative Filtering (NCF)"
+
+[[heading]]
+page = 6
+level = 2
+text = "3.6 Spectral Collaborative Filtering (SpectralCF)"
+
+[[heading]]
+page = 7
+level = 2
+text = "3.7 Variational Autoencoders for Collaborative Filtering (Mult-VAE)"
+
+[[heading]]
+page = 8
+level = 1
+text = "4 DISCUSSION"
+
+[[heading]]
+page = 8
+level = 2
+text = "4.1 Reproducibility and Scalability"
+
+[[heading]]
+page = 8
+level = 2
+text = "4.2 Progress Assessment"
+
+[[heading]]
+page = 9
+level = 1
+text = "5 SUMMARY"
+
+[[heading]]
+page = 9
+level = 1
+text = "REFERENCES"

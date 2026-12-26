@@ -1,0 +1,184 @@
+paper = "lost-dg"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = ""
+notes = "'Broader impact' is unnumbered. 'Model selection method: ...' lines in appendix B are level 3."
+
+[[heading]]
+page = 1
+level = 1
+text = "Abstract"
+
+[[heading]]
+page = 1
+level = 1
+text = "1 Introduction"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 The problem of domain generalization"
+
+[[heading]]
+page = 3
+level = 1
+text = "3 Model selection as part of the learning problem"
+
+[[heading]]
+page = 4
+level = 2
+text = "3.1 Three model selection methods"
+
+[[heading]]
+page = 4
+level = 2
+text = "3.2 Considerations from the literature"
+
+[[heading]]
+page = 5
+level = 1
+text = "4 DomainBed: A PyTorch testbed for domain generalization"
+
+[[heading]]
+page = 5
+level = 2
+text = "4.1 Datasets"
+
+[[heading]]
+page = 6
+level = 2
+text = "4.2 Algorithms"
+
+[[heading]]
+page = 6
+level = 2
+text = "4.3 Implementation choices for realistic evaluation"
+
+[[heading]]
+page = 7
+level = 1
+text = "5 Experiments"
+
+[[heading]]
+page = 7
+level = 2
+text = "5.1 Results"
+
+[[heading]]
+page = 7
+level = 1
+text = "6 Outlook"
+
+[[heading]]
+page = 9
+level = 1
+text = "Broader impact"
+
+[[heading]]
+page = 9
+level = 1
+text = "References"
+
+[[heading]]
+page = 14
+level = 1
+text = "A A decade of literature on domain generalization"
+
+[[heading]]
+page = 14
+level = 2
+text = "A.1 Learning invariant features"
+
+[[heading]]
+page = 14
+level = 2
+text = "A.2 Sharing parameters"
+
+[[heading]]
+page = 15
+level = 2
+text = "A.3 Meta-learning"
+
+[[heading]]
+page = 15
+level = 2
+text = "A.4 Augmenting data"
+
+[[heading]]
+page = 15
+level = 2
+text = "A.5 Previous state-of-the-art numbers"
+
+[[heading]]
+page = 17
+level = 1
+text = "B Domain generalization accuracies per algorithm, dataset, and domain"
+
+[[heading]]
+page = 17
+level = 2
+text = "B.1 Colored MNIST"
+
+[[heading]]
+page = 18
+level = 2
+text = "B.2 Rotated MNIST"
+
+[[heading]]
+page = 19
+level = 2
+text = "B.3 VLCS"
+
+[[heading]]
+page = 20
+level = 2
+text = "B.4 PACS"
+
+[[heading]]
+page = 21
+level = 2
+text = "B.5 Office-Home"
+
+[[heading]]
+page = 22
+level = 2
+text = "B.6 TerraIncognita"
+
+[[heading]]
+page = 23
+level = 2
+text = "B.7 DomainNet"
+
+[[heading]]
+page = 24
+level = 1
+text = "C Dataset details"
+
+[[heading]]
+page = 25
+level = 1
+text = "D Model architectures, hyperparameter spaces, and other training details"
+
+[[heading]]
+page = 25
+level = 2
+text = "D.1 Architectures"
+
+[[heading]]
+page = 26
+level = 2
+text = "D.2 Hyperparameters"
+
+[[heading]]
+page = 26
+level = 2
+text = "D.3 Other training details"
+
+[[heading]]
+page = 27
+level = 1
+text = "E Adding new datasets and algorithms to our framework"
+
+[[heading]]
+page = 27
+level = 2
+text = "E.1 Extension to UDA"
