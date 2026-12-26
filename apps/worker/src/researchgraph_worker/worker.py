@@ -105,6 +105,8 @@ def run(
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    # httpx logs every request with its full address (user IDs in storage paths): too noisy.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = load_settings()
     stop = threading.Event()
 
