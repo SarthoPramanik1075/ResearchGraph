@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 
 import { createClient } from "@/lib/supabase/server"
+import { isStarting, WAKE_LIMIT_MS, waitUntilAwake } from "@/lib/wake"
 
 // Calls our API from the server, as the signed-in user. Never import this in
 // browser code: API_URL and the token stay on the server.
@@ -22,17 +23,33 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
   const token = data.session?.access_token
   if (!token) throw new ApiError(401, "Please sign in.")
 
-  let response: Response
-  try {
-    response = await fetch(`${process.env.API_URL}${path}`, {
+  const baseUrl = process.env.API_URL ?? ""
+  const deadline = Date.now() + WAKE_LIMIT_MS
+  const send = () =>
+    fetch(`${baseUrl}${path}`, {
       ...init,
       headers: { ...init.headers, Authorization: `Bearer ${token}` },
       cache: "no-store",
-      // The free API server sleeps when unused and can take a minute to wake.
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(55_000),
     })
+
+  let response: Response | null = null
+  try {
+    response = await send()
   } catch {
-    throw new ApiError(0, "The server can't be reached right now.")
+    // No answer at all: usually the free server is asleep. Handled below.
+  }
+  // While the free server starts, Render refuses the request before it reaches
+  // the API, so sending it again after the API wakes can't do anything twice.
+  if (!response || isStarting(response.status)) {
+    if (!(await waitUntilAwake(baseUrl, deadline))) {
+      throw new ApiError(0, "The server is still starting. Please try again in a minute.")
+    }
+    try {
+      response = await send()
+    } catch {
+      throw new ApiError(0, "The server can't be reached right now.")
+    }
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null)

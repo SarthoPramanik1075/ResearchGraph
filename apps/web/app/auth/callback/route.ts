@@ -4,6 +4,9 @@ import { ApiError, apiFetch } from "@/lib/api"
 import { safeNext } from "@/lib/safe-next"
 import { createClient } from "@/lib/supabase/server"
 
+// The free API server can take up to a minute to wake; see lib/wake.ts.
+export const maxDuration = 60
+
 // Google or GitHub sends people here after they agree to sign in, with a
 // one-time code that we exchange for a session.
 export async function GET(request: NextRequest) {

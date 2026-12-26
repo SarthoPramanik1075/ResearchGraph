@@ -8,6 +8,9 @@ import { redirectIfSignedOut } from "@/lib/api"
 import { getProjects } from "@/lib/projects"
 import { createClient } from "@/lib/supabase/server"
 
+// The free API server can take up to a minute to wake; see lib/wake.ts.
+export const maxDuration = 60
+
 // The (app) folder groups pages that share this layout. Its name is not part
 // of the URL: app/(app)/tools/page.tsx is served at /tools.
 export default async function AppLayout({

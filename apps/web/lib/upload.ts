@@ -1,6 +1,7 @@
 "use client"
 
 import { createClient } from "@/lib/supabase/client"
+import { isStarting, WAKE_LIMIT_MS, waitUntilAwake } from "@/lib/wake"
 
 // Files go from the browser straight to the API, because the website's host
 // (Vercel) refuses requests over 4.5 MB. The API checks everything again.
@@ -25,9 +26,9 @@ export async function uploadPdf<T>(path: string, file: File): Promise<T> {
   // The next page you open sends you to the login page; here we just say so.
   if (!token) throw new UploadError(SESSION_ENDED)
 
-  let response: Response
-  try {
-    response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? ""
+  const send = () =>
+    fetch(`${baseUrl}${path}`, {
       method: "POST",
       body: file,
       headers: {
@@ -37,10 +38,25 @@ export async function uploadPdf<T>(path: string, file: File): Promise<T> {
         "X-File-Name": encodeURIComponent(file.name),
       },
     })
+
+  let response: Response | null = null
+  try {
+    response = await send()
   } catch {
-    throw new UploadError(
-      "The server can't be reached. It may be waking up: try again in a minute."
-    )
+    // No answer: usually the free server is asleep. Handled below.
+  }
+  // While it starts, the request never reaches the API, so sending it again is safe.
+  if (!response || isStarting(response.status)) {
+    if (!(await waitUntilAwake(baseUrl, Date.now() + WAKE_LIMIT_MS))) {
+      throw new UploadError(
+        "The server is still starting. Please try again in a minute."
+      )
+    }
+    try {
+      response = await send()
+    } catch {
+      throw new UploadError("The server can't be reached. Please try again.")
+    }
   }
   if (response.status === 401) throw new UploadError(SESSION_ENDED)
   if (response.status === 403)
