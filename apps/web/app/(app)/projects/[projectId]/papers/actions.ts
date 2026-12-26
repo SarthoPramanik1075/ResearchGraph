@@ -184,3 +184,19 @@ export async function removePdf(
   refresh(projectId)
   return { error: null }
 }
+
+/** Puts the paper in line to be read (again): Retry, Read, or Read again. */
+export async function processPaper(
+  projectId: string,
+  paperId: string
+): Promise<{ error: string | null }> {
+  try {
+    await apiJson(`/papers/${encodeURIComponent(paperId)}/process`, "POST")
+  } catch (error) {
+    return {
+      error: message(error, "That didn't work. Please try again."),
+    }
+  }
+  refresh(projectId)
+  return { error: null }
+}
