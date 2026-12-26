@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
+import httpx
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -18,12 +19,25 @@ from .helpers import (
     FakeOpenAlexServer,
     FakeStorageServer,
     headers_for,
+    sample_work,
 )
 
 ROOT = Path(__file__).parents[3]
-TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:54329/postgres"
-)
+
+
+def _test_database_url() -> str:
+    """From the environment, or from .env (it holds the local postgres password)."""
+    if url := os.environ.get("TEST_DATABASE_URL"):
+        return url
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("TEST_DATABASE_URL="):
+                return line.split("=", 1)[1].strip()
+    return "postgresql://127.0.0.1:5432/researchgraph_test"
+
+
+TEST_DATABASE_URL = _test_database_url()
 
 
 @pytest.fixture(scope="session")
@@ -33,12 +47,11 @@ def database_url() -> str:
         connection = psycopg.connect(TEST_DATABASE_URL, autocommit=True, connect_timeout=3)
     except psycopg.OperationalError as error:
         pytest.fail(
-            "The test database is not running. Start it with:\n"
-            "  docker compose --profile test up -d postgres-test\n"
-            f"({error})",
+            f"The test database is not running. Start it with:\n  scripts/test-db.sh\n({error})",
             pytrace=False,
         )
     with connection:
+        connection.execute("drop extension if exists pgmq cascade")
         connection.execute("drop schema if exists public cascade")
         connection.execute("drop schema if exists auth cascade")
         connection.execute("create schema public")
@@ -104,3 +117,10 @@ def new_user(database_url):
         return headers_for(user_id)
 
     return create
+
+
+@pytest.fixture
+def knows_resnet(openalex):
+    """OpenAlex answers every request with the ResNet paper."""
+    openalex.reply = lambda request: httpx.Response(200, json=sample_work())
+    return openalex

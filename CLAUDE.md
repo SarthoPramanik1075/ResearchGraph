@@ -67,7 +67,7 @@ conflicting-findings detection, author graph, numerical results comparison.
 | Auth + file storage | Supabase Auth + Supabase Storage |
 | PDF parsing | PyMuPDF (text, positions, heading detection for sections) |
 | LLM | One hosted LLM API with JSON-schema output, behind a thin `llm/` wrapper so the provider can be swapped |
-| Local dev | Hosted Supabase dev project + Supabase CLI; a local Postgres (Homebrew) for tests. No Docker |
+| Local dev | Hosted Supabase dev project + Supabase CLI; local PostgreSQL 17 (EnterpriseDB installer) with pgmq for tests. No Docker |
 | Hosting | Vercel (frontend); Render (API); worker on the developer's Mac until 5 real users, then a small paid server |
 
 Rules:

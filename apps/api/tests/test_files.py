@@ -2,11 +2,9 @@
 
 import hashlib
 
-import httpx
 import psycopg
-import pytest
 
-from .helpers import make_pdf, sample_work
+from .helpers import make_pdf
 from .test_projects import create
 from .test_search_and_papers import add
 
@@ -16,12 +14,6 @@ RESNET_PAGE = make_pdf(
     "Kaiming He  Xiangyu Zhang  Shaoqing Ren  Jian Sun",
 )
 OWN_NOTES = make_pdf("Some notes of my own", title="Notes on residual networks")
-
-
-@pytest.fixture
-def knows_resnet(openalex):
-    openalex.reply = lambda request: httpx.Response(200, json=sample_work())
-    return openalex
 
 
 def upload(api, headers, project_id, data, name="paper.pdf"):

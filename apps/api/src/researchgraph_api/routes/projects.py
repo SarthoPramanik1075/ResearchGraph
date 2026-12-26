@@ -100,7 +100,7 @@ def delete_project(project_id: UUID, request: Request, user: CurrentUser, db: Da
         for row in db.execute(
             """select f.storage_path from paper_files f join papers p on p.id = f.paper_id
                join projects pr on pr.id = p.project_id
-               where pr.id = %s and pr.owner_id = %s""",
+               where pr.id = %s and pr.owner_id = %s and f.storage_path is not null""",
             [project_id, user.id],
         )
     ]

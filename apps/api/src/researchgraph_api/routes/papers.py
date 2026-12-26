@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 from researchgraph_api.deps import CurrentUser, Database
 from researchgraph_api.identifiers import Identifier, parse_identifier
 from researchgraph_api.openalex import OpenAlex
+from researchgraph_api.processing import send_job
 from researchgraph_api.routes.projects import NOT_FOUND
 from researchgraph_api.storage import delete_unused_files
 from researchgraph_api.tags import Tags
@@ -63,11 +64,22 @@ class Paper(BaseModel):
     source: str
     created_at: datetime
     has_pdf: bool
+    # Phase 2: where the paper is in the background pipeline.
+    status: str
+    status_reason: str | None
+    page_count: int | None
+    section_count: int | None
 
 
 COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
               abstract, tags, source, created_at,
-              exists (select 1 from paper_files f where f.paper_id = papers.id) as has_pdf"""
+              exists (select 1 from paper_files f where f.paper_id = papers.id) as has_pdf,
+              status, status_reason,
+              (select t.page_count from paper_files f join paper_texts t on t.sha256 = f.sha256
+               where f.paper_id = papers.id) as page_count,
+              (select jsonb_array_length(t.sections) from paper_files f
+               join paper_texts t on t.sha256 = f.sha256
+               where f.paper_id = papers.id) as section_count"""
 
 
 def check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:
@@ -127,8 +139,8 @@ def insert_paper(
         with db.transaction():
             row = db.execute(
                 f"""insert into papers (project_id, openalex_id, doi, arxiv_id, title, authors,
-                                        year, venue, type, abstract, tags, source)
-                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                        year, venue, type, abstract, tags, source, status)
+                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'queued')
                     returning {COLUMNS}""",
                 [
                     project_id,
@@ -145,9 +157,12 @@ def insert_paper(
                     source,
                 ],
             ).fetchone()
+            assert row is not None
+            # A new paper goes straight in line: the worker reads its PDF or looks for
+            # a free one. Same savepoint, so there is never a job without a paper.
+            send_job(db, row["id"])
     except UniqueViolation:
         return None
-    assert row is not None
     return Paper(**row)
 
 
@@ -187,7 +202,10 @@ def remove_paper(paper_id: UUID, request: Request, user: CurrentUser, db: Databa
     # deleted from storage only if no other paper uses it.
     paths = [
         r["storage_path"]
-        for r in db.execute("select storage_path from paper_files where paper_id = %s", [paper_id])
+        for r in db.execute(
+            "select storage_path from paper_files where paper_id = %s and storage_path is not null",
+            [paper_id],
+        )
     ]
     db.execute("delete from papers where id = %s", [paper_id])
     delete_unused_files(db, request.app.state.storage, paths)

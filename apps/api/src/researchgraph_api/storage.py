@@ -68,7 +68,13 @@ class Storage:
 
 
 def delete_unused_files(db: Connection, storage: Storage, paths: list[str]) -> None:
-    """After rows of paper_files were deleted: delete the files no paper points to any more."""
+    """After rows of paper_files were deleted or changed: delete the files, and the text read
+    from them, that no paper points to any more."""
+    db.execute(
+        """delete from paper_texts t
+           where not exists (select 1 from paper_files f where f.sha256 = t.sha256)"""
+    )
+    paths = [path for path in paths if path]
     if not paths:
         return
     still_used = {

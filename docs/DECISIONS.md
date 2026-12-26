@@ -315,7 +315,10 @@ and search use the database, which is separate.
   section is stored:** empty is better than wrong. Accuracy is measured on the 10 eval papers
   in Phase 2. No one-off comparison with GROBID.
 - **No Docker:** without Redis and GROBID it is only needed for the test database, which moves
-  to Postgres from Homebrew (much lighter on 8 GB).
+  to a local Postgres (much lighter on 8 GB).
+  **Update 2026-12-26:** Homebrew has no ready-made Postgres for macOS 14 and would compile it
+  for 1–2 hours, so the tests use the PostgreSQL 17.6 already installed on the Mac
+  (EnterpriseDB installer) with pgmq 1.5.1 added. Same major version as Supabase (17.12).
 
 ## 2026-12-25 — Phase 2: free PDFs are read, not stored; the viewer fetches them on demand
 

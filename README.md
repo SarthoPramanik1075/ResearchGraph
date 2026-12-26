@@ -45,10 +45,13 @@ You need [uv](https://docs.astral.sh/uv/), which manages Python packages.
 
 ```bash
 uv sync                                            # install everything
-docker compose --profile test up -d postgres-test  # empty database for the API tests (until Phase 2 moves it to Homebrew)
+scripts/test-db.sh                                 # prepare the test database (PostgreSQL 17 + pgmq)
 uv run pytest                                      # run the tests
 uv run ruff check .  # check code style
 ```
+
+The tests use the local PostgreSQL 17 from the EnterpriseDB installer, with pgmq 1.5.1 (the same
+versions as Supabase). Set `TEST_DATABASE_URL` in `.env` first; see `.env.example`.
 
 - `packages/schema`: the shape of the data extracted from a paper. After changing it, run
   `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
