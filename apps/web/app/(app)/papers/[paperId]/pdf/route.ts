@@ -2,8 +2,9 @@ import { redirect } from "next/navigation"
 
 import { ApiError, apiJson } from "@/lib/api"
 
-// The free API server can take up to a minute to wake; see lib/wake.ts.
-export const maxDuration = 60
+// The free API server can take over a minute to wake; see lib/wake.ts.
+// Waking (up to 100 s) plus one request (up to 40 s). Vercel's free plan allows 300.
+export const maxDuration = 150
 
 // GET /papers/<id>/pdf: sends the browser to a private link to the PDF, valid for
 // five minutes. The file itself comes from storage, not through this server.

@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation"
 
 import { createClient } from "@/lib/supabase/server"
-import { isStarting, WAKE_LIMIT_MS, waitUntilAwake } from "@/lib/wake"
+import {
+  isStarting,
+  REQUEST_LIMIT_MS,
+  WAKE_LIMIT_MS,
+  waitUntilAwake,
+} from "@/lib/wake"
 
 // Calls our API from the server, as the signed-in user. Never import this in
 // browser code: API_URL and the token stay on the server.
@@ -34,17 +39,18 @@ export async function apiFetch(
 
   const baseUrl = process.env.API_URL ?? ""
   const deadline = Date.now() + WAKE_LIMIT_MS
-  const send = () =>
+  const send = (limit: number) =>
     fetch(`${baseUrl}${path}`, {
       ...init,
       headers: { ...init.headers, Authorization: `Bearer ${token}` },
       cache: "no-store",
-      signal: AbortSignal.timeout(55_000),
+      signal: AbortSignal.timeout(limit),
     })
 
   let response: Response | null = null
   try {
-    response = await send()
+    // Render may hold this first request while the API wakes: allow the whole wait.
+    response = await send(WAKE_LIMIT_MS)
   } catch {
     // No answer at all: usually the free server is asleep. Handled below.
   }
@@ -55,7 +61,7 @@ export async function apiFetch(
       throw new ApiError(0, "The server is still starting. Please try again in a minute.")
     }
     try {
-      response = await send()
+      response = await send(REQUEST_LIMIT_MS)
     } catch {
       throw new ApiError(0, "The server can't be reached right now.")
     }
