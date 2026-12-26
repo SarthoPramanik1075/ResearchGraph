@@ -18,21 +18,33 @@ export async function GET(request: NextRequest) {
 
   if (!code) return goTo("/login?error=sign-in-failed")
   const supabase = await createClient()
-  const { error } = await supabase.auth.exchangeCodeForSession(
+  const { data, error } = await supabase.auth.exchangeCodeForSession(
     code,
     flowId ? { flowId } : undefined
   )
-  if (error) return goTo("/login?error=sign-in-failed")
+  if (error || !data.session) {
+    console.error("Sign-in: exchanging the code failed:", error?.message)
+    return goTo("/login?error=sign-in-failed")
+  }
 
   // Ask our API whether this person is invited, before showing any page.
+  // The new token goes along directly: it isn't readable from cookies yet.
   try {
-    await apiFetch("/me")
+    await apiFetch("/me", {}, data.session.access_token)
   } catch (error) {
+    const status = error instanceof ApiError ? error.status : -1
+    // Shows in the host's logs; never includes the token.
+    console.error(
+      `Sign-in: the API check failed with status ${status}:`,
+      error instanceof Error ? error.message : error
+    )
     await supabase.auth.signOut()
     const reason =
-      error instanceof ApiError && error.status === 403
+      status === 403
         ? "not-invited"
-        : "unavailable"
+        : status === 401
+          ? "sign-in-failed"
+          : "unavailable"
     return goTo(`/login?error=${reason}`)
   }
   return goTo(safeNext(params.get("next")))
