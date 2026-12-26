@@ -27,6 +27,7 @@ Then open http://localhost:3000 and sign in. These pages exist only while develo
 - [docs/PLAN.md](docs/PLAN.md): plan for the current phase
 - [docs/EVAL_PHASE0.md](docs/EVAL_PHASE0.md): results of the extraction test
 - [docs/DECISIONS.md](docs/DECISIONS.md): important decisions and the reasons for them
+- [docs/DEPLOY.md](docs/DEPLOY.md): how to put the website and API online
 
 ## Run the API
 

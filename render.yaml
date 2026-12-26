@@ -1,0 +1,41 @@
+# Render reads this file to create the API service ("Blueprint").
+# Secret values are not here: Render asks for them in its dashboard (sync: false).
+services:
+  - type: web
+    name: researchgraph-api
+    runtime: python
+    plan: free
+    # Closest Render region to our Supabase database (Tokyo).
+    region: singapore
+    # Render adds uv because uv.lock is in the repository root.
+    # Installs only the API and its libraries, not the worker or test tools.
+    buildCommand: uv sync --locked --no-dev --package researchgraph-api
+    startCommand: uv run --no-sync --package researchgraph-api uvicorn researchgraph_api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    # Rebuild only when the API or its install files change.
+    buildFilter:
+      paths:
+        - apps/api/**
+        - pyproject.toml
+        - uv.lock
+        - render.yaml
+      ignoredPaths:
+        - apps/api/tests/**
+    envVars:
+      # Render needs the full version; the same as on the development Mac.
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_EMAILS
+        sync: false
+      - key: OPENALEX_API_KEY
+        sync: false
+      # The website's public address, e.g. https://researchgraph.vercel.app
+      - key: WEB_ORIGIN
+        sync: false
