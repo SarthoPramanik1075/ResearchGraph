@@ -30,6 +30,24 @@ export type Paper = Work & {
   source: "search" | "id" | "bibtex" | "pdf"
   created_at: string
   has_pdf: boolean
+  status: PaperStatus
+  /** Why it failed, or why there is nothing to read, in words for the user. */
+  status_reason: string | null
+  /** Known once the PDF has been read. */
+  page_count: number | null
+  section_count: number | null
+}
+
+/** Where a paper is in the background reading. */
+export type PaperStatus =
+  "none" | "queued" | "fetching" | "reading" | "ready" | "failed"
+
+/** The background worker: on or off, and how many of my papers wait for it. */
+export type Processing = { worker_online: boolean; waiting: number }
+
+/** Papers the worker still has to finish. */
+export function isWaiting(paper: Pick<Paper, "status">) {
+  return ["queued", "fetching", "reading"].includes(paper.status)
 }
 
 /** The publication types the search can filter by, as OpenAlex names them. */

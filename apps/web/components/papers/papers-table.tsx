@@ -4,6 +4,7 @@ import { useState } from "react"
 import { SearchX, X } from "lucide-react"
 
 import { PaperMenu } from "@/components/papers/paper-menu"
+import { PaperStatus } from "@/components/papers/paper-status"
 import { PaperTitleLink } from "@/components/papers/paper-title-link"
 import { PdfCell } from "@/components/papers/pdf-cell"
 import { EmptyState } from "@/components/states/empty-state"
@@ -18,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatAuthors, type Paper } from "@/lib/paper-format"
+import { formatAuthors, isWaiting, type Paper } from "@/lib/paper-format"
 
 function matches(paper: Paper, filter: string) {
   const words = filter.toLocaleLowerCase().split(/\s+/).filter(Boolean)
@@ -38,6 +39,7 @@ export function PapersTable({
 }) {
   const [filter, setFilter] = useState("")
   const shown = papers.filter((paper) => matches(paper, filter))
+  const waiting = papers.filter(isWaiting).length
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,6 +62,8 @@ export function PapersTable({
           : papers.length === 1
             ? "1 paper"
             : `${papers.length} papers`}
+        {/* Also tells screen readers when reading finishes. */}
+        {waiting > 0 && ` · ${waiting} waiting to be read`}
       </p>
 
       {shown.length === 0 ? (
@@ -82,6 +86,7 @@ export function PapersTable({
               <TableHead className="text-right">Year</TableHead>
               <TableHead>Tags</TableHead>
               <TableHead>PDF</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -125,6 +130,9 @@ export function PapersTable({
                 </TableCell>
                 <TableCell className="align-top">
                   <PdfCell paper={paper} />
+                </TableCell>
+                <TableCell className="align-top">
+                  <PaperStatus projectId={projectId} paper={paper} />
                 </TableCell>
                 <TableCell className="w-0 align-top">
                   <PaperMenu projectId={projectId} paper={paper} />

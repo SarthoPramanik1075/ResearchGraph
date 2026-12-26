@@ -1,9 +1,10 @@
 "use client"
 
 import { useActionState, useState, useTransition } from "react"
-import { FileX, MoreVertical, Tag, Trash2 } from "lucide-react"
+import { FileX, MoreVertical, RotateCw, Tag, Trash2 } from "lucide-react"
 
 import {
+  processPaper,
   removePaper,
   removePdf,
   setTags,
@@ -47,7 +48,16 @@ export function PaperMenu({
   const [removing, setRemoving] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
   const [removingPdf, setRemovingPdf] = useState(false)
+  const [readError, setReadError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  function readAgain() {
+    startTransition(async () => {
+      const { error } = await processPaper(projectId, paper.id)
+      // The menu is closed by then, so the message gets its own small dialog.
+      if (error) setReadError(error)
+    })
+  }
 
   function confirmRemovePdf() {
     startTransition(async () => {
@@ -81,6 +91,11 @@ export function PaperMenu({
           <DropdownMenuItem onSelect={() => setTagging(true)}>
             <Tag aria-hidden /> Edit tags
           </DropdownMenuItem>
+          {paper.has_pdf && paper.status === "ready" && (
+            <DropdownMenuItem disabled={pending} onSelect={readAgain}>
+              <RotateCw aria-hidden /> Read again
+            </DropdownMenuItem>
+          )}
           {paper.has_pdf && (
             <DropdownMenuItem
               onSelect={() => {
@@ -115,6 +130,21 @@ export function PaperMenu({
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={readError !== null}
+        onOpenChange={(open) => !open && setReadError(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>The paper wasn&rsquo;t queued</AlertDialogTitle>
+            <AlertDialogDescription>{readError}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Close</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={removingPdf} onOpenChange={setRemovingPdf}>
         <AlertDialogContent>
