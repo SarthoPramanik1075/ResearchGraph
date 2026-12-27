@@ -13,9 +13,10 @@ from fastapi import APIRouter, HTTPException, Response
 from psycopg import Connection
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from researchgraph_schema import FIELD_NAMES
-from researchgraph_schema.quotes import check_quote
+from researchgraph_schema.quotes import check_quote, locate
 
 from researchgraph_api.deps import CurrentUser, Database
+from researchgraph_api.highlight import Box, boxes
 from researchgraph_api.processing import queue_paper
 from researchgraph_api.routes.papers import COLUMNS, Paper, owned_paper, touch
 
@@ -58,6 +59,9 @@ class Item(BaseModel):
     # True when the user changed an item the AI wrote.
     edited: bool
     updated_at: datetime
+    # Where to highlight the quote on its page: [left, top, right, bottom] as fractions of
+    # the page. Empty when the quote's place isn't known.
+    boxes: list[Box] = []
 
 
 ITEM_COLUMNS = """id, field, position, value, quote, page, section, evidence,
@@ -115,7 +119,36 @@ def list_items(paper_id: UUID, user: CurrentUser, db: Database) -> list[Item]:
             order by array_position(%s::text[], field), position, created_at""",
         [paper_id, list(FIELD_NAMES)],
     ).fetchall()
-    return [Item(**row) for row in rows]
+    items = [Item(**row) for row in rows]
+    _add_boxes(db, paper_id, items)
+    return items
+
+
+def _add_boxes(db: Connection, paper_id: UUID, items: list[Item]) -> None:
+    """Highlight boxes for items whose quote was found. A quote the user typed is found
+    here, by the same rule the worker uses for the AI's quotes."""
+    wanted = [i for i in items if i.quote and i.page and i.evidence != "unverified"]
+    if not wanted:
+        return
+    text = db.execute(
+        """select t.pages, t.lines from paper_texts t
+           join paper_files f on f.sha256 = t.sha256 where f.paper_id = %s""",
+        [paper_id],
+    ).fetchone()
+    if text is None:
+        return
+    pages, lines = text["pages"], text["lines"]
+    for item in wanted:
+        if item.page > len(pages):
+            continue
+        page = pages[item.page - 1]
+        span = (item.quote_start, item.quote_end)
+        if span[0] is None or span[1] is None:
+            found = locate(item.quote, page["text"])
+            if found is None:
+                continue
+            span = found
+        item.boxes = boxes(lines, item.page, span[0], span[1], page["width"], page["height"])
 
 
 @router.post("/papers/{paper_id}/items", status_code=201)

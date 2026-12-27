@@ -31,11 +31,16 @@ export function PaperStatus({
       )
     case "fetching":
     case "reading":
+    case "extracting":
       return (
         <Cell>
           <Badge variant="outline">
             <Loader2 aria-hidden className="motion-safe:animate-spin" />
-            {paper.status === "fetching" ? "Finding PDF…" : "Reading…"}
+            {paper.status === "fetching"
+              ? "Finding PDF…"
+              : paper.status === "extracting"
+                ? "Extracting…"
+                : "Reading…"}
           </Badge>
         </Cell>
       )
@@ -93,11 +98,32 @@ function ReadyDetails({ paper }: { paper: Paper }) {
       ) : (
         `${sections} sections`
       )}
+      {extractionNote(paper) && <> · {extractionNote(paper)}</>}
     </p>
   )
 }
 
-function ProcessButton({
+/** One short line on the AI step; the full reason is on the paper's page. */
+function extractionNote(paper: Paper) {
+  switch (paper.extraction) {
+    case "done":
+      return paper.item_count === 1 ? "1 item" : `${paper.item_count} items`
+    case "private":
+      return "not sent to the AI"
+    case "over_quota":
+      return "monthly AI limit reached"
+    case "mismatch":
+      return "PDF may not be this paper"
+    case "waiting":
+      return "waiting for the AI"
+    case "failed":
+      return "extraction failed"
+    default:
+      return null
+  }
+}
+
+export function ProcessButton({
   projectId,
   paper,
   label,

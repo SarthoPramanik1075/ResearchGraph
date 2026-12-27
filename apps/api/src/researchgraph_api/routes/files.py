@@ -8,12 +8,14 @@ import hashlib
 from urllib.parse import unquote
 from uuid import UUID
 
+import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from psycopg import Connection
 from pydantic import BaseModel
 from researchgraph_schema.limits import papers_per_month
 from starlette.concurrency import run_in_threadpool
 
+from researchgraph_api.db import transaction
 from researchgraph_api.deps import CurrentUser, Database
 from researchgraph_api.openalex import OpenAlex, OpenAlexError
 from researchgraph_api.pdfs import (
@@ -37,6 +39,8 @@ from researchgraph_api.routes.papers import (
 from researchgraph_api.storage import LINK_SECONDS, Storage, delete_unused_files
 
 router = APIRouter(tags=["files"])
+# The worker reads free copies up to this size (free_pdfs.MAX_BYTES).
+MAX_FREE_COPY_BYTES = 20 * 1024 * 1024
 
 
 class Usage(BaseModel):
@@ -198,6 +202,52 @@ def pdf_link(paper_id: UUID, request: Request, user: CurrentUser, db: Database) 
         raise HTTPException(404, "This paper's PDF isn't stored here. Open the free copy instead.")
     storage: Storage = request.app.state.storage
     return PdfLink(url=storage.signed_url(row["storage_path"]), expires_in=LINK_SECONDS)
+
+
+NO_FREE_COPY = "This paper has no free copy here."
+FREE_COPY_DOWN = "The free copy can't be fetched right now. Try again, or open it on its own site."
+FREE_COPY_CHANGED = "The free copy online has changed since it was read. Press Read again."
+
+
+@router.get("/papers/{paper_id}/free-copy")
+def free_copy(paper_id: UUID, request: Request, user: CurrentUser) -> Response:
+    """The free copy that was read, fetched again and passed through without being stored
+    (Phase 2: we don't keep free copies). Sites like arXiv don't let browsers load their
+    PDFs into another site, so the viewer gets it from here.
+
+    Only if it is still the same file: the highlights point at the file that was read."""
+    # Not the Database dependency: that would hold a connection during the download.
+    with transaction(request.app.state.pool) as db:
+        owned_paper(db, paper_id, user.id)
+        row = db.execute(
+            "select source_url, sha256, origin from paper_files where paper_id = %s",
+            [paper_id],
+        ).fetchone()
+    if row is None or row["origin"] != "open_access" or not row["source_url"]:
+        raise HTTPException(404, NO_FREE_COPY)
+    try:
+        data = _download(request.app.state.web, row["source_url"])
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(502, FREE_COPY_DOWN) from None
+    if hashlib.sha256(data).hexdigest() != row["sha256"]:
+        raise HTTPException(409, FREE_COPY_CHANGED)
+    return Response(
+        data, media_type="application/pdf", headers={"Cache-Control": "private, max-age=3600"}
+    )
+
+
+def _download(web: httpx.Client, url: str) -> bytes:
+    if not url.startswith(("https://", "http://")):
+        raise ValueError(url)
+    with web.stream("GET", url) as response:
+        response.raise_for_status()
+        parts, size = [], 0
+        for part in response.iter_bytes():
+            size += len(part)
+            if size > MAX_FREE_COPY_BYTES:
+                raise ValueError("too big")
+            parts.append(part)
+    return b"".join(parts)
 
 
 @router.delete("/papers/{paper_id}/file", status_code=204)
