@@ -456,9 +456,10 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
 ## 2026-12-28 — Phase 3: limits of the free AI tier; one quote checker for API and worker
 
 - **The free Gemini tier allows about 20 requests a day for gemini-3.8-flash**, per Google
-  Cloud project, so shared by all users (reported by users on Google's developer forum;
-  Google's rate-limit page gives no number for this model; check the live value in AI
-  Studio's rate-limit page). So there are two limits, both settings in `.env`:
+  Cloud project, so shared by all users. Confirmed on 2026-12-28 by Google's own 429 answer:
+  quota `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, value 20, resetting at midnight
+  Pacific time. Not yet known: whether requests that fail with 503 ("busy") count towards it.
+  If they do, retrying a busy service often can use up the day. So there are two limits, both settings in `.env`:
   `AI_CALLS_PER_DAY` (default 20, the whole site; papers past it wait until the reset at
   midnight Pacific time) and `EXTRACTIONS_PER_MONTH` (default 20 per user). With more than a
   handful of users, 20 a day is the real limit: a paid tier or another model will be needed.
