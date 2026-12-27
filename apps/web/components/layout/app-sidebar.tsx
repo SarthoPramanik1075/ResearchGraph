@@ -25,14 +25,11 @@ const footerLinks = [
   { href: "/settings", label: "Settings", icon: Settings },
 ]
 
-type SidebarProject = { id: string; name: string }
-
-/** projects is null when the list couldn't be loaded. */
-export function AppSidebar({
-  projects,
-}: {
-  projects: SidebarProject[] | null
-}) {
+/**
+ * projectList is drawn by the layout and may arrive later: the free API can take a
+ * minute to wake, and the rest of the page shouldn't wait for it.
+ */
+export function AppSidebar({ projectList }: { projectList: React.ReactNode }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
   // On small screens the sidebar covers the page, so close it after a click.
@@ -68,35 +65,8 @@ export function AppSidebar({
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {projects?.map(({ id, name }) => {
-                const href = `/projects/${id}/papers`
-                const isActive = pathname.startsWith(`/projects/${id}/`)
-                return (
-                  <SidebarMenuItem key={id}>
-                    <SidebarMenuButton asChild isActive={isActive}>
-                      <Link
-                        href={href}
-                        onClick={closeOnSmallScreens}
-                        aria-current={isActive ? "page" : undefined}
-                        className="pl-8"
-                      >
-                        <span className="truncate">{name}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
             </SidebarMenu>
-            {projects === null && (
-              <p className="px-2 py-2 text-sm text-muted-foreground">
-                Projects didn&apos;t load. Reload the page to try again.
-              </p>
-            )}
-            {projects?.length === 0 && (
-              <p className="px-2 py-2 text-sm text-muted-foreground">
-                No projects yet
-              </p>
-            )}
+            {projectList}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

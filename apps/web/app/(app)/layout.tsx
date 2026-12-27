@@ -1,6 +1,11 @@
 import { redirect } from "next/navigation"
+import { Suspense } from "react"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
+import {
+  SidebarProjects,
+  SidebarProjectsSkeleton,
+} from "@/components/layout/sidebar-projects"
 import { TopBar } from "@/components/layout/top-bar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -25,18 +30,18 @@ export default async function AppLayout({
   if (!data?.claims) redirect("/login")
   const email = typeof data.claims.email === "string" ? data.claims.email : ""
 
-  // If the list fails, the sidebar says so, and the page shows its own error.
-  let projects = null
-  try {
-    projects = await getProjects()
-  } catch (error) {
-    redirectIfSignedOut(error)
-  }
-
+  // The project list is not awaited here: a layout that waits for data blocks the
+  // whole page, so a sleeping API meant a blank screen. It streams in on its own.
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <AppSidebar projects={projects} />
+        <AppSidebar
+          projectList={
+            <Suspense fallback={<SidebarProjectsSkeleton />}>
+              <ProjectList />
+            </Suspense>
+          }
+        />
         <SidebarInset className="min-w-0">
           <TopBar email={email} />
           {children}
@@ -44,4 +49,15 @@ export default async function AppLayout({
       </SidebarProvider>
     </TooltipProvider>
   )
+}
+
+async function ProjectList() {
+  // If the list fails, the sidebar says so, and the page shows its own error.
+  let projects = null
+  try {
+    projects = await getProjects()
+  } catch (error) {
+    redirectIfSignedOut(error)
+  }
+  return <SidebarProjects projects={projects} />
 }
