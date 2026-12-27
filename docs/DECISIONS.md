@@ -429,6 +429,18 @@ the job is sent again as a new one, carrying a count of its drops; after 10 drop
 counts as a try again, so nothing loops forever. The connection is also declared dead only
 after about 3 minutes of silence (was 1), since on a slow network it often survives a stall.
 
+## 2026-12-27 — Keep the free API awake; run the website's server in Singapore
+
+- **Waking the sleeping API took 25–60 s** on almost every visit (Render's free plan sleeps
+  after 15 minutes). A GitHub Actions job (`.github/workflows/keep-api-awake.yml`, free because
+  the repository is public) visits `/health` every 10 minutes. The free plan's 750 hours a
+  month cover one service running all month (about 744 hours), so this works only while the
+  API is our only Render service. The address is a repository secret, `API_HEALTH_URL`.
+  GitHub may start scheduled runs late, so an occasional slow first visit can still happen.
+- **Vercel ran the website's server in Washington (`iad1`)**, while the API is in Singapore and
+  the database in Tokyo: every page crossed the Pacific several times. `apps/web/vercel.json`
+  moves it to Singapore (`sin1`); the free plan allows one region.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
