@@ -38,7 +38,15 @@ export async function apiFetch(
   if (!token) throw new ApiError(401, "Please sign in.")
 
   const baseUrl = process.env.API_URL ?? ""
-  const deadline = Date.now() + WAKE_LIMIT_MS
+  const started = Date.now()
+  const deadline = started + WAKE_LIMIT_MS
+  // Written to Vercel's logs when a call fails, so the cause can be found later.
+  // Never the token. The method and path only, without query values.
+  const where = `${init.method ?? "GET"} ${path.split("?")[0]}`
+  const log = (what: string) =>
+    console.error(
+      `API call failed: ${where}: ${what} after ${Math.round((Date.now() - started) / 1000)} s`
+    )
   const send = (limit: number) =>
     fetch(`${baseUrl}${path}`, {
       ...init,
@@ -51,13 +59,19 @@ export async function apiFetch(
   try {
     // Render may hold this first request while the API wakes: allow the whole wait.
     response = await send(WAKE_LIMIT_MS)
-  } catch {
+  } catch (error) {
     // No answer at all: usually the free server is asleep. Handled below.
+    log(
+      `no answer (${error instanceof Error ? error.name : "error"}), waiting for it to wake`
+    )
   }
+  if (response && isStarting(response.status))
+    log(`answered ${response.status}, waiting for it to wake`)
   // While the free server starts, Render refuses the request before it reaches
   // the API, so sending it again after the API wakes can't do anything twice.
   if (!response || isStarting(response.status)) {
     if (!(await waitUntilAwake(baseUrl, deadline))) {
+      log("still not awake, giving up")
       throw new ApiError(
         0,
         "The server is still starting. Please try again in a minute."
@@ -65,11 +79,17 @@ export async function apiFetch(
     }
     try {
       response = await send(REQUEST_LIMIT_MS)
-    } catch {
+    } catch (error) {
+      log(
+        `no answer after waking (${error instanceof Error ? error.name : "error"})`
+      )
       throw new ApiError(0, "The server can't be reached right now.")
     }
   }
   if (!response.ok) {
+    // 401, 403, 404, 409 and 422 are normal answers (signed out, not found...).
+    if (response.status >= 500 || response.status === 429)
+      log(`answered ${response.status}`)
     const body = await response.json().catch(() => null)
     const detail = body?.detail
     // Validation errors come as a list; the website checks input before sending,
