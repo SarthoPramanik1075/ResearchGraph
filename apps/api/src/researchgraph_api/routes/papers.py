@@ -72,6 +72,10 @@ class Paper(BaseModel):
     status_reason: str | None
     page_count: int | None
     section_count: int | None
+    # Phase 3: what happened to extraction, and how many items are shown.
+    extraction: str
+    extraction_reason: str | None
+    item_count: int
 
 
 COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
@@ -84,7 +88,10 @@ COLUMNS = """id, openalex_id, doi, arxiv_id, title, authors, year, venue, type,
                where f.paper_id = papers.id) as page_count,
               (select jsonb_array_length(t.sections) from paper_files f
                join paper_texts t on t.sha256 = f.sha256
-               where f.paper_id = papers.id) as section_count"""
+               where f.paper_id = papers.id) as section_count,
+              extraction, extraction_reason,
+              (select count(*) from extracted_items i
+               where i.paper_id = papers.id and not i.hidden) as item_count"""
 
 
 def check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:

@@ -15,8 +15,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from researchgraph_schema import QuoteProblem
+from researchgraph_schema.quotes import MIN_QUOTE_WORDS, check_quote
 from researchgraph_worker.pdf_text import PdfError, read_pdf
-from researchgraph_worker.quotes import MIN_QUOTE_WORDS, check_quote
 
 EVAL_DIR = Path(__file__).parent
 

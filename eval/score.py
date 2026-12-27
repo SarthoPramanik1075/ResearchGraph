@@ -22,8 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from researchgraph_schema import FIELD_NAMES, CheckedExtraction, ExtractedItem, PaperExtraction
+from researchgraph_schema.quotes import check_extraction
 from researchgraph_worker.pdf_text import read_pdf
-from researchgraph_worker.quotes import check_extraction
 
 from eval.check_gold import EVAL_DIR, GoldItem, GoldName, GoldPaper, gold_files, load_gold
 

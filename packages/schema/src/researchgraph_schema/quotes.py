@@ -1,4 +1,5 @@
-"""Checks that the quotes returned by the LLM really are in the PDF.
+"""Checks that the quotes returned by the LLM really are in the PDF. Shared by the worker
+(after extraction) and the API (when a user edits a quote).
 
 The rule: a quote is verified only if its words appear in the PDF in the same
 order with nothing added, removed or changed. We ignore differences that come
@@ -12,7 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
-from researchgraph_schema import (
+from researchgraph_schema.extraction import (
     FIELD_NAMES,
     CheckedExtraction,
     CheckedItem,
