@@ -1,6 +1,6 @@
 """Checks the heading answer keys: every heading's text is on the page it names.
 
-    uv run python -m eval.check_headings
+uv run python -m eval.check_headings
 """
 
 import re

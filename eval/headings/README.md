@@ -63,3 +63,13 @@ lost-dg 2007.01434v1
 physics-ml 1903.10563v1
 LIST
 ```
+
+## Measuring the detector
+
+```bash
+uv run python -m eval.check_headings            # every key heading is on its page
+uv run python -m eval.score_headings            # table per paper, precision, recall, levels
+uv run python -m eval.score_headings --details  # each wrong and missed heading
+```
+
+A heading is right when its page and its text match (number, spaces and case ignored).

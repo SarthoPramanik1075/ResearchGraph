@@ -394,6 +394,28 @@ plan allows 300 seconds per request (checked 2026-12-27), so this costs nothing.
   cached single lookup). If OpenAlex fails, the worker still tries arXiv.
 - **Read again on a free copy** looks for it online again, because the copy may have changed.
 
+## 2026-12-27 — Phase 2: finding section headings
+
+- **Headings come from how they are printed**, not from the PDF's bookmarks: many papers have
+  none (BERT's arXiv PDF has none), and using them where they exist would hide how well the
+  detector really works. Rules: bold or bigger than the body text; or a number or a standard name
+  ("References", "Abstract") set in capitals, another font or italics. Captions, table rows,
+  running headers, the title block, formulas and long lines are dropped. Numbers give the level
+  (`3` → 1, `3.2` → 2, Roman numerals with letters as sub-sections); without numbers, the biggest
+  style is level 1. Only levels 1–2 are kept. Fewer than 3 headings means "no sections": empty is
+  better than wrong.
+- **Measured on 10 papers whose answer keys were written and checked before the detector
+  existed:** precision 100% (every heading found is right), recall 98% (5 of 227 missed), levels
+  100%. The 5 misses are ResNet appendix sub-headings printed exactly like bold paragraph starts;
+  catching them would bring in false headings elsewhere.
+- **Honest caveat:** the rules were improved after seeing failures on these same 10 papers, so
+  this is no longer a blind test. One unseen paper (BERT, arXiv 1810.04805v2) was checked after:
+  all 31 headings found, with none false (counting the appendix title as a heading); its first run split the appendix title over 3 false headings,
+  fixed by joining wrapped bold lines that sit in separate blocks. Expect lower accuracy on
+  unusual layouts; Task 6 runs the real pipeline again.
+- **Stored with the page text** as `{name, level, page, y}`. The parser version went up to `/2`,
+  so "Read again" re-reads older papers and adds their sections.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
