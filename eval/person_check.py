@@ -44,11 +44,14 @@ class PersonKey:
     source: str
     finished: bool
     entries: dict[str, list[str]] = field(default_factory=dict)
+    todo_notes: int = 0
 
 
 def load_key(path: Path) -> PersonKey:
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    data = tomllib.loads(text)
     return PersonKey(
+        todo_notes=text.count("TODO"),
         name=path.stem,
         title=str(data.get("title", "")).strip(),
         source=str(data.get("source", "")).strip(),
@@ -71,13 +74,17 @@ def problems(key: PersonKey, eval_dir: Path) -> list[str]:
         found.append("title is empty")
     if not any(key.entries.values()):
         found.append("the key has no entries yet")
+    if key.todo_notes:
+        found.append(f"{key.todo_notes} TODO note(s) left: resolve them, then delete the note")
     for f in KEY_FIELDS:
         seen: set[str] = set()
         for entry in key.entries[f]:
-            for name in names_of(entry) if f in NAME_FIELDS else [entry]:
-                if plain(name) in seen:
+            # Two spellings in one entry ("PAD-CLIP | PADCLIP") are fine; across entries not.
+            names = {plain(n): n for n in (names_of(entry) if f in NAME_FIELDS else [entry])}
+            for plain_name, name in names.items():
+                if plain_name in seen:
                     found.append(f"{f}: '{name}' is listed twice")
-                seen.add(plain(name))
+            seen |= names.keys()
     return found
 
 
@@ -118,6 +125,9 @@ def run(eval_dir: Path, client: LLMClient) -> int:
         key = load_key(path)
         if not key.finished:
             print(f"{key.name}: skipped, the answer key isn't marked finished = true")
+            continue
+        if found := problems(key, eval_dir):
+            print(f"{key.name}: skipped, the answer key has problems: {'; '.join(found)}")
             continue
         paper = read_pdf(eval_dir / "papers" / f"{key.name}.pdf")
         cache = cache_path(eval_dir / "cache", key.name, paper, client)
