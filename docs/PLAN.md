@@ -1,8 +1,8 @@
 # Phase 2 plan: reading PDFs in the background
 
-**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). Tasks 1–3 are done; Task 4 is built.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
+**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). Tasks 1–4 are done; Task 5 is built.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
 
-**Order:** Phase 1 is deployed and confirmed (2026-12-26). Task 1 done 2026-12-26; Task 2 done 2026-12-27 (a real upload became Ready; after the lid was closed, the worker reconnected by itself). Task 3 built 2026-12-27, waiting for your check. The paused banner shows only when papers in this project wait; "Find free PDF" in the ⋮ menu comes with Task 4. Task 3 confirmed 2026-12-27. Task 4 built 2026-12-27, waiting for your check.
+**Order:** Phase 1 is deployed and confirmed (2026-12-26). Task 1 done 2026-12-26; Task 2 done 2026-12-27 (a real upload became Ready; after the lid was closed, the worker reconnected by itself). Task 3 built 2026-12-27, waiting for your check. The paused banner shows only when papers in this project wait; "Find free PDF" in the ⋮ menu comes with Task 4. Task 3 confirmed 2026-12-27. Task 4 built 2026-12-27; a real paper got a free copy. Task 5 built 2026-12-27: heading answer keys checked first, then the detector (100% precision, 98% recall on the 10 papers; see DECISIONS).
 
 ## Goal
 

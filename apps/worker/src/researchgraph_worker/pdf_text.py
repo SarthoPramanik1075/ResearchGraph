@@ -6,8 +6,11 @@ from pathlib import Path
 
 import pymupdf
 
+from .sections import Section, find_sections
+
 # Stored with the text, so text read by an older reader can be found and read again.
-PARSER_VERSION = f"pymupdf-{pymupdf.VersionBind}/1"
+# /2: sections (headings) are found too.
+PARSER_VERSION = f"pymupdf-{pymupdf.VersionBind}/2"
 
 
 class PdfError(Exception):
@@ -41,6 +44,8 @@ class PaperLayout:
     file_hash: str
     pages: tuple[Page, ...]
     lines: tuple[Line, ...]
+    # Headings found, in reading order. Empty when unsure.
+    sections: tuple[Section, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -75,11 +80,11 @@ def read_layout(data: bytes) -> PaperLayout:
         for number, page in enumerate(document, start=1):
             text = _read_page(page, number, lines)
             pages.append(Page(text, round(page.rect.width, 2), round(page.rect.height, 2)))
+        if not any(page.text.strip() for page in pages):
+            raise PdfError("This PDF has no text. It may be a scan, which is not supported.")
+        sections = tuple(find_sections(document))
 
-    if not any(page.text.strip() for page in pages):
-        raise PdfError("This PDF has no text. It may be a scan, which is not supported.")
-
-    return PaperLayout(hashlib.sha256(data).hexdigest(), tuple(pages), tuple(lines))
+    return PaperLayout(hashlib.sha256(data).hexdigest(), tuple(pages), tuple(lines), sections)
 
 
 def _read_page(page: pymupdf.Page, number: int, lines: list[Line]) -> str:

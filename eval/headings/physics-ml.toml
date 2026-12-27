@@ -1,0 +1,219 @@
+paper = "physics-ml"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = "Sartho"
+notes = "Pages 1-2 hold a table of contents that repeats every title: those lines are NOT headings. 'Contents' itself is counted as a heading. Numbered sub-sub-sections (1 Supervised learning ...) are level 3, not counted. The abstract has no printed heading. Page numbers were checked against the printed headings, not only the PDF bookmarks."
+
+[[heading]]
+page = 1
+level = 1
+text = "Contents"
+
+[[heading]]
+page = 2
+level = 1
+text = "I. INTRODUCTION"
+
+[[heading]]
+page = 3
+level = 2
+text = "A. Concepts in machine learning"
+
+[[heading]]
+page = 6
+level = 1
+text = "II. STATISTICAL PHYSICS"
+
+[[heading]]
+page = 6
+level = 2
+text = "A. Historical note"
+
+[[heading]]
+page = 7
+level = 2
+text = "B. Theoretical puzzles in deep learning"
+
+[[heading]]
+page = 7
+level = 2
+text = "C. Statistical physics of unsupervised learning"
+
+[[heading]]
+page = 9
+level = 2
+text = "D. Statistical physics of supervised learning"
+
+[[heading]]
+page = 11
+level = 2
+text = "E. Applications of ML in Statistical Physics"
+
+[[heading]]
+page = 12
+level = 2
+text = "F. Outlook and Challenges"
+
+[[heading]]
+page = 12
+level = 1
+text = "III. PARTICLE PHYSICS AND COSMOLOGY"
+
+[[heading]]
+page = 12
+level = 2
+text = "A. The role of the simulation"
+
+[[heading]]
+page = 13
+level = 2
+text = "B. Classification and regression in particle physics"
+
+[[heading]]
+page = 16
+level = 2
+text = "C. Classification and regression in cosmology"
+
+[[heading]]
+page = 18
+level = 2
+text = "D. Inverse Problems and Likelihood-free inference"
+
+[[heading]]
+page = 20
+level = 2
+text = "E. Generative Models"
+
+[[heading]]
+page = 21
+level = 2
+text = "F. Outlook and Challenges"
+
+[[heading]]
+page = 22
+level = 1
+text = "IV. MANY-BODY QUANTUM MATTER"
+
+[[heading]]
+page = 22
+level = 2
+text = "A. Neural-Network quantum states"
+
+[[heading]]
+page = 24
+level = 2
+text = "B. Speed up many-body simulations"
+
+[[heading]]
+page = 25
+level = 2
+text = "C. Classifying many-body quantum phases"
+
+[[heading]]
+page = 26
+level = 2
+text = "D. Tensor networks for machine learning"
+
+[[heading]]
+page = 27
+level = 2
+text = "E. Outlook and Challenges"
+
+[[heading]]
+page = 27
+level = 1
+text = "V. QUANTUM COMPUTING"
+
+[[heading]]
+page = 28
+level = 2
+text = "A. Quantum state tomography"
+
+[[heading]]
+page = 29
+level = 2
+text = "B. Controlling and preparing qubits"
+
+[[heading]]
+page = 29
+level = 2
+text = "C. Error correction"
+
+[[heading]]
+page = 30
+level = 1
+text = "VI. CHEMISTRY AND MATERIALS"
+
+[[heading]]
+page = 30
+level = 2
+text = "A. Energies and forces based on atomic environments"
+
+[[heading]]
+page = 31
+level = 2
+text = "B. Potential and free energy surfaces"
+
+[[heading]]
+page = 31
+level = 2
+text = "C. Materials properties"
+
+[[heading]]
+page = 32
+level = 2
+text = "D. Electron densities for density functional theory"
+
+[[heading]]
+page = 32
+level = 2
+text = "E. Data set generation"
+
+[[heading]]
+page = 34
+level = 2
+text = "F. Outlook and Challenges"
+
+[[heading]]
+page = 34
+level = 1
+text = "VII. AI ACCELERATION WITH CLASSICAL AND QUANTUM HARDWARE"
+
+[[heading]]
+page = 34
+level = 2
+text = "A. Beyond von Neumann architectures"
+
+[[heading]]
+page = 34
+level = 2
+text = "B. Neural networks running on light"
+
+[[heading]]
+page = 35
+level = 2
+text = "C. Revealing features in data"
+
+[[heading]]
+page = 35
+level = 2
+text = "D. Quantum-enhanced machine learning"
+
+[[heading]]
+page = 36
+level = 2
+text = "E. Outlook and Challenges"
+
+[[heading]]
+page = 36
+level = 1
+text = "VIII. CONCLUSIONS AND OUTLOOK"
+
+[[heading]]
+page = 36
+level = 1
+text = "Acknowledgements"
+
+[[heading]]
+page = 37
+level = 1
+text = "References"

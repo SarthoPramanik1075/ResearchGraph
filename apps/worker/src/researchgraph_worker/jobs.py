@@ -203,15 +203,25 @@ def _finish(db: Connection, job: Job, paper_id: UUID, sha256: str) -> None:
 
 def _store(db: Connection, layout: PaperLayout) -> None:
     db.execute(
-        """insert into paper_texts (sha256, page_count, pages, lines, parser_version)
-           values (%s, %s, %s, %s, %s)
-           on conflict (sha256) do nothing""",
+        """insert into paper_texts (sha256, page_count, pages, lines, sections, parser_version)
+           values (%s, %s, %s, %s, %s, %s)
+           on conflict (sha256) do update
+             set page_count = excluded.page_count, pages = excluded.pages,
+                 lines = excluded.lines, sections = excluded.sections,
+                 parser_version = excluded.parser_version, created_at = now()
+             where paper_texts.parser_version <> excluded.parser_version""",
         [
             layout.file_hash,
             len(layout.pages),
             Jsonb([{"text": p.text, "width": p.width, "height": p.height} for p in layout.pages]),
             # Compact: [page, x0, y0, x1, y1, start, end] per line.
             Jsonb([[ln.page, ln.x0, ln.y0, ln.x1, ln.y1, ln.start, ln.end] for ln in layout.lines]),
+            Jsonb(
+                [
+                    {"name": s.name, "level": s.level, "page": s.page, "y": s.y}
+                    for s in layout.sections
+                ]
+            ),
             PARSER_VERSION,
         ],
     )

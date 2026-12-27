@@ -1,0 +1,49 @@
+paper = "chest-xray"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = "Sartho"
+notes = "IEEE layout. The abstract heading is run in ('Abstract—'), so not counted."
+
+[[heading]]
+page = 1
+level = 1
+text = "I. INTRODUCTION"
+
+[[heading]]
+page = 2
+level = 1
+text = "II. RELATED WORKS"
+
+[[heading]]
+page = 2
+level = 1
+text = "III. PROPOSED METHOD"
+
+[[heading]]
+page = 3
+level = 2
+text = "A. Distribution Alignment via Gradient Reversal"
+
+[[heading]]
+page = 4
+level = 1
+text = "IV. METHODOLOGY"
+
+[[heading]]
+page = 4
+level = 1
+text = "V. RESULTS"
+
+[[heading]]
+page = 5
+level = 1
+text = "VI. CONCLUSION"
+
+[[heading]]
+page = 6
+level = 1
+text = "ACKNOWLEDGMENT"
+
+[[heading]]
+page = 6
+level = 1
+text = "REFERENCES"

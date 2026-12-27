@@ -1,0 +1,124 @@
+paper = "multilingual-ids"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = "Sartho"
+notes = "Appendix B's heading wraps onto two lines; it is one heading."
+
+[[heading]]
+page = 1
+level = 1
+text = "Abstract"
+
+[[heading]]
+page = 1
+level = 1
+text = "1 Introduction"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 Related Work"
+
+[[heading]]
+page = 2
+level = 1
+text = "3 Experimental Design"
+
+[[heading]]
+page = 2
+level = 2
+text = "3.1 Dataset"
+
+[[heading]]
+page = 2
+level = 2
+text = "3.2 Translations and paraphrases"
+
+[[heading]]
+page = 2
+level = 2
+text = "3.3 Distance-matched controls"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.4 Encoders and quantizer"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.5 Fitting mixtures"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.6 Evaluation Metrics"
+
+[[heading]]
+page = 3
+level = 1
+text = "4 Results"
+
+[[heading]]
+page = 3
+level = 2
+text = "4.1 Encoder separation by language"
+
+[[heading]]
+page = 4
+level = 2
+text = "4.2 Encoder displacement as prefix failure"
+
+[[heading]]
+page = 4
+level = 2
+text = "4.3 Product-directed control"
+
+[[heading]]
+page = 4
+level = 2
+text = "4.4 Balanced fitting hurts prefix agreement"
+
+[[heading]]
+page = 4
+level = 1
+text = "5 Conclusion"
+
+[[heading]]
+page = 5
+level = 1
+text = "Limitations"
+
+[[heading]]
+page = 5
+level = 1
+text = "Ethics Statement"
+
+[[heading]]
+page = 5
+level = 1
+text = "References"
+
+[[heading]]
+page = 6
+level = 1
+text = "A Level-1 Collapse and Mitigation"
+
+[[heading]]
+page = 6
+level = 1
+text = "B Low Displacement Surface Perturbations"
+
+[[heading]]
+page = 6
+level = 1
+text = "C Qwen Full-Corpus Replication"
+
+[[heading]]
+page = 6
+level = 1
+text = "D Direction and Category Checks"
+
+[[heading]]
+page = 7
+level = 1
+text = "E Compute and Reproducibility"

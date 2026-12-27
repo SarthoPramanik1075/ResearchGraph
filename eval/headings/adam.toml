@@ -1,0 +1,79 @@
+paper = "adam"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = "Sartho"
+notes = "Sub-headings are capitals at normal text size and not bold. 'RProp:', 'RMSProp:' are run-in."
+
+[[heading]]
+page = 1
+level = 1
+text = "ABSTRACT"
+
+[[heading]]
+page = 1
+level = 1
+text = "1 INTRODUCTION"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 ALGORITHM"
+
+[[heading]]
+page = 2
+level = 2
+text = "2.1 ADAM'S UPDATE RULE"
+
+[[heading]]
+page = 3
+level = 1
+text = "3 INITIALIZATION BIAS CORRECTION"
+
+[[heading]]
+page = 4
+level = 1
+text = "4 CONVERGENCE ANALYSIS"
+
+[[heading]]
+page = 4
+level = 1
+text = "5 RELATED WORK"
+
+[[heading]]
+page = 5
+level = 1
+text = "6 EXPERIMENTS"
+
+[[heading]]
+page = 5
+level = 2
+text = "6.1 EXPERIMENT: LOGISTIC REGRESSION"
+
+[[heading]]
+page = 6
+level = 2
+text = "6.2 EXPERIMENT: MULTI-LAYER NEURAL NETWORKS"
+
+[[heading]]
+page = 6
+level = 2
+text = "6.3 EXPERIMENT: CONVOLUTIONAL NEURAL NETWORKS"
+
+[[heading]]
+page = 7
+level = 2
+text = "6.4 EXPERIMENT: BIAS-CORRECTION TERM"
+
+[[heading]]
+page = 8
+level = 1
+text = "7 CONCLUSION"
+
+[[heading]]
+page = 8
+level = 1
+text = "8 ACKNOWLEDGMENTS"
+
+[[heading]]
+page = 8
+level = 1
+text = "REFERENCES"

@@ -1,0 +1,109 @@
+paper = "resnet"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = "Sartho"
+notes = "The appendix has unnumbered sub-headings (PASCAL VOC, MS COCO, ImageNet Detection) on their own lines. Bold run-in paragraph starts such as 'Residual Representations.' are not counted."
+
+[[heading]]
+page = 1
+level = 1
+text = "Abstract"
+
+[[heading]]
+page = 1
+level = 1
+text = "1. Introduction"
+
+[[heading]]
+page = 2
+level = 1
+text = "2. Related Work"
+
+[[heading]]
+page = 3
+level = 1
+text = "3. Deep Residual Learning"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.1. Residual Learning"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.2. Identity Mapping by Shortcuts"
+
+[[heading]]
+page = 3
+level = 2
+text = "3.3. Network Architectures"
+
+[[heading]]
+page = 4
+level = 2
+text = "3.4. Implementation"
+
+[[heading]]
+page = 4
+level = 1
+text = "4. Experiments"
+
+[[heading]]
+page = 4
+level = 2
+text = "4.1. ImageNet Classification"
+
+[[heading]]
+page = 7
+level = 2
+text = "4.2. CIFAR-10 and Analysis"
+
+[[heading]]
+page = 8
+level = 2
+text = "4.3. Object Detection on PASCAL and MS COCO"
+
+[[heading]]
+page = 9
+level = 1
+text = "References"
+
+[[heading]]
+page = 10
+level = 1
+text = "A. Object Detection Baselines"
+
+[[heading]]
+page = 10
+level = 2
+text = "PASCAL VOC"
+
+[[heading]]
+page = 10
+level = 2
+text = "MS COCO"
+
+[[heading]]
+page = 10
+level = 1
+text = "B. Object Detection Improvements"
+
+[[heading]]
+page = 10
+level = 2
+text = "MS COCO"
+
+[[heading]]
+page = 11
+level = 2
+text = "PASCAL VOC"
+
+[[heading]]
+page = 11
+level = 2
+text = "ImageNet Detection"
+
+[[heading]]
+page = 12
+level = 1
+text = "C. ImageNet Localization"

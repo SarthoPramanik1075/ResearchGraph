@@ -1,0 +1,69 @@
+paper = "ontology"
+written_by = "Claude, from the PDF text, before any detector existed"
+checked_by = "Sartho"
+notes = "'CCS Concepts' and 'Keywords' are ACM front-matter headings, counted as level 1. Please confirm you agree."
+
+[[heading]]
+page = 1
+level = 1
+text = "Abstract"
+
+[[heading]]
+page = 1
+level = 1
+text = "CCS Concepts"
+
+[[heading]]
+page = 1
+level = 1
+text = "Keywords"
+
+[[heading]]
+page = 1
+level = 1
+text = "1 Introduction"
+
+[[heading]]
+page = 2
+level = 1
+text = "2 AVA"
+
+[[heading]]
+page = 2
+level = 2
+text = "2.1 Structured Ontology Perturbations"
+
+[[heading]]
+page = 3
+level = 2
+text = "2.2 Contrastive Learning"
+
+[[heading]]
+page = 3
+level = 1
+text = "3 Results"
+
+[[heading]]
+page = 5
+level = 1
+text = "4 Discussion"
+
+[[heading]]
+page = 5
+level = 1
+text = "5 Conclusion"
+
+[[heading]]
+page = 5
+level = 1
+text = "Acknowledgments"
+
+[[heading]]
+page = 6
+level = 1
+text = "GenAI Disclosure"
+
+[[heading]]
+page = 6
+level = 1
+text = "References"
