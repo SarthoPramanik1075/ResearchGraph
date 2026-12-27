@@ -16,7 +16,9 @@ from uuid import UUID
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
+from .extracting import Later, extract_paper
 from .free_pdfs import FreePdf, TryLater
+from .llm import LLMClient
 from .pdf_text import PARSER_VERSION, PaperLayout, PdfError, read_layout
 from .storage import StorageError
 
@@ -26,7 +28,7 @@ VISIBILITY = 600
 MAX_TRIES = 3
 # Papers in these states are waiting for the worker. Any other state means the job is
 # out of date: the PDF was removed, or the paper was already read or given up on.
-ACTIVE = ("queued", "fetching", "reading")
+ACTIVE = ("queued", "fetching", "reading", "extracting")
 
 NO_PDF = "No PDF yet. Upload the PDF to read this paper."
 NO_FREE_PDF = "No free PDF found. Upload the PDF to read this paper."
@@ -84,15 +86,19 @@ def work_once(
     finder: Finds | None = None,
     visibility: int = VISIBILITY,
     delay: Callable[[int], int] = retry_delay,
+    ai: LLMClient | None = None,
 ) -> bool:
     """Takes and handles one job. False when the queue had nothing for us. Without a
-    finder, papers with no uploaded PDF aren't looked for online."""
+    finder, papers with no uploaded PDF aren't looked for online; without an AI client,
+    papers are read but not extracted."""
     job = take_job(db, visibility)
     if job is None:
         return False
     try:
         try:
-            handle(db, storage, finder, job)
+            handle(db, storage, finder, job, ai)
+        except Later as later:
+            wait_for_ai(db, job, later)
         except (PdfError, StorageError, TryLater) as error:
             _try_again_later(db, job, str(error), delay)
         except Exception:
@@ -134,7 +140,32 @@ def put_back(db: Connection, job: Job) -> None:
     log.warning("Job %s: %s Sent again (drop %d of %d).", job.msg_id, DROPPED, drops, MAX_DROPS)
 
 
-def handle(db: Connection, storage: Downloads, finder: Finds | None, job: Job) -> None:
+def wait_for_ai(db: Connection, job: Job, later: Later) -> None:
+    """The AI can't be asked now. The job is sent again with a delay, as a new job, so
+    waiting doesn't use up its tries. The message counts the waits."""
+    paper_id = _paper_id(job.message)
+    with db.transaction():
+        deleted = db.execute("select pgmq.delete(%s, %s)", [QUEUE, job.msg_id]).fetchone()[0]
+        if not deleted or paper_id is None:
+            return
+        db.execute(
+            """update papers set status = 'queued', status_reason = %s,
+                                 status_changed_at = now(), extraction = 'waiting',
+                                 extraction_reason = %s
+               where id = %s and status = any(%s)""",
+            [later.reason, later.reason, paper_id, list(ACTIVE)],
+        )
+        waits = int(job.message.get("waits", 0)) + 1
+        db.execute(
+            "select pgmq.send(%s, %s, %s)",
+            [QUEUE, Jsonb({**job.message, "waits": waits}), later.seconds],
+        )
+    log.warning("Paper %s: %s Again in %d s.", paper_id, later.reason, later.seconds)
+
+
+def handle(
+    db: Connection, storage: Downloads, finder: Finds | None, job: Job, ai: LLMClient | None = None
+) -> None:
     paper_id = _paper_id(job.message)
     if paper_id is None:
         log.error("Job %s has no valid paper_id: %s. Archived.", job.msg_id, job.message)
@@ -188,6 +219,8 @@ def handle(db: Connection, storage: Downloads, finder: Finds | None, job: Job) -
         _set_status(db, paper_id, "reading", None)
         if not _already_read(db, sha256):
             _store(db, found.layout)
+        if ai is not None:
+            extract_paper(db, ai, job.msg_id, job.message, paper_id, sha256)
         _finish(db, job, paper_id, sha256)
         return
 
@@ -205,6 +238,8 @@ def handle(db: Connection, storage: Downloads, finder: Finds | None, job: Job) -
             _give_up(db, job, paper_id, str(error))
             return
         _store(db, layout)
+    if ai is not None:
+        extract_paper(db, ai, job.msg_id, job.message, paper_id, sha256)
     _finish(db, job, paper_id, sha256)
 
 
@@ -228,7 +263,7 @@ def _finish(db: Connection, job: Job, paper_id: UUID, sha256: str) -> None:
         done = db.execute(
             """update papers set status = 'ready', status_reason = null,
                                  status_changed_at = now()
-               where id = %s and status = 'reading'
+               where id = %s and status in ('reading', 'extracting')
                  and exists (select 1 from paper_files where paper_id = %s and sha256 = %s)""",
             [paper_id, paper_id, sha256],
         ).rowcount

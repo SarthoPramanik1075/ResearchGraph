@@ -108,7 +108,8 @@ def _store(db: Connection, storage: Storage, user_id: UUID, paper_id: UUID, data
         [user_id, path],
     ).fetchone()
     old = db.execute(
-        "select storage_path, size_bytes from paper_files where paper_id = %s", [paper_id]
+        "select storage_path, size_bytes, sha256 from paper_files where paper_id = %s",
+        [paper_id],
     ).fetchone()
     if not stored:
         used = usage(db, user_id)
@@ -133,6 +134,9 @@ def _store(db: Connection, storage: Storage, user_id: UUID, paper_id: UUID, data
     )
     if old and old["storage_path"] != path:
         delete_unused_files(db, storage, [old["storage_path"]])
+    if not old or old["sha256"] != sha256:
+        # A different file: the user's "yes, this PDF is this paper" was about the old one.
+        db.execute("update papers set pdf_confirmed = false where id = %s", [paper_id])
     # A new or different PDF: read it (again).
     queue_paper(db, paper_id)
 

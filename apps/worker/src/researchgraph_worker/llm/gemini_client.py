@@ -20,9 +20,11 @@ THINKING = "medium"
 MAX_TOKENS = 32_000
 
 HTTP_OPTIONS = types.HttpOptions(
-    timeout=600_000,  # milliseconds
-    # Few attempts, because each one can count towards the daily limit.
-    retry_options=types.HttpRetryOptions(attempts=3),
+    # A paper's answer takes one to three minutes. Longer means the service is stuck.
+    timeout=300_000,  # milliseconds
+    # No automatic retries: each attempt can count towards the daily limit, and a busy
+    # service is tried again later by the worker's queue.
+    retry_options=types.HttpRetryOptions(attempts=1),
 )
 # The SDK has separate errors for its older and newer functions, and passes on
 # some network errors unchanged. The newer ones are only in a private module.
@@ -55,36 +57,38 @@ class GeminiClient:
         return response.total_tokens
 
     def ask[Data: BaseModel](self, system: str, text: str, schema: type[Data]) -> LLMResult[Data]:
+        # generate_content answers "503 busy" at once when the free tier is overloaded;
+        # the interactions call we used before waited the full timeout (2026-12-27).
+        # It keeps nothing for later conversations.
         try:
-            answer = self._client.interactions.create(
+            answer = self._client.models.generate_content(
                 model=MODEL,
-                system_instruction=system,
-                input=text,
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": schema.model_json_schema(),
-                },
-                generation_config={"max_output_tokens": MAX_TOKENS, "thinking_level": THINKING},
-                # Do not keep the request for later conversations.
-                store=False,
-                # One request per paper. A cut-off answer is an error, not a second request.
-                automatic_continuation=False,
+                contents=text,
+                config=types.GenerateContentConfig(
+                    system_instruction=system,
+                    response_mime_type="application/json",
+                    response_json_schema=schema.model_json_schema(),
+                    thinking_config=types.ThinkingConfig(thinking_level=THINKING),
+                    max_output_tokens=MAX_TOKENS,
+                ),
             )
         except API_ERRORS as error:
-            raise LLMUnavailableError(str(error)) from error
+            code = getattr(error, "code", None) or getattr(error, "status_code", None)
+            raise LLMUnavailableError(str(error), limit_reached=code == 429) from error
 
-        used = answer.usage
+        used = answer.usage_metadata
         usage = Usage(
-            (used and used.total_input_tokens) or 0,
-            ((used and used.total_output_tokens) or 0)
-            + ((used and used.total_thought_tokens) or 0),
+            (used and used.prompt_token_count) or 0,
+            ((used and used.candidates_token_count) or 0)
+            + ((used and used.thoughts_token_count) or 0),
         )
         # Check this before reading the answer, which may be empty or incomplete.
-        if answer.status != "completed":
-            details = "".join(f", {error.message}" for error in answer.errors or [])
-            raise LLMError(f"stopped early: {answer.status}{details}", usage)
+        candidate = answer.candidates[0] if answer.candidates else None
+        finish = candidate.finish_reason if candidate else None
+        if finish != types.FinishReason.STOP:
+            name = finish.name if finish else "no answer"
+            raise LLMError(f"stopped early: {name}", usage)
         try:
-            return LLMResult(schema.model_validate_json(answer.output_text or ""), usage)
+            return LLMResult(schema.model_validate_json(answer.text or ""), usage)
         except ValidationError as error:
             raise LLMError(f"answer does not fit the schema: {error}", usage) from error

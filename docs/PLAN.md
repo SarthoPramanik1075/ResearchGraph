@@ -1,6 +1,6 @@
 # Phase 3 plan: evidence-linked extraction
 
-**Status: approved on 2026-12-27. Task 1: answer keys done, waiting for Gemini (busy). Task 2 done 2026-12-28 (database live on Supabase, API endpoints).** Earlier plans: [Phase 0](PLAN_PHASE0.md),
+**Status: approved on 2026-12-27. Task 1: answer keys done, waiting for Gemini (busy). Task 2 done 2026-12-28 (database live on Supabase, API endpoints). Task 3 done 2026-12-28 (worker extraction).** Earlier plans: [Phase 0](PLAN_PHASE0.md),
 [Phase 1](PLAN_PHASE1.md), [Phase 2](PLAN_PHASE2.md).
 
 ## Goal

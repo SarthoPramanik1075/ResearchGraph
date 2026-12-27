@@ -470,6 +470,29 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
   said is kept when the user edits or removes an item, and a new AI answer with the same value
   is not added again.
 
+## 2026-12-28 — Phase 3: how the worker runs extraction
+
+- **Gemini through `generateContent`, not the Interactions API.** On 2026-12-27, while the
+  model was overloaded, an Interactions call hung for 10 minutes even for "2+2", while
+  `generateContent` answered "503" in 3 seconds. The client now has a 5-minute timeout and
+  no automatic retries: the worker decides when to try again.
+- **Extraction is a step of the same job, after reading.** One job reads the PDF, then asks
+  the AI, then marks the paper Ready. A paper is Ready even when extraction was not done; the
+  separate `extraction` column says why (private, over the monthly limit, PDF may be wrong,
+  waiting, failed).
+- **Waiting for the AI service doesn't use up a try.** When the service is busy (15 minutes)
+  or its daily limit is used up (until midnight Pacific), the job is sent again with a delay
+  as a new job, like a lost connection. After 12 waits extraction is given up.
+- **A failed AI answer counts towards the daily limit, a busy service doesn't**: a busy
+  service gave no answer and used no tokens.
+- **The cache is shared by all users** (same file, prompt version, model and settings). A
+  copy from the cache doesn't count towards a user's monthly limit.
+- **Evidence is decided by our code**: `verified` when the quote is found (with its position
+  for the highlight), `found_in_table` when a name is printed on the page the AI gave but the
+  quote isn't found (the name itself becomes the quote), otherwise `unverified`.
+- **AI items from an older PDF of the paper are removed** before a new extraction, since their
+  pages point into another file. Items the user added, edited or removed are kept.
+
 ## Open questions
 
 - **Private papers (after v1 or with a budget):** a paid AI tier that doesn't use the data, or users' own keys. Until then, only public papers are extracted.

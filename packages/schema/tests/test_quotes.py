@@ -90,3 +90,28 @@ def test_keeps_unverified_items_and_marks_them():
     assert (first.verified, first.problem) == (True, None)
     assert (second.verified, second.problem) == (False, QuoteProblem.NOT_FOUND)
     assert (second.page, second.page_corrected) == (7, False)
+
+
+def test_locate_points_at_the_original_characters():
+    from researchgraph_schema.quotes import locate
+
+    page = "Intro.\nWe train a resid-\nual network on the ﬁrst  split of ImageNet. Then more."
+    start, end = locate("We train a residual network on the first split of ImageNet.", page)
+    assert page[start:end] == "We train a resid-\nual network on the ﬁrst  split of ImageNet."
+
+
+def test_locate_says_none_when_the_quote_is_not_on_the_page():
+    from researchgraph_schema.quotes import locate
+
+    assert locate("a sentence from another page", "Only this text is here.") is None
+
+
+def test_names_from_tables_are_found_as_whole_words():
+    from researchgraph_schema.quotes import find_name
+
+    page = "Table 2: Results\nMethod  Acc\nE5-small 81.2\nResNet-152 78.6"
+    start, end = find_name("E5-small", page)
+    assert page[start:end] == "E5-small"
+    assert find_name("ResNet-15", page) is None  # not a whole word
+    assert find_name("X", page) is None
+    assert find_name("BERT", page) is None
