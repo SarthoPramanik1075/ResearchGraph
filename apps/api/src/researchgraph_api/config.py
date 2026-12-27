@@ -42,7 +42,9 @@ def load_settings() -> Settings:
     emails = os.environ.get("ALLOWED_EMAILS", "")
     return Settings(
         supabase_url=_required("SUPABASE_URL").rstrip("/"),
-        database_url=_required("DATABASE_URL"),
+        # The API may use its own address: Supabase's transaction mode (port 6543), which
+        # lets many API copies share a few connections. The worker keeps DATABASE_URL.
+        database_url=os.environ.get("API_DATABASE_URL", "").strip() or _required("DATABASE_URL"),
         allowed_emails=frozenset(e.strip().casefold() for e in emails.split(",") if e.strip()),
         openalex_api_key=_required("OPENALEX_API_KEY"),
         supabase_secret_key=_required("SUPABASE_SECRET_KEY"),
