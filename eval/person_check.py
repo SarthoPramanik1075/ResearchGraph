@@ -135,7 +135,12 @@ def run(eval_dir: Path, client: LLMClient) -> int:
             print(f"{key.name}: saved result")
             continue
         print(f"{key.name}: extracting...", flush=True)
-        record = run_paper(client, paper)
+        try:
+            record = run_paper(client, paper)
+        except LLMUnavailableError as error:
+            # Busy, a limit or the network: nothing was saved, so running again is safe.
+            print(f"  not now, try again later: {error}")
+            continue
         cache.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
         state = f"FAILED: {record['error']}" if record["error"] else "done"
         print(f"  {state} ({record['input_tokens']:,} tokens in, {record['output_tokens']:,} out)")
