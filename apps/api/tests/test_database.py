@@ -7,9 +7,13 @@ from researchgraph_api.config import Settings
 from researchgraph_api.main import create_app
 
 TABLES = [
+    "edges",
+    "entities",
+    "entity_aliases",
     "extracted_items",
     "extractions",
     "llm_usage",
+    "merge_rejections",
     "notes",
     "openalex_cache",
     "paper_files",
