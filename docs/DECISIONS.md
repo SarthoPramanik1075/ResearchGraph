@@ -441,7 +441,19 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
   the database in Tokyo: every page crossed the Pacific several times. `apps/web/vercel.json`
   moves it to Singapore (`sin1`); the free plan allows one region.
 
+## 2026-12-27 — Phase 3: which papers the AI reads, table names, human check
+
+- **Only public papers go to the free Gemini service** (arXiv ID, a legal free copy listed by
+  OpenAlex, or a free-copy PDF), even when the user uploaded the file. Other papers wait for a
+  private AI setup: the free tier may use what we send, and there is no budget for a paid one.
+  Most ML papers are on arXiv, so this covers most of the target users' papers.
+- **Names printed only in tables** get their own badge, "found on page (table)", after our code
+  finds the name on the page the AI gave. They are never shown as fully verified (Phase 0:
+  35 of 40 failed quotes were such names).
+- **A person judges extraction on 2 papers from their own field** before any prompt tuning, so
+  that quality is measured by a person, not by agreement between two AI models.
+
 ## Open questions
 
-- **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.
+- **Private papers (after v1 or with a budget):** a paid AI tier that doesn't use the data, or users' own keys. Until then, only public papers are extracted.
 
