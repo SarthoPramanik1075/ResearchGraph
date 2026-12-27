@@ -295,7 +295,11 @@ def _assign_levels(candidates: list[_Line]) -> list[Section]:
         for c in candidates:
             if c in numbered:
                 level = _number_level(c.text, roman)
-            elif _key(c.text) in KNOWN or (top_size and c.size >= top_size - 0.3):
+            elif _key(c.text) in KNOWN or (
+                # Headings start with a capital: bold code keywords such as "else" in
+                # pseudocode don't.
+                top_size and c.size >= top_size - 0.3 and c.text[:1].isupper()
+            ):
                 level = 1  # "References", or an unnumbered heading as big as a section's
             else:
                 continue  # unnumbered and smaller: a paragraph title, not a section

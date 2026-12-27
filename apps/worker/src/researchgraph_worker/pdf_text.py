@@ -9,8 +9,8 @@ import pymupdf
 from .sections import Section, find_sections
 
 # Stored with the text, so text read by an older reader can be found and read again.
-# /2: sections (headings) are found too.
-PARSER_VERSION = f"pymupdf-{pymupdf.VersionBind}/2"
+# /2: sections (headings) are found too. /3: bold code keywords are not headings.
+PARSER_VERSION = f"pymupdf-{pymupdf.VersionBind}/3"
 
 
 class PdfError(Exception):
