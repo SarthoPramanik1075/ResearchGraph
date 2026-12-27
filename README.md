@@ -4,7 +4,7 @@ ResearchGraph turns a set of research papers into a comparison table and knowled
 in which every extracted claim links back to the page and sentence it came from.
 It is for students and researchers doing literature reviews, starting with computer science and ML.
 
-**Status:** Phases 0 and 1 are done and online, invite-only: accounts, projects, paper search and import, PDF upload, notes. Phase 2 (reading PDFs in the background) is next.
+**Status:** Phases 0 and 1 are done and online, invite-only: accounts, projects, paper search and import, PDF upload, notes. Phase 2 (reading PDFs in the background: text, positions, sections, free open-access PDFs) is built and waiting for your check; the worker runs on the developer's Mac.
 
 ## Run the web app
 
@@ -50,6 +50,12 @@ uv run --env-file .env python -m researchgraph_worker
 It needs `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env`. It checks for new
 papers every 5 seconds and prints each paper it reads. Press Ctrl-C once to stop after the
 current paper, twice to stop at once. While it is off, papers wait as "Queued"; nothing is lost.
+For papers without an upload it looks for a legal free PDF (arXiv, then repositories, then
+publishers). Reading itself takes under 2 seconds per paper; downloads depend on the internet,
+and on an unstable connection the worker keeps retrying instead of failing papers.
+
+Phase 2 check (reads the 10 eval papers, no internet needed): `uv run python -m eval.phase2_check`.
+Section accuracy: `uv run python -m eval.score_headings`.
 
 ## Run the Python tests
 
@@ -68,8 +74,8 @@ versions as Supabase). Set `TEST_DATABASE_URL` in `.env` first; see `.env.exampl
 - `packages/schema`: the shape of the data extracted from a paper. After changing it, run
   `uv run python -m researchgraph_schema.export` to update the JSON Schema file.
 - `apps/api`: the web API. It checks who is signed in and that the data belongs to them.
-- `apps/worker`: the background worker. Reads PDFs (text, page sizes, line positions) and
-  checks that every quote is really in the paper.
+- `apps/worker`: the background worker. Reads PDFs (text, page sizes, line positions,
+  section headings), finds free PDFs, and checks that every quote is really in the paper.
 - `eval`: tests the extraction against answer keys, which were written by Claude and not checked by a person. See [eval/README.md](eval/README.md).
 
 ## Configuration
