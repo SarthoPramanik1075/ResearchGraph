@@ -529,3 +529,16 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
 
 - **Private papers (after v1 or with a budget):** a paid AI tier that doesn't use the data, or users' own keys. Until then, only public papers are extracted.
 
+
+## 2026-12-28: The graph is built from items when the Graph tab opens, and merges are aliases
+
+- **Context:** Phase 5 needs one node per thing, and user merges must survive re-processing.
+- **Decision:** Names are normalised (case, spaces, punctuation ignored) and identical keys
+  merge automatically. Anything else is only *suggested* (abbreviation in brackets, initials,
+  variant), never merged without the user. A merge stores the other spelling as an alias, so
+  the same name read again later joins the same entity. Edges are rebuilt from the items each
+  time the Graph tab opens (fast in Postgres), so corrections show at once. Methods stay on the
+  paper's panel because they are sentences, not names.
+- **Why:** No AI cost, predictable, and evidence-first: every edge points at an item with a
+  quote and page; unverified edges are drawn dashed.
+- **Graph library:** Cytoscape.js (MIT), as planned in CLAUDE.md, loaded only in the browser.

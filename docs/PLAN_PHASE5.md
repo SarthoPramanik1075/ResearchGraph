@@ -1,6 +1,6 @@
 # Phase 5 plan: Entity merging and the project graph
 
-**Status: plan written 2026-12-28. Wireframes waiting for approval.**
+**Status (2026-12-28):** wireframes approved ("build it nicely, more attractive"). Tasks 1–4 built; Task 5 (check on the live site) waiting for you.
 
 ## Goal
 
@@ -34,7 +34,7 @@
 | `entities` | project, type (`model`, `dataset`, `metric`), canonical name |
 | `entity_aliases` | entity, the name as written, its normalised key (unique per project and type) |
 | `edges` | project, paper, entity, `evidence_id` → the extracted item it comes from |
-| `merge_suggestions` | project, the two entities, the reason, `pending` / `rejected` |
+| `merge_rejections` | project, type, the two keys ("not the same"); suggestions themselves are computed when asked, so they are never stale |
 
 RLS on; only the API reads and writes (like Phase 3's tables).
 
@@ -52,10 +52,10 @@ graph should show them at once.
 |---|---|
 | `GET /projects/{id}/graph` | Rebuilds, then returns nodes (papers and entities, with how many papers each) and edges |
 | `GET /projects/{id}/entities/{entity_id}` | An entity's aliases and its papers, each with the item's value, page and evidence |
-| `GET /projects/{id}/merge-suggestions` | Pending suggestions, with both names and their papers |
-| `POST /merge-suggestions/{id}/accept` | Merges: the second entity's aliases and edges move to the first |
-| `POST /merge-suggestions/{id}/reject` | Never suggested again |
-| `POST /entities/{id}/rename` | Choose the canonical name (one of its aliases) |
+| `GET /projects/{id}/merge-suggestions` | Suggested pairs, with both names, the reason and how many papers use each |
+| `POST /projects/{id}/merges {a, b}` | Merges: b's aliases and edges move to a; a's name stays |
+| `POST /projects/{id}/merge-rejections {a, b}` | "Not the same": never suggested again |
+| `PATCH /projects/{id}/entities/{entity_id} {name}` | Choose the name shown (one of its aliases) |
 
 ## Screen 8: Project › Graph tab
 
@@ -106,6 +106,17 @@ graph should show them at once.
 
 - After a merge the canonical name is the one used by more papers; the entity's panel can
   change it.
+- The entity's panel also has "Same as another model/dataset/metric?" for merges the rules
+  didn't suggest, with a confirm step (a merge can't be undone yet).
+
+## What was built for Screen 8 (beyond the wireframe)
+
+- Each type has its own colour **and shape** (paper: rounded square, model: circle,
+  dataset: hexagon, metric: diamond), so the graph also works for colour-blind readers.
+  Amber is not used: it stays reserved for warnings.
+- Clicking a node fades everything except it and its neighbours.
+- "Find a name…" search (also the keyboard route into the graph), zoom and fit buttons,
+  a legend, and an overview panel (most shared names, links found in the PDF).
 
 ## Tasks
 

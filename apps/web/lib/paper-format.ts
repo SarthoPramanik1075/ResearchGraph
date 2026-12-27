@@ -162,3 +162,57 @@ export type ComparedPaper = {
 }
 
 export type Comparison = { fields: FieldName[]; papers: ComparedPaper[] }
+
+/** The node types of a project's graph. Methods are sentences, so they stay on papers. */
+export const NODE_KINDS = [
+  { kind: "paper", label: "Papers", one: "paper" },
+  { kind: "model", label: "Models", one: "model" },
+  { kind: "dataset", label: "Datasets", one: "dataset" },
+  { kind: "metric", label: "Metrics", one: "metric" },
+] as const
+
+export type NodeKind = (typeof NODE_KINDS)[number]["kind"]
+export type EntityKind = Exclude<NodeKind, "paper">
+
+export type GraphNode = {
+  id: string
+  kind: NodeKind
+  label: string
+  /** Entities: how many papers use it. Papers: how many names they use. */
+  degree: number
+  year: number | null
+}
+
+export type GraphEdge = {
+  paper_id: string
+  entity_id: string
+  /** The best evidence among the paper's items for this name. */
+  evidence: Item["evidence"]
+}
+
+export type ProjectGraph = {
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  papers_without_names: number
+  pending_merges: number
+}
+
+export type EntityDetail = {
+  id: string
+  type: EntityKind
+  name: string
+  aliases: string[]
+  papers: {
+    id: string
+    title: string
+    year: number | null
+    items: Pick<Item, "id" | "value" | "quote" | "page" | "evidence">[]
+  }[]
+}
+
+export type MergeSuggestion = {
+  type: EntityKind
+  reason: "abbreviation" | "initials" | "variant"
+  a: { id: string; name: string; papers: number }
+  b: { id: string; name: string; papers: number }
+}
