@@ -14,7 +14,7 @@ import httpx
 import psycopg
 
 from .free_pdfs import FreePdfFinder
-from .jobs import Downloads, Finds, work_once
+from .jobs import Downloads, Finds, Job, LostDatabase, put_back, work_once
 from .storage import Storage
 
 # Idle polling: often enough to feel quick, rare enough to cost nothing.
@@ -86,10 +86,15 @@ def run(
 ) -> None:
     """Runs until stop is set. The job in hand is always finished first."""
     wait = reconnect_first
+    lost: Job | None = None
     while not stop.is_set():
         try:
             with connect(database_url) as db:
                 log.info("Connected to the database. Waiting for papers.")
+                if lost is not None:
+                    put_back(db, lost)
+                    log.info("Put job %s back in the queue.", lost.msg_id)
+                    lost = None
                 wait = reconnect_first
                 last_beat = float("-inf")
                 while not stop.is_set():
@@ -98,6 +103,16 @@ def run(
                         last_beat = time.monotonic()
                     if not work(db, storage, finder):
                         stop.wait(poll)
+        except LostDatabase as error:
+            lost = error.job
+            log.warning(
+                "Lost the database during job %s (%s). Trying again in %.0f s.",
+                lost.msg_id,
+                _first_line(error.__cause__ or error),
+                wait,
+            )
+            stop.wait(wait)
+            wait = min(wait * 2, RECONNECT_MAX)
         except psycopg.OperationalError as error:
             log.warning("Lost the database (%s). Trying again in %.0f s.", _first_line(error), wait)
             stop.wait(wait)
