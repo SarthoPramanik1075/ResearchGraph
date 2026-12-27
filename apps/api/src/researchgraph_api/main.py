@@ -20,6 +20,7 @@ from researchgraph_api.routes import (
     compare,
     extraction,
     files,
+    graph,
     notes,
     papers,
     processing,
@@ -73,6 +74,7 @@ def create_app(
     app.include_router(processing.router)
     app.include_router(extraction.router)
     app.include_router(compare.router)
+    app.include_router(graph.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:
