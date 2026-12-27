@@ -1,5 +1,6 @@
 import { apiJson } from "@/lib/api"
 import type {
+  Comparison,
   Item,
   Paper,
   SearchQuery,
@@ -30,5 +31,15 @@ export function getItems(paperId: string) {
 export function getPdfLink(paperId: string) {
   return apiJson<{ url: string; expires_in: number }>(
     `/papers/${encodeURIComponent(paperId)}/file`
+  )
+}
+
+/** The chosen papers side by side; without a choice, the papers that have items. */
+export function getComparison(projectId: string, papers: string[] | null) {
+  const query = papers?.length
+    ? `?${new URLSearchParams({ papers: papers.join(",") })}`
+    : ""
+  return apiJson<Comparison>(
+    `/projects/${encodeURIComponent(projectId)}/compare${query}`
   )
 }

@@ -29,14 +29,18 @@ export function PaperViewer({
   paper,
   items,
   pdf,
+  initialItemId = null,
 }: {
   projectId: string
   paper: Paper
   items: Item[]
   pdf: PdfSource
+  initialItemId?: string | null
 }) {
-  const [page, setPage] = useState(1)
-  const [active, setActive] = useState<Item | null>(null)
+  // Opened from a link to one item: start on its page, with its quote shown.
+  const initial = items.find((i) => i.id === initialItemId && i.page !== null)
+  const [page, setPage] = useState(initial?.page ?? 1)
+  const [active, setActive] = useState<Item | null>(initial ?? null)
 
   function showSource(item: Item) {
     if (item.page === null) return

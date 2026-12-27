@@ -15,12 +15,17 @@ import {
 } from "@/lib/paper-format"
 import { getItems, getPaper, getPdfLink } from "@/lib/papers"
 
-type Props = { params: Promise<{ projectId: string; paperId: string }> }
+type Props = {
+  params: Promise<{ projectId: string; paperId: string }>
+  /** ?item=<id>: open with that item's source shown (links from Compare). */
+  searchParams: Promise<{ item?: string | string[] }>
+}
 
 export const metadata: Metadata = { title: "Paper" }
 
-export default async function PaperPage({ params }: Props) {
+export default async function PaperPage({ params, searchParams }: Props) {
   const { projectId, paperId } = await params
+  const { item } = await searchParams
   let paper: Paper
   let items: Item[]
   try {
@@ -67,6 +72,7 @@ export default async function PaperPage({ params }: Props) {
         paper={paper}
         items={items}
         pdf={await pdfSource(paper)}
+        initialItemId={typeof item === "string" ? item : null}
       />
     </div>
   )
