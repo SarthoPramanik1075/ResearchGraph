@@ -145,3 +145,20 @@ export function paperUrl(paper: {
   if (paper.openalex_id) return `https://openalex.org/${paper.openalex_id}`
   return null
 }
+
+/** One paper's row in the Compare tab. */
+export type ComparedPaper = {
+  id: string
+  title: string
+  year: number | null
+  authors: string[]
+  status: PaperStatus
+  extraction: Extraction
+  extraction_reason: string | null
+  items: Pick<
+    Item,
+    "id" | "field" | "value" | "page" | "evidence" | "origin" | "edited"
+  >[]
+}
+
+export type Comparison = { fields: FieldName[]; papers: ComparedPaper[] }
