@@ -126,3 +126,57 @@ def check_extraction(extraction: PaperExtraction, pages: Sequence[str]) -> Check
             for name in FIELD_NAMES
         }
     )
+
+
+def _normalize_with_map(text: str) -> tuple[str, list[int]]:
+    """normalize(text), plus for each character of the result the position in ``text`` it
+    came from, so a match in the normalized text can be traced back to the original."""
+    chars: list[str] = []
+    origin: list[int] = []
+    for index, char in enumerate(text):
+        for out in unicodedata.normalize("NFKC", char.translate(_SAME_CHARACTER)):
+            chars.append(out)
+            origin.append(index)
+    joined = "".join(chars)
+    # Drop hyphens between letters (with the line break after them), as normalize() does.
+    drop: set[int] = set()
+    for match in _HYPHEN_IN_WORD.finditer(joined):
+        drop.update(range(match.start(), match.end()))
+    kept = [(c, o) for i, (c, o) in enumerate(zip(chars, origin, strict=True)) if i not in drop]
+    # Collapse runs of white space into one space, and trim both ends.
+    out_chars: list[str] = []
+    out_origin: list[int] = []
+    for char, index in kept:
+        if char.isspace():
+            if out_chars and out_chars[-1] != " ":
+                out_chars.append(" ")
+                out_origin.append(index)
+            continue
+        out_chars.append(char)
+        out_origin.append(index)
+    if out_chars and out_chars[-1] == " ":
+        out_chars.pop()
+        out_origin.pop()
+    return "".join(out_chars), out_origin
+
+
+def locate(quote: str, page_text: str) -> tuple[int, int] | None:
+    """Where a quote is in one page's original text, as (start, end) character positions,
+    for the highlight. None if it isn't on this page (for example when it runs onto the
+    next page): the item can still be verified, it just can't be highlighted."""
+    needle = normalize(quote)
+    if not needle:
+        return None
+    text, origin = _normalize_with_map(page_text)
+    match = _find_pattern(needle).search(text)
+    if match is None or match.end() == match.start():
+        return None
+    return origin[match.start()], origin[match.end() - 1] + 1
+
+
+def find_name(name: str, page_text: str) -> tuple[int, int] | None:
+    """A model, dataset or metric name printed on the page as a whole word, for names that
+    appear only in tables, where no full sentence can be quoted. Returns where it is."""
+    if len(re.findall(r"\w", normalize(name))) < 2:
+        return None  # one letter proves nothing
+    return locate(name, page_text)

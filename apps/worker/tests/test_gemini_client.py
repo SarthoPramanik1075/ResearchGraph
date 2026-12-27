@@ -13,7 +13,7 @@ class Answer(BaseModel):
     name: str
 
 
-def make_client(text: str = "", status: str = "completed", http_status: int = 200):
+def make_client(text: str = "", finish: str = "STOP", http_status: int = 200):
     """The real SDK with a fake network, so the request itself is tested too."""
     requests = []
 
@@ -27,13 +27,13 @@ def make_client(text: str = "", status: str = "completed", http_status: int = 20
         if request.url.path.endswith(":countTokens"):
             return httpx2.Response(200, json={"totalTokens": 123})
         body = {
-            "id": "1",
-            "status": status,
-            "steps": [{"type": "model_output", "content": [{"type": "text", "text": text}]}],
-            "usage": {
-                "total_input_tokens": 100,
-                "total_output_tokens": 20,
-                "total_thought_tokens": 5,
+            "candidates": [
+                {"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": finish}
+            ],
+            "usageMetadata": {
+                "promptTokenCount": 100,
+                "candidatesTokenCount": 20,
+                "thoughtsTokenCount": 5,
             },
         }
         return httpx2.Response(200, json=body)
@@ -53,21 +53,22 @@ def test_returns_the_answer_and_its_usage():
     assert result.usage == Usage(input_tokens=100, output_tokens=25)
 
     [(path, request)] = requests
-    assert path.endswith("/interactions")
-    assert request["model"] == MODEL
-    assert request["system_instruction"] == "system"
-    assert request["input"] == "paper"
-    assert request["store"] is False
-    assert request["generation_config"]["max_output_tokens"] == MAX_TOKENS
-    assert request["generation_config"]["thinking_level"] == "medium"
-    assert request["response_format"]["schema"]["required"] == ["name"]
+    assert path.endswith(f"/models/{MODEL}:generateContent")
+    assert request["systemInstruction"]["parts"] == [{"text": "system"}]
+    assert request["contents"][0]["parts"] == [{"text": "paper"}]
+    config = request["generationConfig"]
+    assert config["maxOutputTokens"] == MAX_TOKENS
+    # The SDK writes this one in snake_case; Google's API accepts both spellings.
+    thinking = config["thinkingConfig"]
+    assert thinking.get("thinkingLevel", thinking.get("thinking_level")) == "MEDIUM"
+    assert config["responseMimeType"] == "application/json"
+    assert config["responseJsonSchema"]["required"] == ["name"]
 
 
-@pytest.mark.parametrize("status", ["incomplete", "failed", "requires_continuation"])
-@pytest.mark.filterwarnings("ignore:Interaction stopped")
-def test_unfinished_answers_are_errors_with_usage(status):
-    client, requests = make_client('{"name": "Res', status)
-    with pytest.raises(LLMError, match=status) as caught:
+@pytest.mark.parametrize("finish", ["MAX_TOKENS", "SAFETY", "RECITATION"])
+def test_unfinished_answers_are_errors_with_usage(finish):
+    client, requests = make_client('{"name": "Res', finish)
+    with pytest.raises(LLMError, match=finish) as caught:
         client.ask("system", "paper", Answer)
     assert caught.value.usage == Usage(input_tokens=100, output_tokens=25)
     assert len(requests) == 1
@@ -86,6 +87,15 @@ def test_api_problems_are_reported_as_unavailable(http_status, message):
     for call in (client.ask, client.count_tokens):
         with pytest.raises(LLMUnavailableError, match=message):
             call("system", "paper", Answer)
+
+
+@pytest.mark.parametrize(("http_status", "limit"), [(429, True), (503, False), (0, False)])
+def test_a_used_up_limit_is_told_apart_from_a_busy_service(http_status, limit):
+    client, requests = make_client(http_status=http_status)
+    with pytest.raises(LLMUnavailableError) as caught:
+        client.ask("system", "paper", Answer)
+    assert caught.value.limit_reached is limit
+    assert len(requests) == 1  # no automatic retries
 
 
 def test_counting_tokens_does_not_run_the_model():

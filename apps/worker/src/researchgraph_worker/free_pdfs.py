@@ -8,7 +8,7 @@ import logging
 import re
 import time
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -150,10 +150,15 @@ def _arxiv_export(url: str) -> str:
 def title_matches(title: str, layout: PaperLayout) -> bool:
     """Most of the title's words are on the first two pages. Not all: titles with
     formulas or odd characters are written differently in OpenAlex and in the PDF."""
+    return title_in_pages(title, [page.text for page in layout.pages])
+
+
+def title_in_pages(title: str, pages: Sequence[str]) -> bool:
+    """title_matches for page texts."""
     wanted = [word for word in _words(title) if len(word) >= 3]
     if not wanted:
         return False
-    present = set(_words(" ".join(page.text for page in layout.pages[:2])))
+    present = set(_words(" ".join(pages[:2])))
     found = sum(word in present for word in wanted)
     return found / len(wanted) >= TITLE_SHARE
 

@@ -222,3 +222,22 @@ def test_only_our_website_may_call_from_a_browser(api):
         "http://localhost:3000"
     )
     assert "access-control-allow-origin" not in preflight("https://evil.example").headers
+
+
+def test_a_new_pdf_needs_confirming_again(api, new_user, knows_resnet, storage, database_url):
+    headers = new_user()
+    project = create(api, headers)
+    paper = add(api, headers, project["id"]).json()
+    attach(api, headers, paper["id"], RESNET_PAGE)
+    api.post(f"/papers/{paper['id']}/confirm-pdf", headers=headers)
+
+    def confirmed() -> bool:
+        with psycopg.connect(database_url) as db:
+            return db.execute(
+                "select pdf_confirmed from papers where id = %s", [paper["id"]]
+            ).fetchone()[0]
+
+    attach(api, headers, paper["id"], RESNET_PAGE)  # the same file again
+    assert confirmed()
+    attach(api, headers, paper["id"], OWN_NOTES)
+    assert not confirmed()

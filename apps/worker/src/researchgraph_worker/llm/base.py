@@ -36,7 +36,13 @@ class LLMUnavailableError(Exception):
     """No answer came back, for example because of a wrong key, a limit or the network.
 
     It says nothing about the paper, so the same request can be tried again later.
+    limit_reached: the service said its usage limit is used up (HTTP 429), so trying again
+    before the limit resets is pointless.
     """
+
+    def __init__(self, message: str, limit_reached: bool = False):
+        super().__init__(message)
+        self.limit_reached = limit_reached
 
 
 class LLMClient(Protocol):

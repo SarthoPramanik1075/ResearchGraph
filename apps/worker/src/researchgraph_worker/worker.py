@@ -9,6 +9,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 
 import httpx
 import psycopg
@@ -140,7 +141,20 @@ def main() -> None:
     signal.signal(signal.SIGTERM, ask_to_stop)
     with httpx.Client(timeout=60) as http, httpx.Client(timeout=30) as web:
         storage = Storage(settings.supabase_url, settings.supabase_secret_key, http)
-        run(settings.database_url, storage, FreePdfFinder(web), stop)
+        ai = _ai_client()
+        work = partial(work_once, ai=ai) if ai is not None else work_once
+        run(settings.database_url, storage, FreePdfFinder(web), stop, work=work)
+
+
+def _ai_client():
+    """The AI is used only when its key is set; without it papers are read, not extracted."""
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        log.warning("GEMINI_API_KEY is not set: papers are read but not extracted.")
+        return None
+    from .llm.gemini_client import GeminiClient
+
+    log.info("Extraction is on.")
+    return GeminiClient()
 
 
 def _first_line(error: Exception) -> str:
