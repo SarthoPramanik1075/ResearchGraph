@@ -1,5 +1,10 @@
 import { apiJson } from "@/lib/api"
-import type { Paper, SearchQuery, SearchResults } from "@/lib/paper-format"
+import type {
+  Item,
+  Paper,
+  SearchQuery,
+  SearchResults,
+} from "@/lib/paper-format"
 
 export function searchPapers(query: SearchQuery) {
   const params = new URLSearchParams({ q: query.q, page: String(query.page) })
@@ -11,4 +16,19 @@ export function searchPapers(query: SearchQuery) {
 
 export function getPapers(projectId: string) {
   return apiJson<Paper[]>(`/projects/${encodeURIComponent(projectId)}/papers`)
+}
+
+export function getPaper(paperId: string) {
+  return apiJson<Paper>(`/papers/${encodeURIComponent(paperId)}`)
+}
+
+export function getItems(paperId: string) {
+  return apiJson<Item[]>(`/papers/${encodeURIComponent(paperId)}/items`)
+}
+
+/** A link to the uploaded PDF, valid for a few minutes. */
+export function getPdfLink(paperId: string) {
+  return apiJson<{ url: string; expires_in: number }>(
+    `/papers/${encodeURIComponent(paperId)}/file`
+  )
 }

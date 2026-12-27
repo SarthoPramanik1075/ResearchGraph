@@ -62,6 +62,13 @@ export function AddPapersDialog({
             Find papers in OpenAlex, paste their DOIs or arXiv IDs, import a
             BibTeX file, or upload PDFs.
           </DialogDescription>
+          {usage && (
+            <p className="text-sm text-muted-foreground">
+              AI extraction this month: {usage.papers_extracted} of{" "}
+              {usage.papers_allowed} papers. Only public papers (arXiv or open
+              access) are sent to the AI.
+            </p>
+          )}
         </DialogHeader>
         <Tabs defaultValue="search">
           <TabsList>

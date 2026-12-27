@@ -97,7 +97,10 @@ export function PapersTable({
               <TableRow key={paper.id}>
                 <TableCell className="max-w-xl align-top whitespace-normal">
                   <p className="font-medium">
-                    <PaperTitleLink paper={paper} />
+                    <PaperTitleLink
+                      paper={paper}
+                      href={`/projects/${projectId}/papers/${paper.id}`}
+                    />
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {paper.venue}

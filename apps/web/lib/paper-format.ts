@@ -38,18 +38,62 @@ export type Paper = Work & {
   /** Known once the PDF has been read. */
   page_count: number | null
   section_count: number | null
+  /** What happened with the AI step; the reason is in words for the user. */
+  extraction: Extraction
+  extraction_reason: string | null
+  /** Extracted items shown (not removed). */
+  item_count: number
 }
+
+/**
+ * The AI step after reading. "private": not a public paper, so not sent to the
+ * free AI service. "mismatch": the uploaded PDF may not be this paper.
+ */
+export type Extraction =
+  "none" | "private" | "over_quota" | "mismatch" | "waiting" | "done" | "failed"
+
+/** One extracted value with its evidence. */
+export type Item = {
+  id: string
+  field: FieldName
+  position: number
+  value: string
+  quote: string | null
+  page: number | null
+  section: string | null
+  /** Decided by our code, never by the AI. */
+  evidence: "verified" | "found_in_table" | "unverified"
+  origin: "ai" | "user"
+  /** The user changed an item the AI wrote. */
+  edited: boolean
+  updated_at: string
+  /** Where to highlight the quote: [left, top, right, bottom] as fractions of the page. */
+  boxes: [number, number, number, number][]
+}
+
+export const FIELDS = [
+  { name: "research_problem", label: "Research problem" },
+  { name: "method", label: "Method" },
+  { name: "models", label: "Models" },
+  { name: "datasets", label: "Datasets" },
+  { name: "metrics", label: "Metrics" },
+  { name: "findings", label: "Key findings" },
+  { name: "limitations", label: "Limitations" },
+  { name: "future_work", label: "Future work" },
+] as const
+
+export type FieldName = (typeof FIELDS)[number]["name"]
 
 /** Where a paper is in the background reading. */
 export type PaperStatus =
-  "none" | "queued" | "fetching" | "reading" | "ready" | "failed"
+  "none" | "queued" | "fetching" | "reading" | "extracting" | "ready" | "failed"
 
 /** The background worker: on or off, and how many of my papers wait for it. */
 export type Processing = { worker_online: boolean; waiting: number }
 
 /** Papers the worker still has to finish. */
 export function isWaiting(paper: Pick<Paper, "status">) {
-  return ["queued", "fetching", "reading"].includes(paper.status)
+  return ["queued", "fetching", "reading", "extracting"].includes(paper.status)
 }
 
 /** The publication types the search can filter by, as OpenAlex names them. */
@@ -77,7 +121,13 @@ export function formatAuthors(authors: string[], shown = 3) {
   return authors.length > shown ? `${names} +${authors.length - shown}` : names
 }
 
-export type Usage = { pdf_bytes_used: number; pdf_bytes_allowed: number }
+export type Usage = {
+  pdf_bytes_used: number
+  pdf_bytes_allowed: number
+  /** AI extractions this month, and the monthly limit. */
+  papers_extracted: number
+  papers_allowed: number
+}
 
 /** 12582912 -> "12.0 MB" */
 export function formatMegabytes(bytes: number) {

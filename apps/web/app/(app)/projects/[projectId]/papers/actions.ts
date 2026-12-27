@@ -200,3 +200,19 @@ export async function processPaper(
   refresh(projectId)
   return { error: null }
 }
+
+/** "Yes, this PDF is this paper", after the worker warned that its title wasn't found. */
+export async function confirmPdf(
+  projectId: string,
+  paperId: string
+): Promise<{ error: string | null }> {
+  try {
+    await apiJson(`/papers/${encodeURIComponent(paperId)}/confirm-pdf`, "POST")
+  } catch (error) {
+    return {
+      error: message(error, "That didn't work. Please try again."),
+    }
+  }
+  refresh(projectId)
+  return { error: null }
+}

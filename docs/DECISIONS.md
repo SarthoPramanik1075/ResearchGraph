@@ -494,6 +494,24 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
 - **AI items from an older PDF of the paper are removed** before a new extraction, since their
   pages point into another file. Items the user added, edited or removed are kept.
 
+## 2026-12-28 — Phase 3: the paper page
+
+- **react-pdf 11** (MIT; pdf.js inside is Apache-2.0) shows one page at a time, without
+  its text and link layers: fewer moving parts, and the quote highlight is ours.
+- **Highlights come from the API as boxes**, fractions of the page's width and height,
+  computed from the line positions saved in Phase 2. Fractions stay right at any zoom.
+  A quote that starts or ends inside a line gets that part of the line, estimated from its
+  share of the characters, so the edges can be a little off.
+- **Free copies pass through our API** (`GET /papers/{id}/free-copy`) without being stored,
+  because arXiv and others don't let browsers load their PDFs into another site. The API
+  checks the file's fingerprint first: if the copy online changed, its pages may not match
+  the highlights, so it says so instead of showing the wrong place. The database connection
+  is not held during the download.
+- **The page lives under the project** (`/projects/<id>/papers/<paperId>`), so the project's
+  tabs stay on top with Papers selected.
+- **"Found in the PDF only"** hides unverified items, and keeps names found on the page
+  (usually in a table), which are on the page even without a full sentence.
+
 ## Open questions
 
 - **Private papers (after v1 or with a budget):** a paid AI tier that doesn't use the data, or users' own keys. Until then, only public papers are extracted.

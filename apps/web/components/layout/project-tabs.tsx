@@ -21,7 +21,8 @@ export function ProjectTabs({ projectId }: { projectId: string }) {
     <nav aria-label="Project sections" className="flex gap-1 border-b">
       {tabs.map(({ segment, label }) => {
         const href = `/projects/${projectId}/${segment}`
-        const isActive = pathname === href
+        // A paper's page belongs to the Papers tab.
+        const isActive = pathname === href || pathname.startsWith(`${href}/`)
         return (
           <Link
             key={segment}
