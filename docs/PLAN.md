@@ -1,8 +1,8 @@
 # Phase 2 plan: reading PDFs in the background
 
-**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). Tasks 1–4 are done; Task 5 is built.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
+**Status: approved on 2026-12-25, with two changes (tests match Supabase's Postgres and pgmq; you check all 10 heading answer keys). Tasks 1–5 are done; Task 6 (phase check) is written up below, waiting for your decision.** Earlier plans: [Phase 0](PLAN_PHASE0.md), [Phase 1](PLAN_PHASE1.md).
 
-**Order:** Phase 1 is deployed and confirmed (2026-12-26). Task 1 done 2026-12-26; Task 2 done 2026-12-27 (a real upload became Ready; after the lid was closed, the worker reconnected by itself). Task 3 built 2026-12-27, waiting for your check. The paused banner shows only when papers in this project wait; "Find free PDF" in the ⋮ menu comes with Task 4. Task 3 confirmed 2026-12-27. Task 4 built 2026-12-27; a real paper got a free copy. Task 5 built 2026-12-27: heading answer keys checked first, then the detector (100% precision, 98% recall on the 10 papers; see DECISIONS).
+**Order:** Phase 1 is deployed and confirmed (2026-12-26). Task 1 done 2026-12-26; Task 2 done 2026-12-27 (a real upload became Ready; after the lid was closed, the worker reconnected by itself). Task 3 built 2026-12-27, waiting for your check. The paused banner shows only when papers in this project wait; "Find free PDF" in the ⋮ menu comes with Task 4. Task 3 confirmed 2026-12-27. Task 4 built 2026-12-27; a real paper got a free copy. Task 5 built 2026-12-27: heading answer keys checked first, then the detector (100% precision, 98% recall on the 10 papers; see DECISIONS). Task 5 confirmed 2026-12-27 (Lost DG: 36 sections on the live site, as the key says).
 
 ## Goal
 
@@ -156,3 +156,43 @@ Each task ends in something you can run and check. The first ones need little in
 - **Heading detection is a guess.** Some layouts (two columns, unusual fonts) will fool it. Empty when unsure, and measured, so we know how often.
 - **Supabase Queues on the free plan:** checked on 2026-12-25: our Supabase project offers pgmq 1.5.1 (not yet turned on). Task 1 turns it on in a migration.
 - **Open-access links change or block automatic downloads.** Those papers show "No free PDF found" with Upload; Phase 3's fingerprint check catches files that changed.
+
+## Phase check (Task 6), 2026-12-27
+
+**Reading, on the developer's Mac** (`uv run python -m eval.phase2_check`, the worker's own reader):
+
+| paper | MB | pages | read s | stored KB | sections | key |
+|---|---|---|---|---|---|---|
+| adam | 0.5 | 9 | 0.23 | 60 | 15 | 15 |
+| attention | 2.0 | 15 | 0.25 | 83 | 22 | 22 |
+| chest-xray | 2.4 | 6 | 0.33 | 75 | 9 | 9 |
+| dg-survey | 8.5 | 21 | 0.83 | 255 | 24 | 24 |
+| lost-dg | 1.7 | 27 | 0.55 | 215 | 36 | 36 |
+| multilingual-ids | 0.2 | 7 | 0.16 | 63 | 24 | 24 |
+| ontology | 0.9 | 7 | 0.23 | 86 | 13 | 13 |
+| physics-ml | 7.8 | 44 | 1.64 | 481 | 43 | 43 |
+| progress | 0.6 | 10 | 0.44 | 119 | 20 | 20 |
+| resnet | 0.8 | 12 | 0.41 | 139 | 16 | 21 |
+
+- All 10 in 5.1 s, at most 107 MB of memory: fine on the 8 GB Mac.
+- About 160 KB stored per paper: Supabase's free 500 MB holds roughly 3,000 papers' text.
+- Sections: precision 100%, recall 98% (`eval.score_headings`), with the caveat in DECISIONS.
+
+**On the live site** (real account, real worker):
+
+| case | result |
+|---|---|
+| Uploaded PDF | Ready with pages and sections (Lost DG: 27 pages, 36 sections) |
+| Free copy, arXiv | ResNet: Ready, 12 pages, 16 sections (after one arXiv timeout and a retry) |
+| Free copy, repository | Deep learning (Nature): legal copy from HAL, Ready, 7 sections |
+| No free copy | LSTM: "No free PDF found" with an Add button |
+| Worker stopped | "Processing is paused" banner; papers wait as Queued |
+| Unstable internet | Connection drops no longer fail papers; a 9 MB arXiv download can't finish while the internet keeps dropping, so upload the PDF instead |
+
+**Failures found and fixed during the check:** a blank page while the API woke; papers hidden
+10 minutes after a dropped connection; drops using up a paper's tries; the API sleeping
+(now kept awake); the website's server running in the USA (now Singapore).
+
+**Known limits:** the worker is only as reliable as the Mac's internet; uploaded PDFs are not
+checked against the paper's title (one wrong PDF was attached during testing; suggested for
+Phase 3); headings in unusual layouts may be missed.
