@@ -17,6 +17,7 @@ from researchgraph_api.openalex import OpenAlex, OpenAlexError
 from researchgraph_api.pdfs import PdfError
 from researchgraph_api.routes import (
     bibtex,
+    compare,
     extraction,
     files,
     notes,
@@ -71,6 +72,7 @@ def create_app(
     app.include_router(notes.router)
     app.include_router(processing.router)
     app.include_router(extraction.router)
+    app.include_router(compare.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:
