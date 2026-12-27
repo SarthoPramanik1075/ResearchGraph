@@ -17,6 +17,7 @@ services:
     buildFilter:
       paths:
         - apps/api/**
+        - packages/schema/**
         - pyproject.toml
         - uv.lock
         - render.yaml

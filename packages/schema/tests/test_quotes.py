@@ -1,6 +1,6 @@
 import pytest
 from researchgraph_schema import FIELD_NAMES, ExtractedItem, PaperExtraction, QuoteProblem
-from researchgraph_worker.quotes import check_extraction, check_item, check_quote
+from researchgraph_schema.quotes import check_extraction, check_item, check_quote
 
 PAGES = [
     "We propose a simple network archi-\ntecture, the Transformer.\n"

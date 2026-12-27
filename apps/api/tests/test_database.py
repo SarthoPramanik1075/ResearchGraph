@@ -7,6 +7,9 @@ from researchgraph_api.config import Settings
 from researchgraph_api.main import create_app
 
 TABLES = [
+    "extracted_items",
+    "extractions",
+    "llm_usage",
     "notes",
     "openalex_cache",
     "paper_files",

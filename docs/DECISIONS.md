@@ -453,6 +453,23 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
 - **A person judges extraction on 2 papers from their own field** before any prompt tuning, so
   that quality is measured by a person, not by agreement between two AI models.
 
+## 2026-12-28 — Phase 3: limits of the free AI tier; one quote checker for API and worker
+
+- **The free Gemini tier allows about 20 requests a day for gemini-3.8-flash**, per Google
+  Cloud project, so shared by all users (reported by users on Google's developer forum;
+  Google's rate-limit page gives no number for this model; check the live value in AI
+  Studio's rate-limit page). So there are two limits, both settings in `.env`:
+  `AI_CALLS_PER_DAY` (default 20, the whole site; papers past it wait until the reset at
+  midnight Pacific time) and `EXTRACTIONS_PER_MONTH` (default 20 per user). With more than a
+  handful of users, 20 a day is the real limit: a paid tier or another model will be needed.
+- **The free tier may use what we send** to improve Google's products, so only public papers
+  are sent (decision of 2026-12-27).
+- **The quote checker moved to `packages/schema`**, so the API checks a quote a user types
+  exactly as the worker checks the AI's. It is plain text matching with no new libraries.
+- **Corrections survive re-processing** through `extracted_items.ai_value`: what the AI first
+  said is kept when the user edits or removes an item, and a new AI answer with the same value
+  is not added again.
+
 ## Open questions
 
 - **Private papers (after v1 or with a budget):** a paid AI tier that doesn't use the data, or users' own keys. Until then, only public papers are extracted.

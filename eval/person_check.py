@@ -22,9 +22,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from researchgraph_schema import FIELD_NAMES, CheckedExtraction, CheckedItem, PaperExtraction
+from researchgraph_schema.quotes import check_extraction
 from researchgraph_worker.llm import LLMClient, LLMUnavailableError
 from researchgraph_worker.pdf_text import read_pdf
-from researchgraph_worker.quotes import check_extraction
 
 from eval.check_gold import EVAL_DIR
 from eval.run import cache_path, run_paper

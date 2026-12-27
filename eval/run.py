@@ -20,11 +20,11 @@ from pathlib import Path
 from typing import Any
 
 from researchgraph_schema import FIELD_NAMES, SCHEMA_VERSION, CheckedExtraction, PaperExtraction
+from researchgraph_schema.quotes import check_extraction
 from researchgraph_worker.extraction import PROMPT_VERSION, SYSTEM_PROMPT, count_tokens, extract
 from researchgraph_worker.llm import LLMClient, LLMError, LLMUnavailableError
 from researchgraph_worker.llm.gemini_client import GeminiClient
 from researchgraph_worker.pdf_text import PaperText, read_pdf
-from researchgraph_worker.quotes import check_extraction
 
 from eval.check_gold import EVAL_DIR, gold_files, load_gold
 

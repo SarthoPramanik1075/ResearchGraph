@@ -11,6 +11,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request, Response
 from psycopg import Connection
 from pydantic import BaseModel
+from researchgraph_schema.limits import papers_per_month
 from starlette.concurrency import run_in_threadpool
 
 from researchgraph_api.deps import CurrentUser, Database
@@ -41,6 +42,9 @@ router = APIRouter(tags=["files"])
 class Usage(BaseModel):
     pdf_bytes_used: int
     pdf_bytes_allowed: int
+    # Papers extracted by the AI this calendar month, and the monthly limit.
+    papers_extracted: int
+    papers_allowed: int
 
 
 class PdfLink(BaseModel):
@@ -149,7 +153,18 @@ def _get_paper(db: Connection, paper_id: UUID) -> Paper:
 
 @router.get("/me/usage")
 def my_usage(user: CurrentUser, db: Database) -> Usage:
-    return Usage(pdf_bytes_used=usage(db, user.id), pdf_bytes_allowed=ALLOWANCE_BYTES)
+    row = db.execute(
+        """select coalesce(sum(papers), 0) as papers from llm_usage
+           where user_id = %s and month = date_trunc('month', now())::date""",
+        [user.id],
+    ).fetchone()
+    assert row is not None
+    return Usage(
+        pdf_bytes_used=usage(db, user.id),
+        pdf_bytes_allowed=ALLOWANCE_BYTES,
+        papers_extracted=int(row["papers"]),
+        papers_allowed=papers_per_month(),
+    )
 
 
 @router.post("/papers/{paper_id}/file")
