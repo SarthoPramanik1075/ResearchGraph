@@ -17,7 +17,10 @@ def create_pool(database_url: str) -> ConnectionPool[Connection[DictRow]]:
         database_url,
         min_size=1,
         max_size=5,  # Supabase's free plan allows few connections.
-        kwargs={"row_factory": dict_row},
+        # No prepared statements: Supabase's transaction mode (port 6543) gives each
+        # transaction any of its connections, where a statement prepared on another one
+        # doesn't exist.
+        kwargs={"row_factory": dict_row, "prepare_threshold": None},
         # Connections are opened when needed, so the API starts even if the
         # database is paused, and /health can say so.
         open=False,

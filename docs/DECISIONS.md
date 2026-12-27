@@ -512,6 +512,19 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
 - **"Found in the PDF only"** hides unverified items, and keeps names found on the page
   (usually in a table), which are on the page even without a full sentence.
 
+## 2026-12-28 — The API connects through Supabase's transaction mode
+
+- **Session mode (port 5432) allows 15 clients at once** on the free plan. Each API copy
+  keeps up to 5 connections, so the live API, a Render deploy (old and new copy for a few
+  minutes), the API on the Mac and the worker together used all 15, and the local API got
+  "max clients reached".
+- **The API now uses transaction mode (port 6543)** through `API_DATABASE_URL`: a connection
+  is borrowed only while a request's transaction runs, so any number of API copies share a
+  few real connections. This suits the API, which does one short transaction per request.
+  Prepared statements are turned off, because each transaction may get another connection.
+- **The worker stays on session mode** (`DATABASE_URL`): it keeps session settings (a
+  statement time limit) and needs only one connection.
+
 ## Open questions
 
 - **Private papers (after v1 or with a budget):** a paid AI tier that doesn't use the data, or users' own keys. Until then, only public papers are extracted.

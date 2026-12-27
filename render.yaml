@@ -33,6 +33,9 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      # The same address with port 6543 (transaction mode), so API copies share connections.
+      - key: API_DATABASE_URL
+        sync: false
       - key: ALLOWED_EMAILS
         sync: false
       - key: OPENALEX_API_KEY
