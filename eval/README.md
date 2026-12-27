@@ -127,3 +127,28 @@ quote = '''
 Our experiments only cover photos taken in daylight.
 '''
 ```
+
+## Phase 3: a person's own check (`person/`)
+
+Two papers chosen by the person from their own field, never used before:
+
+| Name | Paper | Kind |
+|---|---|---|
+| `clip-dg-survey` | [CLIP-Powered Domain Generalization and Domain Adaptation: A Comprehensive Survey](https://arxiv.org/abs/2504.14280v2) | survey |
+| `admat` | [AdMat: A CNN-on-Matrix Approach to Android Malware Detection and Classification](https://doi.org/10.1109/ACCESS.2021.3063748) (IEEE Access, CC BY) | method |
+
+```bash
+curl -fsSL -o eval/papers/clip-dg-survey.pdf https://export.arxiv.org/pdf/2504.14280v2
+curl -fsSL -o eval/papers/admat.pdf https://ieeexplore.ieee.org/ielx7/6287639/9312710/09369367.pdf
+```
+
+The person writes a short answer key in `person/<name>.toml` **before** seeing any AI output, and
+sets `finished = true`. The tool measures both directions: AI answers the person marks wrong,
+and entries of the person's list (plus anything added while marking) that the AI missed.
+
+```bash
+uv run --env-file .env python -m eval.person_check check   # is the key complete?
+uv run --env-file .env python -m eval.person_check run     # extract, only for finished keys
+uv run --env-file .env python -m eval.person_check mark    # judge; q stops, run again to resume
+uv run --env-file .env python -m eval.person_check score   # results per field
+```

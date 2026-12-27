@@ -1,0 +1,37 @@
+# Your own short answer key for this paper. Write it BEFORE you see any AI output.
+#
+# - List the most important items you'd expect a good extraction to find, not everything.
+#   (For a survey, the main methods, datasets and metrics it discusses.)
+# - Names: one per entry, as the paper writes them. Other names for the same thing go in
+#   the same entry, separated by " | ", e.g. "CLIP | contrastive language-image pre-training".
+# - Limitations and future work: one short sentence per entry, in your own words. Only what
+#   the AUTHORS say, not your own criticism.
+# - Leave a list empty if the paper says nothing about it.
+#
+# When your list is complete, set finished = true. Only then will the AI be run.
+# Check the file:  uv run python -m eval.person_check check
+
+title = "CLIP-Powered Domain Generalization and Domain Adaptation: A Comprehensive Survey"
+source = "arXiv:2504.14280v2"
+labelled_by = "person"
+finished = false
+
+models = [
+  "",
+]
+
+datasets = [
+  "",
+]
+
+metrics = [
+  "",
+]
+
+limitations = [
+  "",
+]
+
+future_work = [
+  "",
+]
