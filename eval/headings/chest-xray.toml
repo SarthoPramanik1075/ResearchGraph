@@ -1,6 +1,6 @@
 paper = "chest-xray"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "IEEE layout. The abstract heading is run in ('Abstract—'), so not counted."
 
 [[heading]]

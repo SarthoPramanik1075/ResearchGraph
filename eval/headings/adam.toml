@@ -1,6 +1,6 @@
 paper = "adam"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "Sub-headings are capitals at normal text size and not bold. 'RProp:', 'RMSProp:' are run-in."
 
 [[heading]]

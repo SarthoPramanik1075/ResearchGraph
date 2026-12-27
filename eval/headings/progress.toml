@@ -1,6 +1,6 @@
 paper = "progress"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "'CCS CONCEPTS' and 'KEYWORDS' as in ontology. Several sub-section headings wrap onto two lines."
 
 [[heading]]

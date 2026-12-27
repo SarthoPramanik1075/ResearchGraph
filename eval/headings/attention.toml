@@ -1,6 +1,6 @@
 paper = "attention"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "3.2.1-3.2.3 are level 3 and not counted. 'Encoder:', 'Residual Dropout' etc. are run-in paragraph starts."
 
 [[heading]]

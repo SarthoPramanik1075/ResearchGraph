@@ -1,6 +1,6 @@
 paper = "resnet"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "The appendix has unnumbered sub-headings (PASCAL VOC, MS COCO, ImageNet Detection) on their own lines. Bold run-in paragraph starts such as 'Residual Representations.' are not counted."
 
 [[heading]]

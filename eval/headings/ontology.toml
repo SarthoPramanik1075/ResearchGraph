@@ -1,6 +1,6 @@
 paper = "ontology"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "'CCS Concepts' and 'Keywords' are ACM front-matter headings, counted as level 1. Please confirm you agree."
 
 [[heading]]

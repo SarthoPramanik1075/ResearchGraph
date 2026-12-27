@@ -1,6 +1,6 @@
 paper = "multilingual-ids"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "Appendix B's heading wraps onto two lines; it is one heading."
 
 [[heading]]

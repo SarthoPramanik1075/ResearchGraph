@@ -1,6 +1,6 @@
 paper = "dg-survey"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "The abstract heading is run into its paragraph ('Abstract—'), so not counted. Level 3 (3.1.1 ...) and bold paragraph starts are not counted. Author biographies after the references are not headings."
 
 [[heading]]

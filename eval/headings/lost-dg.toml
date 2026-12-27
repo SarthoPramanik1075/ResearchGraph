@@ -1,6 +1,6 @@
 paper = "lost-dg"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "'Broader impact' is unnumbered. 'Model selection method: ...' lines in appendix B are level 3."
 
 [[heading]]

@@ -1,6 +1,6 @@
 paper = "physics-ml"
 written_by = "Claude, from the PDF text, before any detector existed"
-checked_by = ""
+checked_by = "Sartho"
 notes = "Pages 1-2 hold a table of contents that repeats every title: those lines are NOT headings. 'Contents' itself is counted as a heading. Numbered sub-sub-sections (1 Supervised learning ...) are level 3, not counted. The abstract has no printed heading. Page numbers were checked against the printed headings, not only the PDF bookmarks."
 
 [[heading]]
