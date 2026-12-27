@@ -33,7 +33,9 @@ NO_FREE_PDF = "No free PDF found. Upload the PDF to read this paper."
 GAVE_UP = "Reading stopped 3 times without finishing. Press Retry to try again."
 UNEXPECTED = "Something went wrong while reading this PDF. It will be tried again."
 CHANGED = "The stored PDF doesn't match its fingerprint. Please upload it again."
-DROPPED = "The connection to the database dropped while reading. Trying again."
+DROPPED = "The worker lost its connection to the database (slow or unstable internet)."
+# Connection drops don't use up one of the MAX_TRIES, but never loop forever either.
+MAX_DROPS = 10
 
 log = logging.getLogger(__name__)
 
@@ -109,8 +111,27 @@ def work_once(
 
 def put_back(db: Connection, job: Job) -> None:
     """After a reconnect: the job that was in hand when the database went away is taken
-    again now. If it had already finished, nothing changes."""
-    _try_again_later(db, job, DROPPED, lambda tries: 0)
+    again now. If it had already finished, nothing changes.
+
+    On an unstable network the connection can drop every few minutes, which isn't the
+    paper's fault, so the job is sent again as a new one: its tries start over. The
+    message counts the drops, and after MAX_DROPS a drop counts as a try again."""
+    paper_id = _paper_id(job.message)
+    drops = int(job.message.get("drops", 0)) + 1
+    if paper_id is None or drops > MAX_DROPS:
+        _try_again_later(db, job, DROPPED, lambda tries: 0)
+        return
+    with db.transaction():
+        deleted = db.execute("select pgmq.delete(%s, %s)", [QUEUE, job.msg_id]).fetchone()[0]
+        if not deleted:
+            return  # it had finished before the connection dropped
+        db.execute(
+            """update papers set status = 'queued', status_reason = %s, status_changed_at = now()
+               where id = %s and status = any(%s)""",
+            [DROPPED, paper_id, list(ACTIVE)],
+        )
+        db.execute("select pgmq.send(%s, %s)", [QUEUE, Jsonb({**job.message, "drops": drops})])
+    log.warning("Job %s: %s Sent again (drop %d of %d).", job.msg_id, DROPPED, drops, MAX_DROPS)
 
 
 def handle(db: Connection, storage: Downloads, finder: Finds | None, job: Job) -> None:

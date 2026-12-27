@@ -416,13 +416,18 @@ plan allows 300 seconds per request (checked 2026-12-27), so this costs nothing.
 - **Stored with the page text** as `{name, level, page, y}`. The parser version went up to `/2`,
   so "Read again" re-reads older papers and adds their sections.
 
-## 2026-12-27 — A paper interrupted by a dropped connection is put back at once
+## 2026-12-27 — A dropped database connection doesn't fail papers
 
 On a slow network, a free PDF took about 4.5 minutes to download; the worker's database
 connection died meanwhile, so it couldn't save the result or reschedule the paper, which then
 waited for the 10-minute safety timeout ("Finding PDF…" for 11 minutes). Now the worker
-remembers the paper in hand and puts it back in the queue right after reconnecting. This still
-counts as one of its 3 tries, as any interrupted try does.
+remembers the paper in hand and puts it back in the queue right after reconnecting.
+
+The same day the worker's log showed the connection dropping every 1–3 minutes, even when
+idle, so drops used up a paper's 3 tries within minutes. Now a drop doesn't count as a try:
+the job is sent again as a new one, carrying a count of its drops; after 10 drops, a drop
+counts as a try again, so nothing loops forever. The connection is also declared dead only
+after about 3 minutes of silence (was 1), since on a slow network it often survives a stall.
 
 ## Open questions
 

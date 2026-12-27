@@ -333,3 +333,29 @@ def test_a_job_interrupted_by_a_lost_database_is_put_back_at_once(conn, database
         thread.join(timeout=5)
     assert storage.downloads == 2
     assert jobs_waiting(conn) == 0
+
+
+def test_a_dropped_connection_does_not_use_up_a_try(conn):
+    paper, _ = new_paper(conn, make_pdf("x"))
+    for _ in range(5):
+        jobs.put_back(conn, take_job(conn))
+    job = take_job(conn)
+    assert job.read_ct == 1 and job.message["drops"] == 5
+    assert paper_state(conn, paper) == ("queued", jobs.DROPPED)
+
+
+def test_after_too_many_drops_a_drop_counts_as_a_try(conn):
+    paper, _ = new_paper(conn, make_pdf("x"))
+    for _ in range(jobs.MAX_DROPS):
+        jobs.put_back(conn, take_job(conn))
+    jobs.put_back(conn, take_job(conn))
+    assert take_job(conn).read_ct == 2
+
+
+def test_a_job_that_finished_before_the_drop_is_not_sent_again(conn):
+    pdf = make_pdf(f"Finished {uuid4()}")
+    _, path = new_paper(conn, pdf)
+    job = take_job(conn, visibility=0)
+    work_once(conn, FakeStorage({path: pdf}))  # takes the same job again and finishes it
+    jobs.put_back(conn, job)
+    assert jobs_waiting(conn) == 0
