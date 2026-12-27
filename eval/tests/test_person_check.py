@@ -143,3 +143,14 @@ def test_problems_in_a_key(eval_dir):
     found = problems(load_key(eval_dir / "person" / "paper.toml"), eval_dir)
     assert "title is empty" in found
     assert any("listed twice" in p for p in found)
+
+
+def test_two_spellings_in_one_entry_are_fine_but_todo_notes_are_not(eval_dir):
+    write_key(eval_dir, finished=True)
+    path = eval_dir / "person" / "paper.toml"
+    path.write_text(path.read_text().replace('"Other set"', '"Office-Home | OfficeHome"'))
+    assert problems(load_key(path), eval_dir) == []
+    path.write_text(path.read_text() + "# TODO: check the PDF\n")
+    client = FakeClient()
+    run(eval_dir, client)
+    assert client.paid_calls == 0
