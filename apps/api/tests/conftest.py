@@ -47,13 +47,38 @@ def storage(fake_storage_server):
     return fake_storage_server
 
 
+class FakeWeb:
+    """Other sites, for free copies: url -> PDF bytes. A missing url is a site that's down."""
+
+    def __init__(self):
+        self.files: dict[str, bytes] = {}
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        data = self.files.get(str(request.url))
+        if data is None:
+            raise httpx.ConnectError("down", request=request)
+        return httpx.Response(200, content=data)
+
+
 @pytest.fixture(scope="session")
-def api(database_url, fake_openalex_server, fake_storage_server):
+def fake_web_server():
+    return FakeWeb()
+
+
+@pytest.fixture
+def web(fake_web_server):
+    fake_web_server.files.clear()
+    return fake_web_server
+
+
+@pytest.fixture(scope="session")
+def api(database_url, fake_openalex_server, fake_storage_server, fake_web_server):
     """The API with a real test database. Each test uses its own new users."""
     settings = Settings(SUPABASE_URL, database_url, frozenset({INVITED}), "test-key")
     openalex = OpenAlex("test-key", fake_openalex_server.client(), sleep=lambda _: None)
     storage = Storage(SUPABASE_URL, "secret-test-key", fake_storage_server.client())
-    app = create_app(settings, Authenticator(settings, FakeKeys()), openalex, storage)
+    web = httpx.Client(transport=httpx.MockTransport(fake_web_server.handle))
+    app = create_app(settings, Authenticator(settings, FakeKeys()), openalex, storage, web)
     with TestClient(app) as client:
         yield client
 

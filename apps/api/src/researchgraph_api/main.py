@@ -33,6 +33,7 @@ def create_app(
     authenticator: Authenticator | None = None,
     openalex: OpenAlex | None = None,
     storage: Storage | None = None,
+    web: httpx.Client | None = None,
 ):
     settings = settings or load_settings()
     pool = create_pool(settings.database_url)
@@ -53,6 +54,8 @@ def create_app(
     app.state.auth = auth
     app.state.openalex = openalex
     app.state.storage = storage
+    # For free copies of papers on other sites (routes/files.py).
+    app.state.web = web or httpx.Client(timeout=60, follow_redirects=True)
     # The browser calls the API directly only to upload PDFs (see routes/files.py).
     app.add_middleware(
         CORSMiddleware,
