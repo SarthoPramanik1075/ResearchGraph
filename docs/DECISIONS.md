@@ -416,6 +416,14 @@ plan allows 300 seconds per request (checked 2026-12-27), so this costs nothing.
 - **Stored with the page text** as `{name, level, page, y}`. The parser version went up to `/2`,
   so "Read again" re-reads older papers and adds their sections.
 
+## 2026-12-27 — A paper interrupted by a dropped connection is put back at once
+
+On a slow network, a free PDF took about 4.5 minutes to download; the worker's database
+connection died meanwhile, so it couldn't save the result or reschedule the paper, which then
+waited for the 10-minute safety timeout ("Finding PDF…" for 11 minutes). Now the worker
+remembers the paper in hand and puts it back in the queue right after reconnecting. This still
+counts as one of its 3 tries, as any interrupted try does.
+
 ## Open questions
 
 - **LLM for real users (decide before Phase 3):** free tiers have limits and use the data we send. Find a budget, a provider that keeps data private, or let users bring their own key.

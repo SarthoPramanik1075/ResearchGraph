@@ -33,6 +33,7 @@ NO_FREE_PDF = "No free PDF found. Upload the PDF to read this paper."
 GAVE_UP = "Reading stopped 3 times without finishing. Press Retry to try again."
 UNEXPECTED = "Something went wrong while reading this PDF. It will be tried again."
 CHANGED = "The stored PDF doesn't match its fingerprint. Please upload it again."
+DROPPED = "The connection to the database dropped while reading. Trying again."
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +53,15 @@ class Job:
     msg_id: int
     read_ct: int
     message: dict
+
+
+class LostDatabase(Exception):
+    """The database went away while this job was in hand. The worker puts it back as soon
+    as it has reconnected, instead of leaving it hidden for VISIBILITY seconds."""
+
+    def __init__(self, job: Job):
+        super().__init__(f"Lost the database during job {job.msg_id}")
+        self.job = job
 
 
 def take_job(db: Connection, visibility: int = VISIBILITY) -> Job | None:
@@ -79,17 +89,28 @@ def work_once(
     if job is None:
         return False
     try:
-        handle(db, storage, finder, job)
-    except (PdfError, StorageError, TryLater) as error:
-        _try_again_later(db, job, str(error), delay)
-    except Exception:
-        # A bug, or the database went away. Log it in full; never hide it. If the database
-        # is gone, the job comes back by itself after VISIBILITY seconds.
-        log.exception("Job %s for %s failed", job.msg_id, job.message)
+        try:
+            handle(db, storage, finder, job)
+        except (PdfError, StorageError, TryLater) as error:
+            _try_again_later(db, job, str(error), delay)
+        except Exception:
+            if db.closed or db.broken:
+                raise
+            # A bug. Log it in full; never hide it.
+            log.exception("Job %s for %s failed", job.msg_id, job.message)
+            _try_again_later(db, job, UNEXPECTED, delay)
+    except Exception as error:
+        # The connection died, for example during a long download on a slow network.
         if db.closed or db.broken:
-            raise
-        _try_again_later(db, job, UNEXPECTED, delay)
+            raise LostDatabase(job) from error
+        raise
     return True
+
+
+def put_back(db: Connection, job: Job) -> None:
+    """After a reconnect: the job that was in hand when the database went away is taken
+    again now. If it had already finished, nothing changes."""
+    _try_again_later(db, job, DROPPED, lambda tries: 0)
 
 
 def handle(db: Connection, storage: Downloads, finder: Finds | None, job: Job) -> None:

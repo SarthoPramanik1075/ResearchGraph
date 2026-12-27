@@ -294,3 +294,42 @@ def wait_until(condition, seconds: float = 10) -> None:
             return
         time.sleep(0.05)
     raise AssertionError("waited too long")
+
+
+class DropsTheDatabaseOnce(FakeStorage):
+    """Like a long download on a slow network, during which the database connection dies."""
+
+    def __init__(self, files, conn):
+        super().__init__(files)
+        self.conn = conn
+
+    def download(self, path: str) -> bytes:
+        if self.downloads == 0:
+            self.conn.execute(
+                "select pg_terminate_backend(pid) from pg_stat_activity"
+                " where application_name = %s",
+                [APPLICATION_NAME],
+            )
+        return super().download(path)
+
+
+def test_a_job_interrupted_by_a_lost_database_is_put_back_at_once(conn, database_url):
+    pdf = make_pdf(f"Interrupted {uuid4()}")
+    paper, path = new_paper(conn, pdf)
+    storage = DropsTheDatabaseOnce({path: pdf}, conn)
+    stop = threading.Event()
+    thread = threading.Thread(
+        target=run,
+        args=(database_url, storage, None, stop),
+        kwargs={"poll": 0.1, "heartbeat": 0.2, "reconnect_first": 0.2},
+        daemon=True,
+    )
+    thread.start()
+    try:
+        # Without putting it back, it would stay hidden for 10 minutes (VISIBILITY).
+        wait_until(lambda: paper_state(conn, paper)[0] == "ready")
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+    assert storage.downloads == 2
+    assert jobs_waiting(conn) == 0
