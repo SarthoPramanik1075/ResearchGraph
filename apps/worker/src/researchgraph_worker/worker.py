@@ -57,11 +57,13 @@ def connect(database_url: str) -> psycopg.Connection:
         autocommit=True,
         connect_timeout=10,
         application_name=APPLICATION_NAME,
-        # Notice a connection that died while the Mac slept, instead of waiting forever.
+        # Notice a connection that died while the Mac slept, instead of waiting forever,
+        # but allow about 3 minutes of silence first: on a slow, unstable network a
+        # connection often survives a stall that shorter limits would end.
         keepalives=1,
-        keepalives_idle=30,
-        keepalives_interval=10,
-        keepalives_count=3,
+        keepalives_idle=60,
+        keepalives_interval=20,
+        keepalives_count=6,
     )
     connection.execute("set statement_timeout = '60s'")
     return connection
@@ -93,7 +95,6 @@ def run(
                 log.info("Connected to the database. Waiting for papers.")
                 if lost is not None:
                     put_back(db, lost)
-                    log.info("Put job %s back in the queue.", lost.msg_id)
                     lost = None
                 wait = reconnect_first
                 last_beat = float("-inf")
