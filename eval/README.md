@@ -152,3 +152,18 @@ uv run --env-file .env python -m eval.person_check run     # extract, only for f
 uv run --env-file .env python -m eval.person_check mark    # judge; q stops, run again to resume
 uv run --env-file .env python -m eval.person_check score   # results per field
 ```
+
+## Evidence check (Phase 3, Task 4)
+
+How many of the AI's items our code can confirm, on 5 papers the prompt was never tuned on
+(the 2 of the person check, plus LoRA, ViT and DistilBERT from arXiv). Each item gets the
+badge the website shows, by the worker's own rules: verified, found in a table, or unverified.
+
+```bash
+uv run --env-file .env python -m eval.evidence_check run            # 1 AI request per paper
+uv run --env-file .env python -m eval.evidence_check report --show  # numbers, then each unverified item
+```
+
+The free tier allows 20 requests a day, so `run` stops at the first "limit reached".
+Download the 3 arXiv PDFs into `eval/papers/` as `lora.pdf` (2106.09685), `vit.pdf`
+(2010.11929) and `distilbert.pdf` (1910.01108).
