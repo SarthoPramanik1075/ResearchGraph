@@ -4,7 +4,7 @@ ResearchGraph turns a set of research papers into a comparison table and knowled
 in which every extracted claim links back to the page and sentence it came from.
 It is for students and researchers doing literature reviews, starting with computer science and ML.
 
-**Status:** Phases 0 and 1 are done and online, invite-only: accounts, projects, paper search and import, PDF upload, notes. Phase 2 (reading PDFs in the background: text, positions, sections, free open-access PDFs) is built and waiting for your check; the worker runs on the developer's Mac.
+**Status:** Phases 0 and 1 are done and online, invite-only: accounts, projects, paper search and import, PDF upload, notes. Phase 2 (reading PDFs in the background: text, positions, sections, free open-access PDFs) is done; the worker runs on the developer's Mac. Phase 3 (evidence-linked extraction) is being planned.
 
 ## Run the web app
 
@@ -24,7 +24,7 @@ Then open http://localhost:3000 and sign in. These pages exist only while develo
 ## Documents
 
 - [CLAUDE.md](CLAUDE.md): project brief, scope and tech stack
-- [docs/PLAN.md](docs/PLAN.md): plan for the current phase
+- [docs/PLAN.md](docs/PLAN.md): plan for the current phase (Phase 3); earlier phases in docs/PLAN_PHASE0–2.md
 - [docs/EVAL_PHASE0.md](docs/EVAL_PHASE0.md): results of the extraction test
 - [docs/DECISIONS.md](docs/DECISIONS.md): important decisions and the reasons for them
 - [docs/DEPLOY.md](docs/DEPLOY.md): how to put the website and API online
