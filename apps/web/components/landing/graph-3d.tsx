@@ -31,7 +31,7 @@ const NODES: { kind: Kind; at: [number, number, number]; size: number }[] = [
   { kind: "model", at: [-0.85, 0.05, 0.1], size: 11 },
   { kind: "metric", at: [0.15, 0.85, 0.15], size: 13 },
   { kind: "metric", at: [-0.25, -0.9, 0.05], size: 11 },
-  { kind: "dataset", at: [0.9, -0.55, 0.75], size: 10 },
+  { kind: "dataset", at: [0.65, -0.5, 0.55], size: 10 },
   { kind: "model", at: [-0.45, 0.2, 0.85], size: 10 },
 ]
 
@@ -62,6 +62,22 @@ const EDGES: [number, number, boolean?][] = [
 
 const TURN_PER_SECOND = 0.18 // radians
 const TILT = -0.35
+// How far the eye is from the centre: further away means a gentler perspective.
+const DISTANCE = 4.5
+const SHAPE_SCALE = 1.4
+// The furthest any node is from the centre, and the largest node.
+const FARTHEST = Math.max(
+  ...NODES.map(({ at: [x, y, z] }) => Math.hypot(x, y, z))
+)
+const LARGEST = Math.max(...NODES.map((n) => n.size))
+// The furthest from the centre a node can appear on screen, over every turn (in
+// units of reach): a node nearer the eye looks bigger but also sits more in front.
+const EXTENT = Math.max(
+  ...Array.from({ length: 101 }, (_, i) => {
+    const z = FARTHEST * (i / 50 - 1)
+    return (Math.sqrt(FARTHEST ** 2 - z ** 2) * DISTANCE) / (DISTANCE + z)
+  })
+)
 
 export function Graph3D({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -103,9 +119,10 @@ export function Graph3D({ className }: { className?: string }) {
       const sp = Math.sin(pitch)
       const y2 = y * cp - z1 * sp
       const z2 = y * sp + z1 * cp
-      const distance = 3.2
-      const scale = distance / (distance + z2)
-      const reach = Math.min(width, height) * 0.44
+      const scale = DISTANCE / (DISTANCE + z2)
+      // Sized so that, however it turns, the outermost shape stays inside the canvas.
+      const room = Math.min(width, height) / 2 - LARGEST * SHAPE_SCALE * 1.4
+      const reach = room / EXTENT
       return {
         x: width / 2 + x1 * reach * scale,
         y: height / 2 + y2 * reach * scale,
@@ -172,7 +189,7 @@ export function Graph3D({ className }: { className?: string }) {
         context.shadowColor = colour
         context.shadowBlur = dark ? 18 * p.scale : 0
         context.fillStyle = colour
-        shape(node.kind, p.x, p.y, node.size * 1.4 * p.scale)
+        shape(node.kind, p.x, p.y, node.size * SHAPE_SCALE * p.scale)
         context.fill()
       }
       context.globalAlpha = 1
