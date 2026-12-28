@@ -8,6 +8,8 @@ function isPublic(pathname: string) {
     pathname === "/login" ||
     pathname.startsWith("/auth/") ||
     pathname === "/tools" ||
+    pathname === "/demo" ||
+    pathname.startsWith("/demo/") ||
     pathname.startsWith("/tools/") ||
     (process.env.NODE_ENV !== "production" && pathname.startsWith("/dev"))
   )

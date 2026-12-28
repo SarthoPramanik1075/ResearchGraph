@@ -24,6 +24,7 @@ import {
 } from "@/app/(app)/projects/[projectId]/papers/[paperId]/actions"
 import { confirmPdf } from "@/app/(app)/projects/[projectId]/papers/actions"
 import { ItemDialog } from "@/components/paper/item-dialog"
+import { useScope } from "@/components/project-scope"
 import { ProcessButton } from "@/components/papers/paper-status"
 import { EmptyState } from "@/components/states/empty-state"
 import {
@@ -55,8 +56,15 @@ export function FieldsPanel({
   onSource: (item: Item) => void
 }) {
   const [verifiedOnly, setVerifiedOnly] = useState(false)
+  const { readOnly } = useScope(projectId)
 
   // Before reading there is nothing to check a quote against.
+  if (paper.status !== "ready" && readOnly)
+    return (
+      <p className="p-6 text-sm text-muted-foreground">
+        This paper hasn&apos;t been read yet.
+      </p>
+    )
   if (paper.status !== "ready")
     return (
       <div className="flex flex-1 items-center overflow-auto">
@@ -95,11 +103,13 @@ export function FieldsPanel({
           {unverified > 0 && ` · ${unverified} unverified`}
         </p>
       </div>
-      <ExtractionNotice
-        projectId={projectId}
-        paper={paper}
-        aiItems={items.filter((i) => i.origin === "ai" || i.edited).length}
-      />
+      {!readOnly && (
+        <ExtractionNotice
+          projectId={projectId}
+          paper={paper}
+          aiItems={items.filter((i) => i.origin === "ai" || i.edited).length}
+        />
+      )}
       <div className="flex-1 overflow-auto p-3">
         {FIELDS.map(({ name, label }) => {
           const fieldItems = shown.filter((i) => i.field === name)
@@ -109,21 +119,25 @@ export function FieldsPanel({
                 <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {label}
                 </h3>
-                <ItemDialog
-                  title={`Add to ${label.toLowerCase()}`}
-                  pageCount={paper.page_count}
-                  onSave={(input) => addItem(projectId, paper.id, name, input)}
-                  trigger={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7"
-                      aria-label={`Add to ${label}`}
-                    >
-                      <Plus aria-hidden /> Add
-                    </Button>
-                  }
-                />
+                {!readOnly && (
+                  <ItemDialog
+                    title={`Add to ${label.toLowerCase()}`}
+                    pageCount={paper.page_count}
+                    onSave={(input) =>
+                      addItem(projectId, paper.id, name, input)
+                    }
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7"
+                        aria-label={`Add to ${label}`}
+                      >
+                        <Plus aria-hidden /> Add
+                      </Button>
+                    }
+                  />
+                )}
               </div>
               {fieldItems.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
@@ -169,6 +183,7 @@ function ItemRow({
   onSource: () => void
 }) {
   const unverified = item.evidence === "unverified"
+  const { readOnly } = useScope(projectId)
   return (
     <li
       className={cn(
@@ -181,7 +196,13 @@ function ItemRow({
         <EvidenceBadge item={item} />
         {item.origin === "user" && (
           <Badge variant="secondary">
-            {item.edited ? "Edited by you" : "Added by you"}
+            {readOnly
+              ? item.edited
+                ? "Corrected by hand"
+                : "Added by hand"
+              : item.edited
+                ? "Edited by you"
+                : "Added by you"}
           </Badge>
         )}
         {item.page !== null && (
@@ -195,27 +216,29 @@ function ItemRow({
             p.{item.page} {unverified ? "(quote not found)" : "source"}
           </Button>
         )}
-        <span className="ml-auto flex gap-1">
-          <ItemDialog
-            title="Edit item"
-            pageCount={paper.page_count}
-            initial={item}
-            onSave={(input) =>
-              changeItem(projectId, paper.id, item.id, item, input)
-            }
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={`Edit “${item.value}”`}
-              >
-                <Pencil aria-hidden />
-              </Button>
-            }
-          />
-          <RemoveButton projectId={projectId} paper={paper} item={item} />
-        </span>
+        {!readOnly && (
+          <span className="ml-auto flex gap-1">
+            <ItemDialog
+              title="Edit item"
+              pageCount={paper.page_count}
+              initial={item}
+              onSave={(input) =>
+                changeItem(projectId, paper.id, item.id, item, input)
+              }
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  aria-label={`Edit “${item.value}”`}
+                >
+                  <Pencil aria-hidden />
+                </Button>
+              }
+            />
+            <RemoveButton projectId={projectId} paper={paper} item={item} />
+          </span>
+        )}
       </div>
       {active && item.quote && (
         <blockquote className="mt-2 border-l-2 pl-2 text-sm text-muted-foreground italic">

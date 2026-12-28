@@ -10,6 +10,7 @@ import {
   type Result,
 } from "@/app/(app)/projects/[projectId]/graph/actions"
 import { KindMark } from "@/components/graph/kind-mark"
+import { useScope } from "@/components/project-scope"
 import { EvidenceMark } from "@/components/paper/evidence-mark"
 import {
   AlertDialog,
@@ -112,7 +113,7 @@ export function PaperPanel({
   retry: () => void
 }) {
   const result = use(method)
-  const href = `/projects/${projectId}/papers/${node.id}`
+  const href = `${useScope(projectId).base}/papers/${node.id}`
   const linked = new Set(
     graph.edges.filter((e) => e.paper_id === node.id).map((e) => e.entity_id)
   )
@@ -195,6 +196,7 @@ export function EntityPanel({
   onChanged: () => void
 }) {
   const result = use(entity)
+  const { base, readOnly } = useScope(projectId)
   if (result.error !== null)
     return (
       <div className="flex flex-col gap-5">
@@ -253,7 +255,7 @@ export function EntityPanel({
                   <ItemLine
                     key={item.id}
                     item={item}
-                    href={`/projects/${projectId}/papers/${paper.id}`}
+                    href={`${base}/papers/${paper.id}`}
                   />
                 ))}
               </ul>
@@ -262,16 +264,18 @@ export function EntityPanel({
         </ul>
       </section>
 
-      <Separator />
-      <Corrections
-        key={detail.id + detail.name}
-        projectId={projectId}
-        detail={detail}
-        candidates={graph.nodes
-          .filter((n) => n.kind === detail.type && n.id !== detail.id)
-          .sort((a, b) => a.label.localeCompare(b.label))}
-        onChanged={onChanged}
-      />
+      {!readOnly && <Separator />}
+      {!readOnly && (
+        <Corrections
+          key={detail.id + detail.name}
+          projectId={projectId}
+          detail={detail}
+          candidates={graph.nodes
+            .filter((n) => n.kind === detail.type && n.id !== detail.id)
+            .sort((a, b) => a.label.localeCompare(b.label))}
+          onChanged={onChanged}
+        />
+      )}
     </div>
   )
 }

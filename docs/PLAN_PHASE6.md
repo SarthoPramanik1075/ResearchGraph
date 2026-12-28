@@ -1,6 +1,6 @@
 # Phase 6 plan: Tools directory, landing page, demo project
 
-**Status (2026-12-28):** approved. Tasks 1–2 built: 30 tools (see the note under Tasks). Started before Phases 3–5 are
+**Status (2026-12-28):** approved. Tasks 1–5 built (30 tools, see the note under Tasks). Task 6 (demo content) needs an AI day. Started before Phases 3–5 are
 checked, by your choice: those checks need the AI and happen after its daily reset (2 pm Dhaka).
 
 ## Goal

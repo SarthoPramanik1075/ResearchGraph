@@ -54,6 +54,7 @@ export default function PdfPane({
   // refresh brings a new link to the same file, which would load it again.
   const [storedUrl] = useState(source.kind === "stored" ? source.url : null)
   const freePaperId = source.kind === "free" ? source.paperId : null
+  const demo = source.kind === "free" && source.demo === true
 
   // The free copy comes through our API, which needs the user's token.
   useEffect(() => {
@@ -63,16 +64,21 @@ export default function PdfPane({
       if (!cancelled) setFetched({ attempt, ...result })
     }
     ;(async () => {
-      const { data } = await createClient().auth.getSession()
-      const token = data.session?.access_token
-      if (!token)
-        return finish({
-          error: "Your session has ended. Please sign in again.",
-        })
+      // The demo's copy is public; a user's own needs their token.
+      let headers: HeadersInit = {}
+      if (!demo) {
+        const { data } = await createClient().auth.getSession()
+        const token = data.session?.access_token
+        if (!token)
+          return finish({
+            error: "Your session has ended. Please sign in again.",
+          })
+        headers = { Authorization: `Bearer ${token}` }
+      }
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL ?? ""}/papers/${encodeURIComponent(freePaperId)}/free-copy`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          `${process.env.NEXT_PUBLIC_API_URL ?? ""}${demo ? "/demo" : ""}/papers/${encodeURIComponent(freePaperId)}/free-copy`,
+          { headers }
         )
         if (!response.ok) {
           const body = await response.json().catch(() => null)
@@ -92,7 +98,7 @@ export default function PdfPane({
     return () => {
       cancelled = true
     }
-  }, [freePaperId, attempt])
+  }, [freePaperId, attempt, demo])
 
   const current = fetched?.attempt === attempt ? fetched : null
   // pdf.js takes over the object it is given, so it gets one stable object per file.

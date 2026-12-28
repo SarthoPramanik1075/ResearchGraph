@@ -11,7 +11,8 @@ import type { Item, Paper } from "@/lib/paper-format"
 export type PdfSource =
   | { kind: "none" }
   | { kind: "stored"; url: string }
-  | { kind: "free"; paperId: string; url: string }
+  /** demo: the public demo's copy, fetched without signing in. */
+  | { kind: "free"; paperId: string; url: string; demo?: boolean }
   | { kind: "error"; message: string }
 
 // pdf.js only runs in the browser.
