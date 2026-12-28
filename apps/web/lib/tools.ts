@@ -13,6 +13,7 @@ export const CATEGORIES = [
   { id: "assistants", label: "AI research assistants" },
   { id: "writing", label: "Writing" },
   { id: "data", label: "Data & code" },
+  { id: "extensions", label: "Browser extensions" },
 ] as const
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"]
@@ -42,6 +43,8 @@ export type Tool = {
   /** Only when the site itself advertises AI features. */
   ai: string | null
   alternatives: string[]
+  /** Other facts worth knowing, such as supported browsers. */
+  notes?: string[]
   /** ISO date the official site was read. */
   checked: string
 }
@@ -713,6 +716,125 @@ export const TOOLS: Tool[] = [
     openSource: false,
     ai: null,
     alternatives: ["hugging-face"],
+    checked: CHECKED,
+  },
+  // --- Browser extensions --------------------------------------------------------
+  {
+    slug: "zotero-connector",
+    name: "Zotero Connector",
+    url: "https://www.zotero.org/download/connectors",
+    category: "extensions",
+    summary: "Save a paper and its PDF to Zotero in one click.",
+    purpose:
+      "The browser extension for Zotero: it saves references, metadata, PDFs and web pages from your browser into the Zotero app.",
+    features: [
+      "One click finds a page's bibliographic details and saves them",
+      "Saves an accessible or open-access PDF on many sites",
+      "Add items by DOI, ISBN, PubMed ID or arXiv ID",
+      "Optional snapshots of web pages",
+    ],
+    price: "free",
+    pricing: "Part of Zotero, which is free.",
+    openSource: false,
+    ai: null,
+    alternatives: ["zotero", "endnote-click"],
+    notes: ["Works in Chrome, Firefox, Edge and Safari."],
+    checked: CHECKED,
+  },
+  {
+    slug: "unpaywall",
+    name: "Unpaywall",
+    url: "https://unpaywall.org/",
+    category: "extensions",
+    summary: "Finds a legal free copy of the paper you're looking at.",
+    purpose:
+      "A browser extension that checks, as you browse, whether a free and legal full-text copy of a research article exists, such as an author's own manuscript on a university server.",
+    features: [
+      "Searches an index of 20 million free, legal full-text PDFs",
+      "A green tab links straight to the free copy",
+      "Finds author manuscripts on university and government servers",
+      "Leaves out copies posted without the publisher's permission",
+    ],
+    price: "not_stated",
+    pricing:
+      "No price stated on its Chrome Web Store listing (its own site couldn't be read when checked).",
+    openSource: false,
+    ai: null,
+    alternatives: ["endnote-click", "libkey-nomad", "google-scholar-button"],
+    notes: ["Checked on its Chrome Web Store listing."],
+    checked: CHECKED,
+  },
+  {
+    slug: "libkey-nomad",
+    name: "LibKey Nomad",
+    url: "https://thirdiron.com/downloadnomad/",
+    category: "extensions",
+    summary: "One click to your library's full text, or an open-access copy.",
+    purpose:
+      "A browser extension that links articles you find on the open web (PubMed, Wikipedia, search engines) to your library's subscriptions or to open-access copies.",
+    features: [
+      "One-click full text from your library or open access",
+      "Works on PubMed, Wikipedia and many other sites",
+      "Libraries can install it for all their computers",
+      "Nomad++ adds library chat and export to Zotero, Mendeley and EndNote",
+    ],
+    price: "not_stated",
+    pricing:
+      "No price stated. It works through your library: your institution must take part.",
+    openSource: false,
+    ai: null,
+    alternatives: ["endnote-click", "unpaywall"],
+    notes: [
+      "Needs your library's access to show subscribed papers.",
+      "Works in Chrome, Edge, Firefox, Brave, Vivaldi and Safari.",
+    ],
+    checked: CHECKED,
+  },
+  {
+    slug: "endnote-click",
+    name: "EndNote Click",
+    url: "https://click.endnote.com/",
+    category: "extensions",
+    summary: "Free plugin: one-click PDFs through your library or open access.",
+    purpose:
+      "A free browser plugin (formerly Kopernio) that finds the full-text PDF of a paper, first through your library's subscriptions and then through open access.",
+    features: [
+      "Uses your library's subscriptions first, then open access",
+      "One-click PDF button on article pages",
+      "Works from search pages such as Web of Science and PubMed",
+      "Works on thousands of academic sites",
+    ],
+    price: "free",
+    pricing:
+      "Free to install. (The EndNote reference manager is sold separately.)",
+    openSource: false,
+    ai: null,
+    alternatives: ["libkey-nomad", "unpaywall", "endnote"],
+    notes: ["Subscribed papers need your library's access."],
+    checked: CHECKED,
+  },
+  {
+    slug: "google-scholar-button",
+    name: "Google Scholar Button",
+    url: "https://chromewebstore.google.com/detail/google-scholar-button/ldipcbpaocekfooobnbcddclnhejkcpn",
+    category: "extensions",
+    summary: "Google Scholar from any page: full text, citations, library.",
+    purpose:
+      "A browser button that takes the paper title you select to Google Scholar, finds full text on the web or in your library, and formats citations.",
+    features: [
+      "Find full text on the web or in your library for a selected title",
+      "Turn a web search into a Scholar search, with the top 3 results",
+      "Copy a formatted citation",
+      "Save articles to your Scholar library",
+    ],
+    price: "not_stated",
+    pricing: "No price stated on its Chrome Web Store listing.",
+    openSource: false,
+    ai: null,
+    alternatives: ["unpaywall", "google-scholar"],
+    notes: [
+      "Library links work best on campus; off campus they may need your library's proxy.",
+    ],
     checked: CHECKED,
   },
 ]
