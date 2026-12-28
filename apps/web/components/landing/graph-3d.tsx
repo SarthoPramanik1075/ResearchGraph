@@ -105,7 +105,7 @@ export function Graph3D({ className }: { className?: string }) {
       const z2 = y * sp + z1 * cp
       const distance = 3.2
       const scale = distance / (distance + z2)
-      const reach = Math.min(width, height) * 0.36
+      const reach = Math.min(width, height) * 0.4
       return {
         x: width / 2 + x1 * reach * scale,
         y: height / 2 + y2 * reach * scale,
@@ -172,7 +172,7 @@ export function Graph3D({ className }: { className?: string }) {
         context.shadowColor = colour
         context.shadowBlur = dark ? 18 * p.scale : 0
         context.fillStyle = colour
-        shape(node.kind, p.x, p.y, node.size * p.scale)
+        shape(node.kind, p.x, p.y, node.size * 1.15 * p.scale)
         context.fill()
       }
       context.globalAlpha = 1

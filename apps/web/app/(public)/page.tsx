@@ -102,7 +102,7 @@ export default async function LandingPage() {
               </Button>
             </div>
           </div>
-          <Graph3D className="aspect-[4/3] w-full max-w-lg justify-self-center rounded-2xl border bg-background/80 shadow-sm" />
+          <Graph3D className="aspect-[4/3] w-full max-w-xl justify-self-center rounded-2xl border bg-background/80 shadow-sm" />
         </div>
       </section>
 
