@@ -90,7 +90,7 @@ export default async function ToolPage({ params }: Props) {
         <p>{tool.pricing}</p>
       </Section>
 
-      {(tool.ai || tool.openSource || tool.notes?.length) && (
+      {(tool.ai || tool.openSource || (tool.notes?.length ?? 0) > 0) && (
         <Section title="Good to know">
           <ul className="flex list-disc flex-col gap-1 pl-5">
             {tool.ai && <li>AI features: {tool.ai}.</li>}
