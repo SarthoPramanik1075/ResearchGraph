@@ -25,17 +25,18 @@ export async function apiFetch(
   path: string,
   init: RequestInit = {},
   // Right after sign-in, the new token isn't in the request's cookies yet,
-  // so the sign-in callback passes it here.
-  sessionToken?: string
+  // so the sign-in callback passes it here. null: a public call, sent without a token.
+  sessionToken?: string | null
 ) {
   let token = sessionToken
-  if (!token) {
+  if (token === undefined) {
     const supabase = await createClient()
     // getSession only reads the token here. The API checks its signature itself.
     const { data } = await supabase.auth.getSession()
     token = data.session?.access_token
   }
-  if (!token) throw new ApiError(401, "Please sign in.")
+  if (token === undefined || token === "")
+    throw new ApiError(401, "Please sign in.")
 
   const baseUrl = process.env.API_URL ?? ""
   const started = Date.now()
@@ -50,7 +51,9 @@ export async function apiFetch(
   const send = (limit: number) =>
     fetch(`${baseUrl}${path}`, {
       ...init,
-      headers: { ...init.headers, Authorization: `Bearer ${token}` },
+      headers: token
+        ? { ...init.headers, Authorization: `Bearer ${token}` }
+        : init.headers,
       cache: "no-store",
       signal: AbortSignal.timeout(limit),
     })

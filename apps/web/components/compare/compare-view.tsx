@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { ChevronDown, Download, ListChecks, Table2 } from "lucide-react"
 
 import { EvidenceMark } from "@/components/paper/evidence-mark"
+import { useScope } from "@/components/project-scope"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -44,6 +45,7 @@ export function CompareView({
   papers: Paper[]
   table: Comparison
 }) {
+  const { base } = useScope(projectId)
   const router = useRouter()
   const pathname = usePathname()
   const [pending, startTransition] = useTransition()
@@ -133,7 +135,7 @@ export function CompareView({
             {/* Plain links: the browser downloads the file the route sends. */}
             <DropdownMenuItem asChild>
               <a
-                href={`/projects/${projectId}/compare/export?format=csv&${exportQuery}`}
+                href={`${base}/compare/export?format=csv&${exportQuery}`}
                 download
               >
                 CSV (spreadsheet)
@@ -141,7 +143,7 @@ export function CompareView({
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a
-                href={`/projects/${projectId}/compare/export?format=md&${exportQuery}`}
+                href={`${base}/compare/export?format=md&${exportQuery}`}
                 download
               >
                 Markdown
@@ -206,7 +208,7 @@ function PaperRow({
   columns: string[]
   foundOnly: boolean
 }) {
-  const paperHref = `/projects/${projectId}/papers/${paper.id}`
+  const paperHref = `${useScope(projectId).base}/papers/${paper.id}`
   const items = foundOnly
     ? paper.items.filter((i) => i.evidence !== "unverified")
     : paper.items

@@ -6,14 +6,15 @@ import { useTheme } from "next-themes"
 import { Info, Search } from "lucide-react"
 
 import {
-  loadEntity,
-  loadMethod,
+  loadEntity as ownerLoadEntity,
+  loadMethod as ownerLoadMethod,
   type Result,
 } from "@/app/(app)/projects/[projectId]/graph/actions"
 import GraphCanvas from "@/components/graph/graph-canvas"
 import { KindMark } from "@/components/graph/kind-mark"
 import { MergeDialog } from "@/components/graph/merge-dialog"
 import { EntityPanel, PaperPanel } from "@/components/graph/node-panels"
+import { useScope } from "@/components/project-scope"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -29,13 +30,31 @@ type Loading =
   | { id: string; method: Promise<Result<Item[]>> }
   | { id: string; entity: Promise<Result<EntityDetail>> }
 
+/** How the side panels read details: the owner's routes, or the demo's. */
+export type GraphLoaders = {
+  loadEntity: (
+    projectId: string,
+    entityId: string
+  ) => Promise<Result<EntityDetail>>
+  loadMethod: (paperId: string) => Promise<Result<Item[]>>
+}
+
+const OWNER_LOADERS: GraphLoaders = {
+  loadEntity: ownerLoadEntity,
+  loadMethod: ownerLoadMethod,
+}
+
 export function GraphView({
   projectId,
   graph,
+  loaders = OWNER_LOADERS,
 }: {
   projectId: string
   graph: ProjectGraph
+  loaders?: GraphLoaders
 }) {
+  const { loadEntity, loadMethod } = loaders
+  const { readOnly } = useScope(projectId)
   const router = useRouter()
   const { resolvedTheme } = useTheme()
   const [hidden, setHidden] = useState<ReadonlySet<NodeKind>>(new Set())
@@ -78,7 +97,7 @@ export function GraphView({
         return next
       })
     },
-    [byId, projectId]
+    [byId, projectId, loadEntity, loadMethod]
   )
 
   const changed = () => {
@@ -170,11 +189,13 @@ export function GraphView({
             ))}
           </datalist>
         </form>
-        <MergeDialog
-          projectId={projectId}
-          pending={graph.pending_merges}
-          onChanged={changed}
-        />
+        {!readOnly && (
+          <MergeDialog
+            projectId={projectId}
+            pending={graph.pending_merges}
+            onChanged={changed}
+          />
+        )}
       </div>
       {notFound && (
         <p role="status" className="text-sm text-muted-foreground">
