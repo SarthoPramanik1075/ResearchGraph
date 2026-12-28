@@ -68,7 +68,7 @@ export default async function LandingPage() {
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)] [background-size:24px_24px]"
         />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-[1fr_1.2fr] lg:py-28">
           <div className="flex flex-col gap-6">
             <p className="w-fit rounded-full border bg-background px-3 py-1 text-sm text-muted-foreground">
               For literature reviews of 20–100 papers
@@ -102,7 +102,7 @@ export default async function LandingPage() {
               </Button>
             </div>
           </div>
-          <Graph3D className="aspect-[4/3] w-full max-w-xl justify-self-center rounded-2xl border bg-background/80 shadow-sm" />
+          <Graph3D className="aspect-square w-full max-w-2xl justify-self-center" />
         </div>
       </section>
 
