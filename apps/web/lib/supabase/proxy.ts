@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 // Pages that work without signing in. /dev pages exist only while developing.
 function isPublic(pathname: string) {
   return (
+    pathname === "/" ||
     pathname === "/login" ||
     pathname.startsWith("/auth/") ||
     pathname === "/tools" ||
