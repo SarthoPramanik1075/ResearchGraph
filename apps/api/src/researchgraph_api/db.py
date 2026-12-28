@@ -34,6 +34,10 @@ def create_pool(database_url: str) -> ConnectionPool[Connection[DictRow]]:
         },
         # Idle connections are closed after 2 minutes rather than 10, so few go stale.
         max_idle=120,
+        # Each connection is tested (an empty query) before a request gets it, so one that
+        # died while idle is replaced instead of failing the request with an error. It
+        # costs one short round trip to the database per request.
+        check=ConnectionPool.check_connection,
         # Connections are opened when needed, so the API starts even if the
         # database is paused, and /health can say so.
         open=False,
