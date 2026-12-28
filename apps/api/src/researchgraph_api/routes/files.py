@@ -5,6 +5,7 @@ host (Vercel) refuses requests over 4.5 MB. Everything is checked before it is s
 """
 
 import hashlib
+from collections.abc import Callable
 from urllib.parse import unquote
 from uuid import UUID
 
@@ -192,6 +193,11 @@ async def attach_pdf(paper_id: UUID, request: Request, user: CurrentUser, db: Da
 @router.get("/papers/{paper_id}/file")
 def pdf_link(paper_id: UUID, request: Request, user: CurrentUser, db: Database) -> PdfLink:
     owned_paper(db, paper_id, user.id)
+    return stored_pdf_link(db, request.app.state.storage, paper_id)
+
+
+def stored_pdf_link(db: Connection, storage: Storage, paper_id: UUID) -> PdfLink:
+    """A short-lived link to the stored PDF. The caller checks who may see it."""
     row = db.execute(
         "select storage_path from paper_files where paper_id = %s", [paper_id]
     ).fetchone()
@@ -200,7 +206,6 @@ def pdf_link(paper_id: UUID, request: Request, user: CurrentUser, db: Database) 
     if row["storage_path"] is None:
         # A free copy we read but don't keep (Phase 2, Task 4).
         raise HTTPException(404, "This paper's PDF isn't stored here. Open the free copy instead.")
-    storage: Storage = request.app.state.storage
     return PdfLink(url=storage.signed_url(row["storage_path"]), expires_in=LINK_SECONDS)
 
 
@@ -216,9 +221,17 @@ def free_copy(paper_id: UUID, request: Request, user: CurrentUser) -> Response:
     PDFs into another site, so the viewer gets it from here.
 
     Only if it is still the same file: the highlights point at the file that was read."""
+    return free_copy_response(request, paper_id, lambda db: owned_paper(db, paper_id, user.id))
+
+
+def free_copy_response(
+    request: Request, paper_id: UUID, check: Callable[[Connection], object], *, public: bool = False
+) -> Response:
+    """Fetches the free copy again and passes it through. `check` raises if the caller
+    may not see the paper. Public copies (the demo's) may be cached by browsers and CDNs."""
     # Not the Database dependency: that would hold a connection during the download.
     with transaction(request.app.state.pool) as db:
-        owned_paper(db, paper_id, user.id)
+        check(db)
         row = db.execute(
             "select source_url, sha256, origin from paper_files where paper_id = %s",
             [paper_id],
@@ -231,9 +244,8 @@ def free_copy(paper_id: UUID, request: Request, user: CurrentUser) -> Response:
         raise HTTPException(502, FREE_COPY_DOWN) from None
     if hashlib.sha256(data).hexdigest() != row["sha256"]:
         raise HTTPException(409, FREE_COPY_CHANGED)
-    return Response(
-        data, media_type="application/pdf", headers={"Cache-Control": "private, max-age=3600"}
-    )
+    cache = "public, max-age=86400" if public else "private, max-age=3600"
+    return Response(data, media_type="application/pdf", headers={"Cache-Control": cache})
 
 
 def _download(web: httpx.Client, url: str) -> bytes:

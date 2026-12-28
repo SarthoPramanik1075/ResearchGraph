@@ -18,6 +18,7 @@ from researchgraph_api.pdfs import PdfError
 from researchgraph_api.routes import (
     bibtex,
     compare,
+    demo,
     extraction,
     files,
     graph,
@@ -75,6 +76,7 @@ def create_app(
     app.include_router(extraction.router)
     app.include_router(compare.router)
     app.include_router(graph.router)
+    app.include_router(demo.router)
 
     @app.exception_handler(AuthError)
     async def explain_auth_error(_: Request, error: AuthError) -> JSONResponse:
