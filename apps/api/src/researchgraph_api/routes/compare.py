@@ -208,6 +208,11 @@ def compare_csv(
     project_id: UUID, user: CurrentUser, db: Database, papers: str | None = None
 ) -> Response:
     check_owner(db, project_id, user.id)
+    return csv_response(db, project_id, papers)
+
+
+def csv_response(db: Connection, project_id: UUID, papers: str | None) -> Response:
+    """The comparison as a CSV download. The caller checks who may see it."""
     table = comparison(db, project_id, papers)
     name = _file_name(_project_name(db, project_id), "csv")
     return Response(
@@ -223,6 +228,11 @@ def compare_markdown(
     project_id: UUID, user: CurrentUser, db: Database, papers: str | None = None
 ) -> Response:
     check_owner(db, project_id, user.id)
+    return markdown_response(db, project_id, papers)
+
+
+def markdown_response(db: Connection, project_id: UUID, papers: str | None) -> Response:
+    """The comparison as a Markdown download. The caller checks who may see it."""
     table = comparison(db, project_id, papers)
     project_name = _project_name(db, project_id)
     return Response(

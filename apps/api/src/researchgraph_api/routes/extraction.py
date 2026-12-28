@@ -105,6 +105,11 @@ class ItemChanges(BaseModel):
 @router.get("/papers/{paper_id}")
 def get_paper(paper_id: UUID, user: CurrentUser, db: Database) -> Paper:
     owned_paper(db, paper_id, user.id)
+    return read_paper(db, paper_id)
+
+
+def read_paper(db: Connection, paper_id: UUID) -> Paper:
+    """One paper. The caller checks who may see it."""
     row = db.execute(f"select {COLUMNS} from papers where id = %s", [paper_id]).fetchone()
     assert row is not None
     return Paper(**row)
@@ -113,6 +118,11 @@ def get_paper(paper_id: UUID, user: CurrentUser, db: Database) -> Paper:
 @router.get("/papers/{paper_id}/items")
 def list_items(paper_id: UUID, user: CurrentUser, db: Database) -> list[Item]:
     owned_paper(db, paper_id, user.id)
+    return read_items(db, paper_id)
+
+
+def read_items(db: Connection, paper_id: UUID) -> list[Item]:
+    """A paper's shown items, with highlight boxes. The caller checks who may see them."""
     rows = db.execute(
         f"""select {ITEM_COLUMNS} from extracted_items
             where paper_id = %s and not hidden

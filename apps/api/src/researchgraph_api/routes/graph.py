@@ -211,6 +211,11 @@ def suggestions(db: Connection, project_id: UUID) -> list[Suggestion]:
 def graph(project_id: UUID, user: CurrentUser, db: Database) -> Graph:
     check_owner(db, project_id, user.id)
     rebuild(db, project_id)
+    return read_graph(db, project_id)
+
+
+def read_graph(db: Connection, project_id: UUID) -> Graph:
+    """The graph as last built. The caller checks who may see it."""
     edge_rows = db.execute(
         """select g.paper_id, g.entity_id, array_agg(i.evidence) as evidence
            from edges g join extracted_items i on i.id = g.evidence_id
@@ -273,6 +278,11 @@ def _owned_entity(db: Connection, project_id: UUID, entity_id: UUID) -> dict:
 @router.get("/projects/{project_id}/entities/{entity_id}")
 def entity(project_id: UUID, entity_id: UUID, user: CurrentUser, db: Database) -> Entity:
     check_owner(db, project_id, user.id)
+    return read_entity(db, project_id, entity_id)
+
+
+def read_entity(db: Connection, project_id: UUID, entity_id: UUID) -> Entity:
+    """A name, its spellings and its papers. The caller checks who may see the project."""
     row = _owned_entity(db, project_id, entity_id)
     aliases = [
         r["name"]

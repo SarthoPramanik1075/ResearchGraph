@@ -105,6 +105,11 @@ def check_owner(db: Connection, project_id: UUID, user_id: UUID) -> None:
 @router.get("/projects/{project_id}/papers")
 def list_papers(project_id: UUID, user: CurrentUser, db: Database) -> list[Paper]:
     check_owner(db, project_id, user.id)
+    return read_papers(db, project_id)
+
+
+def read_papers(db: Connection, project_id: UUID) -> list[Paper]:
+    """A project's papers, newest first. The caller checks who may see them."""
     rows = db.execute(
         f"select {COLUMNS} from papers where project_id = %s order by created_at desc",
         [project_id],
