@@ -20,7 +20,20 @@ def create_pool(database_url: str) -> ConnectionPool[Connection[DictRow]]:
         # No prepared statements: Supabase's transaction mode (port 6543) gives each
         # transaction any of its connections, where a statement prepared on another one
         # doesn't exist.
-        kwargs={"row_factory": dict_row, "prepare_threshold": None},
+        kwargs={
+            "row_factory": dict_row,
+            "prepare_threshold": None,
+            # A connection that died silently (Wi-Fi dropped, the laptop slept) used to
+            # leave requests waiting forever. Give up on connecting after 10 s, and let
+            # TCP keepalives notice a dead connection within about a minute.
+            "connect_timeout": 10,
+            "keepalives": 1,
+            "keepalives_idle": 30,
+            "keepalives_interval": 10,
+            "keepalives_count": 3,
+        },
+        # Idle connections are closed after 2 minutes rather than 10, so few go stale.
+        max_idle=120,
         # Connections are opened when needed, so the API starts even if the
         # database is paused, and /health can say so.
         open=False,
