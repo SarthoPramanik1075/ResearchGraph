@@ -10,6 +10,7 @@ import {
   Waypoints,
 } from "lucide-react"
 
+import { Graph3D } from "@/components/landing/graph-3d"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
 
@@ -101,7 +102,7 @@ export default async function LandingPage() {
               </Button>
             </div>
           </div>
-          <GraphDrawing />
+          <Graph3D className="aspect-[4/3] w-full max-w-lg justify-self-center rounded-2xl border bg-background/80 shadow-sm" />
         </div>
       </section>
 
@@ -162,108 +163,5 @@ export default async function LandingPage() {
         </Button>
       </section>
     </>
-  )
-}
-
-/**
- * A decorative drawing in the graph's colours and shapes: papers (squares) linked
- * to models (circles), datasets (hexagons) and metrics (diamonds). No data.
- */
-function GraphDrawing() {
-  const papers = [
-    [70, 70],
-    [250, 50],
-    [330, 230],
-    [90, 280],
-  ]
-  const names: [number, number, "model" | "dataset" | "metric", number][] = [
-    [170, 150, "dataset", 22],
-    [300, 140, "model", 15],
-    [200, 280, "metric", 14],
-    [40, 175, "model", 11],
-    [390, 90, "dataset", 11],
-  ]
-  const links = [
-    [0, 0],
-    [1, 0],
-    [2, 0],
-    [3, 0],
-    [1, 1],
-    [2, 1],
-    [2, 2],
-    [3, 2],
-    [0, 3],
-    [3, 3],
-    [1, 4],
-    [0, 2],
-  ] // fmt: skip
-  const fill = {
-    model: "fill-[#0891b2] dark:fill-[#22d3ee]",
-    dataset: "fill-[#059669] dark:fill-[#34d399]",
-    metric: "fill-[#c026d3] dark:fill-[#e879f9]",
-  }
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 430 330"
-      className="w-full max-w-lg justify-self-center rounded-2xl border bg-background/80 p-4 shadow-sm"
-    >
-      {links.map(([p, n], i) => (
-        <line
-          key={i}
-          x1={papers[p][0]}
-          y1={papers[p][1]}
-          x2={names[n][0]}
-          y2={names[n][1]}
-          strokeWidth={1.5}
-          strokeDasharray={i % 5 === 4 ? "5 4" : undefined}
-          className="stroke-zinc-300 dark:stroke-zinc-600"
-        />
-      ))}
-      {names.map(([x, y, kind, r]) =>
-        kind === "dataset" ? (
-          <polygon
-            key={`${x}-${y}`}
-            points={[0, 60, 120, 180, 240, 300]
-              .map((a) => {
-                const rad = (a * Math.PI) / 180
-                return `${x + r * Math.cos(rad)},${y + r * Math.sin(rad)}`
-              })
-              .join(" ")}
-            className={fill.dataset}
-          />
-        ) : kind === "metric" ? (
-          <rect
-            key={`${x}-${y}`}
-            x={x - r}
-            y={y - r}
-            width={r * 2}
-            height={r * 2}
-            rx={3}
-            transform={`rotate(45 ${x} ${y})`}
-            className={fill.metric}
-          />
-        ) : (
-          <circle
-            key={`${x}-${y}`}
-            cx={x}
-            cy={y}
-            r={r}
-            className={fill.model}
-          />
-        )
-      )}
-      {papers.map(([x, y]) => (
-        <rect
-          key={`${x}-${y}`}
-          x={x - 15}
-          y={y - 15}
-          width={30}
-          height={30}
-          rx={6}
-          className="fill-[#4f46e5] dark:fill-[#818cf8]"
-        />
-      ))}
-    </svg>
   )
 }
