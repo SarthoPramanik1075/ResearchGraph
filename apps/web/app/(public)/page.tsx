@@ -69,7 +69,7 @@ export default async function LandingPage() {
           className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)] [background-size:24px_24px]"
         />
         <div className="relative mx-auto grid max-w-[88rem] items-center gap-8 px-6 py-12 lg:grid-cols-[1fr_1.15fr] lg:px-10 lg:py-16">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 lg:-mt-20">
             <p className="w-fit rounded-full border bg-background px-3 py-1 text-sm text-muted-foreground">
               For literature reviews of 20–100 papers
             </p>
