@@ -90,7 +90,7 @@ export default async function ToolPage({ params }: Props) {
         <p>{tool.pricing}</p>
       </Section>
 
-      {(tool.ai || tool.openSource) && (
+      {(tool.ai || tool.openSource || tool.notes?.length) && (
         <Section title="Good to know">
           <ul className="flex list-disc flex-col gap-1 pl-5">
             {tool.ai && <li>AI features: {tool.ai}.</li>}
@@ -99,6 +99,9 @@ export default async function ToolPage({ params }: Props) {
                 Open source{tool.openSourceNote && `: ${tool.openSourceNote}`}.
               </li>
             )}
+            {tool.notes?.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
           </ul>
         </Section>
       )}
