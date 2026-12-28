@@ -17,7 +17,7 @@ export default async function PublicLayout({
   return (
     <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-6 lg:px-10">
+        <div className="mx-auto flex h-14 max-w-[88rem] items-center gap-2 px-6 lg:px-10">
           <Link href="/" className="mr-auto text-lg font-semibold">
             ResearchGraph
           </Link>
@@ -43,7 +43,7 @@ export default async function PublicLayout({
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-6 text-sm text-muted-foreground lg:px-10">
+        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-6 gap-y-2 px-6 py-6 text-sm text-muted-foreground lg:px-10">
           <span>ResearchGraph</span>
           <Link href="/tools" className="hover:text-foreground">
             Tools Directory
