@@ -1,6 +1,6 @@
 # Phase 7 plan: Hardening
 
-**Status (2026-12-28):** draft, waiting for your approval. Coding starts only after
+**Status (2026-12-28):** approved, with Task 0 (speed) added at your request. Coding starts only after
 Phases 3–6 pass their checks (they need the AI, after its daily reset at 2 pm Dhaka).
 
 ## Goal
@@ -72,6 +72,14 @@ sign-up page.
 ## Tasks, in order
 
 Each ends in something you can try; each is its own branch.
+
+0. **Speed and reliability** (added 2026-12-28 after you asked for a smoother system).
+   - Keep the live API awake: done the same day (Supabase scheduler, GitHub job as backup;
+     see DECISIONS.md).
+   - Rebuild the graph only when papers or extracted fields changed since the last build,
+     not on every visit to the Graph tab.
+   - Time every live page (server timing in the API's log); any page over 1 s on a warm
+     API gets fixed (fewer round trips to the database, calls made in parallel).
 
 1. **Extra limits (API).** Projects per user, papers per project, OpenAlex searches per
    day. Clear 429/403 messages shown in the UI. pytest for each limit.

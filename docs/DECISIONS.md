@@ -542,3 +542,17 @@ after about 3 minutes of silence (was 1), since on a slow network it often survi
 - **Why:** No AI cost, predictable, and evidence-first: every edge points at an item with a
   quote and page; unverified edges are drawn dashed.
 - **Graph library:** Cytoscape.js (MIT), as planned in CLAUDE.md, loaded only in the browser.
+
+## 2026-12-28 — Supabase keeps the API awake; GitHub's job is the backup
+
+- **GitHub ran the 10-minute keep-awake job only about 4 times a day** (it delays and drops
+  scheduled runs on busy days), and three runs failed because they gave up after 4 s while
+  the API was still waking (Render answers 502 meanwhile). The job now retries for about
+  3 minutes and stays as a backup.
+- **Supabase's scheduler (`pg_cron`) now visits `/health` every 10 minutes** through `pg_net`,
+  set up once by `scripts/keep_awake.py` (not a migration: the local test database lacks
+  these extensions). No new account or card. The live address is passed in when the script
+  runs, so it stays out of the repository. A second job deletes the scheduler's run history
+  after 7 days. `--remove` undoes it.
+- Render's free-plan page says nothing for or against such visits; the 750 free hours a month
+  still cover exactly one always-on service.
