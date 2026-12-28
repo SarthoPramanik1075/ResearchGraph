@@ -68,7 +68,7 @@ export default async function LandingPage() {
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)] [background-size:24px_24px]"
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-6 py-12 lg:grid-cols-[1fr_1.15fr] lg:px-10 lg:py-16">
+        <div className="relative mx-auto grid max-w-[88rem] items-center gap-8 px-6 py-12 lg:grid-cols-[1fr_1.15fr] lg:px-10 lg:py-16">
           <div className="flex flex-col gap-6">
             <p className="w-fit rounded-full border bg-background px-3 py-1 text-sm text-muted-foreground">
               For literature reviews of 20–100 papers
@@ -76,7 +76,7 @@ export default async function LandingPage() {
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
               Compare research papers, with the evidence one click away.
             </h1>
-            <p className="max-w-xl text-lg text-pretty text-muted-foreground">
+            <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
               ResearchGraph reads your papers, extracts what each one did and
               found, and links every value to the sentence it came from. Then it
               lines them up in a table and a graph.
@@ -102,11 +102,11 @@ export default async function LandingPage() {
               </Button>
             </div>
           </div>
-          <Graph3D className="aspect-square w-full max-w-[44rem] justify-self-center" />
+          <Graph3D className="aspect-square w-full max-w-[48rem] justify-self-center" />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
+      <section className="mx-auto max-w-[88rem] px-6 py-20 lg:px-10">
         <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-3">
           {STEPS.map((step, index) => (
@@ -130,7 +130,7 @@ export default async function LandingPage() {
       </section>
 
       <section className="border-y bg-muted/40">
-        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
+        <div className="mx-auto max-w-[88rem] px-6 py-20 lg:px-10">
           <h2 className="text-2xl font-semibold tracking-tight">
             Evidence first
           </h2>
@@ -151,7 +151,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-6 py-20 text-center">
+      <section className="mx-auto flex max-w-[88rem] flex-col items-center gap-5 px-6 py-20 text-center">
         <h2 className="text-2xl font-semibold tracking-tight text-balance">
           Start your next literature review with the sources attached.
         </h2>
