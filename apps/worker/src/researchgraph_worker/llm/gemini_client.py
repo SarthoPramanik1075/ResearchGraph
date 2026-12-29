@@ -14,7 +14,9 @@ from pydantic import BaseModel, ValidationError
 
 from researchgraph_worker.llm.base import LLMError, LLMResult, LLMUnavailableError, Usage
 
-MODEL = "gemini-3.8-flash"
+# Can be changed in .env (GEMINI_MODEL) when this model is overloaded; results are cached per
+# model, so a different one is measured again by eval/.
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 THINKING = "medium"
 # The limit for thinking and answer together.
 MAX_TOKENS = 32_000
