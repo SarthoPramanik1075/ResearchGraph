@@ -606,8 +606,157 @@ export const TOOLS: Tool[] = [
       "Free Basic plan, plus Premium and Teams. Premium prices didn't display on the site when checked.",
     openSource: false,
     ai: "AI-based checking and paraphrasing",
-    alternatives: ["overleaf"],
+    alternatives: ["grammarly", "deepl-write", "overleaf"],
     checked: CHECKED,
+  },
+  {
+    slug: "grammarly",
+    name: "Grammarly",
+    url: "https://www.grammarly.com/",
+    category: "writing",
+    summary: "Grammar, tone and clarity help, with AI rewriting.",
+    purpose:
+      "An AI writing assistant that checks grammar and clarity, suggests tone changes and rewrites paragraphs, in the apps where you write.",
+    features: [
+      "Proofreading for grammar, structure and clarity",
+      "Tone suggestions and paragraph rewrites",
+      "Paraphrasing tool and citation generator",
+      "Plagiarism and AI-text detection (Pro plan)",
+    ],
+    price: "free_plan",
+    pricing:
+      "Free plan (100 AI prompts a month). Pro $12 per member per month, billed annually. Enterprise: contact sales.",
+    openSource: false,
+    ai: "AI rewriting, AI prompts, an AI detector and a humanizer",
+    alternatives: ["languagetool", "prowritingaid", "trinka"],
+    notes: [
+      "Desktop app for Windows and Mac; extensions for Chrome, Safari, Firefox and Edge; Word and Google Docs",
+    ],
+    checked: "2026-12-29",
+  },
+  {
+    slug: "paperpal",
+    name: "Paperpal",
+    url: "https://paperpal.com/",
+    category: "writing",
+    summary: "AI writing help built for academic papers.",
+    purpose:
+      "An AI writing tool for academic research: language and grammar checks, paraphrasing in an academic tone, citations and checks before journal submission.",
+    features: [
+      "Academic grammar checks and AI paraphraser",
+      "Plagiarism check",
+      "Citations in many styles and chat with PDFs",
+      "Pre-submission checks for journals",
+    ],
+    price: "not_stated",
+    pricing:
+      "Offers a free try. Plan names and prices weren't shown on the pricing page when checked.",
+    openSource: false,
+    ai: "AI writing assistant, paraphraser, proofreader and AI detector",
+    alternatives: ["trinka", "grammarly"],
+    notes: [
+      "Word add-in; Chrome and Edge extensions that work in Google Docs and Overleaf",
+    ],
+    checked: "2026-12-29",
+  },
+  {
+    slug: "trinka",
+    name: "Trinka",
+    url: "https://www.trinka.ai/",
+    category: "writing",
+    summary: "Grammar and integrity checks for academic and technical writing.",
+    purpose:
+      "An AI writing assistant designed for academic and technical writing, with grammar checks, paraphrasing, plagiarism and AI-text detection, and citation checks.",
+    features: [
+      "Grammar and language checks, including Word and LaTeX files",
+      "Paraphraser and AI-assisted writing",
+      "Plagiarism check and AI detector",
+      "Citation checker and a check for references that don't exist",
+    ],
+    price: "free_plan",
+    pricing:
+      "Free Basic plan (5,000 words of writing help a month, 5 AI requests, 4 credits). Paid Premium plans; a Confidential Data plan at $41.67 a month, billed annually. Institutions: request a quote.",
+    openSource: false,
+    ai: "AI writing, paraphrasing and an AI detector",
+    alternatives: ["paperpal", "grammarly"],
+    notes: [
+      "Word add-ins for Windows and Mac; Chrome, Firefox and Edge extensions",
+    ],
+    checked: "2026-12-29",
+  },
+  {
+    slug: "deepl-write",
+    name: "DeepL Write",
+    url: "https://www.deepl.com/write",
+    category: "writing",
+    summary: "AI rewriting for clearer, more natural text.",
+    purpose:
+      "An AI writing companion from DeepL that corrects spelling, grammar and punctuation and suggests other words, sentences and tones.",
+    features: [
+      "Spelling, grammar and punctuation fixes",
+      "Click a word to rephrase the sentence",
+      "Choice of writing style and tone",
+    ],
+    price: "not_stated",
+    pricing:
+      "Write Pro is an add-on at €6.99 per user a month, billed annually (VAT included). What free use of Write includes wasn't stated on the pages read.",
+    openSource: false,
+    ai: "AI-powered writing suggestions",
+    alternatives: ["grammarly", "languagetool"],
+    notes: [
+      "Chrome, Firefox and Edge extensions; Word add-in; desktop and mobile apps",
+    ],
+    checked: "2026-12-29",
+  },
+  {
+    slug: "prowritingaid",
+    name: "ProWritingAid",
+    url: "https://prowritingaid.com/",
+    category: "writing",
+    summary: "Grammar checker and detailed writing reports.",
+    purpose:
+      "A grammar checker and editing tool that produces reports on style and readability and suggests rephrasings.",
+    features: [
+      "Grammar, spelling and punctuation checks",
+      "Writing reports on style and readability",
+      "Rephrase suggestions",
+      "Thesaurus and word explorer",
+    ],
+    price: "free_plan",
+    pricing:
+      "Free plan (suggestions on 500 words at a time, 10 rephrases a day). Premium $10 a month billed yearly ($120) or $30 monthly; Premium Pro $12 a month billed yearly ($144) or $36 monthly; one-time licences $399 and $699.",
+    openSource: false,
+    ai: "Some features use assistive AI",
+    alternatives: ["grammarly", "hemingway-editor"],
+    notes: [
+      "Works in Word, Google Docs, Scrivener, and Chrome, Firefox and Edge",
+    ],
+    checked: "2026-12-29",
+  },
+  {
+    slug: "hemingway-editor",
+    name: "Hemingway Editor",
+    url: "https://hemingwayapp.com/",
+    category: "writing",
+    summary: "Highlights long, hard-to-read sentences.",
+    purpose:
+      "An editor that marks wordy and hard-to-read sentences, adverbs and passive voice, so writing becomes shorter and clearer.",
+    features: [
+      "Highlights hard and very hard sentences",
+      "Flags adverbs, passive voice and complicated words",
+      "AI sentence rewrites and tone options (Plus)",
+      "Desktop app that works offline",
+    ],
+    price: "paid",
+    pricing:
+      "Hemingway Editor Plus from $8.33 a month ($100 billed annually), with a 2-week free trial and no card required. Desktop app Hemingway Editor 3: $19.99, one-time, without the AI features.",
+    openSource: false,
+    ai: "AI sentence rewrites and synonym suggestions (Plus)",
+    alternatives: ["prowritingaid", "grammarly"],
+    notes: [
+      "The site also links to free online tools; their limits weren't stated",
+    ],
+    checked: "2026-12-29",
   },
 
   // --- Data & code ---------------------------------------------------------------

@@ -113,6 +113,11 @@ showed no text (dblp, CORE, BASE, Lens, Unpaywall, Connected Papers, Inciteful, 
 Perplexity, Iris.ai, Scholarcy, Writefull, Kaggle), and Papers with Code now redirects to
 Hugging Face Papers. They stay out until their facts can be read, rather than being guessed.
 
+**Later additions, at your request:** browser extensions and journal-quality tools
+(2026-12-28, 42 tools), then 6 writing tools on 2026-12-29: Grammarly, Paperpal, Trinka,
+DeepL Write, ProWritingAid, Hemingway Editor (48 tools). QuillBot, Turnitin and
+iThenticate refused the page reader (403), so they stay out until their facts can be read.
+
 Tasks 1–5 don't need the AI. Task 6 needs one day's AI calls.
 
 ## Not in this phase
