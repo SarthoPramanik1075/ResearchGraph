@@ -57,7 +57,10 @@ def run(eval_dir: Path, client: LLMClient, papers: Sequence[str] = PAPERS) -> in
             if error.limit_reached:
                 print("The daily limit is used up. Run again after midnight Pacific time.")
                 return 1
-            continue
+            # A busy service is busy for every paper, and each attempt can count towards
+            # the daily limit, so stop instead of trying the rest.
+            print("The AI service is busy. Try again later.")
+            return 1
         cache.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
         state = f"FAILED: {record['error']}" if record["error"] else "done"
         print(f"  {state} ({record['input_tokens']:,} tokens in, {record['output_tokens']:,} out)")
